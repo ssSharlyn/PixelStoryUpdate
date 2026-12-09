@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>像素物语 V0.7.6</title>
+    <title>像素物语 V0.8.0</title>
     <script>window.__mountPixelStoryGame = null; window.__pixelGameBooted = false;</script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -627,7 +627,7 @@
             if (mode === 'big') {
                 if (smallBox) smallBox.style.display = 'none';
                 if (bigM) bigM.style.display = 'flex';
-                if (logEl) logEl.innerText = "【V0.7.6 版本更新】\n· 新增最终首领：第 20 波与首领挑战实装终极首领「天穹炽天使」（含二阶段终焉形态）\n· 问题修复：修复已知 Bug，并优化战斗与界面体验";
+                if (logEl) logEl.innerText = "【V0.8.0 版本更新】\n· 新增英雄：元素法师「绯焰」与重剑盾卫「晨曦」，同步实装法师/坦克职业战技\n· 新增装备：实装饰品「星露松鼠」「护盾共振核」「异常增幅器」「万象元素核」与主动遗物「巨神血清」，焕新召唤装备";
                 if (pWrap) pWrap.style.display = 'none';
                 if (cBtn) {
                     cBtn.disabled = false;
@@ -669,11 +669,11 @@
                     pct = Math.min(100, pct + 25);
                     if (hBar) hBar.style.width = pct + '%';
                     if (pct < 100) {
-                        if (hTip) hTip.innerText = `正在同步 V0.7.6 更新内容 (${pct}%)...`;
+                        if (hTip) hTip.innerText = `正在同步 V0.8.0 更新内容 (${pct}%)...`;
                     } else {
                         clearInterval(previewTimerId);
                         previewTimerId = null;
-                        if (hTip) hTip.innerText = '更新完成 (V0.7.6)，即将进入战场！';
+                        if (hTip) hTip.innerText = '更新完成 (V0.8.0)，即将进入战场！';
                     }
                 }, 400);
             }
@@ -994,7 +994,7 @@
 
             const finishUpToDate = (msg) => {
                 if (hBar) hBar.style.width = '100%';
-                if (hTip) hTip.innerText = msg || `当前已是最新版本 (V0.7.6)，无需更新！`;
+                if (hTip) hTip.innerText = msg || `当前已是最新版本 (V0.8.0)，无需更新！`;
                 setTimeout(() => {
                     if (ov) ov.style.display = 'none';
                     isManualChecking = false;
@@ -1041,10 +1041,10 @@
                 }
 
                 if (hBar) hBar.style.width = '75%';
-                setTimeout(() => finishUpToDate(`当前已是最新版本 (V0.7.6)，无需更新！`), 260);
+                setTimeout(() => finishUpToDate(`当前已是最新版本 (V0.8.0)，无需更新！`), 260);
             } catch (e) {
                 if (hBar) hBar.style.width = '75%';
-                setTimeout(() => finishUpToDate(`当前已是最新版本 (V0.7.6)，无需更新！`), 260);
+                setTimeout(() => finishUpToDate(`当前已是最新版本 (V0.8.0)，无需更新！`), 260);
             }
         };
 
@@ -1925,7 +1925,7 @@
             <div id="mainMenuTitleBox" class="pixel-box px-7 sm:px-11 py-3.5 sm:py-4 border-4 border-sky-400 bg-[#121726] flex flex-col items-center shadow-[0_8px_0_#05060a] shrink-0">
                 <div class="flex items-center gap-2 mb-1.5">
                     <span class="bg-rose-600 text-white font-pixel-en text-[9px] sm:text-[10px] px-2 py-0.5">PIXEL STORY</span>
-                    <span class="bg-amber-400 text-slate-950 font-pixel-en text-[9px] sm:text-[10px] px-2 py-0.5 font-bold">V0.7.6</span>
+                    <span class="bg-amber-400 text-slate-950 font-pixel-en text-[9px] sm:text-[10px] px-2 py-0.5 font-bold">V0.8.0</span>
                 </div>
                 <canvas id="mainMenuLogoCanvas" width="312" height="76" class="w-[218px] h-[53px] sm:w-[288px] sm:h-[70px] block pointer-events-none" aria-label="像素物语"></canvas>
                 <p class="text-[11px] sm:text-xs text-sky-300 mt-1.5 tracking-wider font-bold">二次元点阵像素 · 街区生存激战</p>
@@ -2138,7 +2138,7 @@
                         <div>
                             <div class="font-bold text-sky-300 text-xs sm:text-sm flex items-center gap-2">
                                 <span>版本更新</span>
-                                <span class="bg-amber-400 text-slate-950 font-pixel-en text-[8px] px-1.5 py-0.5 font-bold">V0.7.6</span>
+                                <span class="bg-amber-400 text-slate-950 font-pixel-en text-[8px] px-1.5 py-0.5 font-bold">V0.8.0</span>
                             </div>
                             <div class="text-[11px] text-slate-400 mt-0.5">检查并获取游戏最新版本内容</div>
                         </div>
@@ -2522,7 +2522,7 @@
                 <div class="flex items-center gap-2">
                     <canvas class="ui-px-icon w-5 h-5" data-icon="notice" width="20" height="20"></canvas>
                     <h3 class="text-base sm:text-lg font-bold text-amber-300 tracking-wider">游戏公告</h3>
-                    <span class="bg-amber-400 text-slate-950 font-pixel-en text-[9px] px-1.5 py-0.5 font-bold">V0.7.6</span>
+                    <span class="bg-amber-400 text-slate-950 font-pixel-en text-[9px] px-1.5 py-0.5 font-bold">V0.8.0</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="window.manualCheckGameUpdate && window.manualCheckGameUpdate()" class="pixel-btn px-2.5 py-1 text-xs font-bold text-white flex items-center gap-1">
@@ -2535,80 +2535,22 @@
             </div>
             <div id="announcementBodyBox" class="flex-1 min-h-0 bg-[#0b0e17] border border-slate-800 p-3.5 sm:p-4 overflow-y-auto text-xs sm:text-sm text-slate-300 leading-relaxed space-y-3">
                 <div class="bg-[#111624] border border-amber-400/50 p-3 space-y-1.5">
-                    <div class="text-sm sm:text-base font-bold text-amber-300">【V0.7.6 更新内容】</div>
+                    <div class="text-sm sm:text-base font-bold text-amber-300">【V0.8.0 更新内容】</div>
                     <ul class="text-xs text-slate-200 space-y-1 list-disc list-inside">
-                        <li><b>新增最终首领</b>：第 20 波与首领挑战实装终极首领「天穹炽天使」（含二阶段终焉形态）。</li>
-                        <li><b>问题修复</b>：修复已知 Bug，并优化战斗与界面体验。</li>
+                        <li><b>新增英雄「绯焰」</b>：元素法师，主打炽焰灼烧、火凤贯穿与双凤焚天，同步实装 4 项法师职业战技。</li>
+                        <li><b>新增英雄「晨曦」</b>：重剑盾卫，主打光晕巨盾格挡、盾剑切换强化与审判降临，同步实装 4 项坦克职业战技。</li>
+                        <li><b>新增装备</b>：实装饰品「星露松鼠」「护盾共振核」「异常增幅器」「万象元素核」与主动遗物「巨神血清」。</li>
+                        <li><b>装备焕新</b>：召唤装备焕新为「星羽灵雀」「烈焰幼龙」「治愈灵兔」；「瘟疫溶剂」重做为周期传染异常层数。</li>
                     </ul>
                 </div>
 
                 <div class="bg-[#111624] border border-slate-800 p-3 space-y-1">
-                    <div class="text-xs sm:text-sm font-bold text-slate-300">【V0.7.5 往期更新】</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-300">【V0.5.0 ~ V0.7.6 往期更新汇总】</div>
                     <ul class="text-xs text-slate-400 space-y-1 list-disc list-inside">
-                        <li><b>难度与首领挑战</b>：无尽尸潮新增三档难度；首领挑战重做成长与黑市节奏（战前 10 连选卡与免刷黑市），并新增普通/困难/噩梦/极限四档难度（极限模式为 1 级白板、无升级无黑市、禁用血瓶挑战）。</li>
-                        <li><b>双模式存档与生涯</b>：无尽尸潮与首领挑战支持各自独立续玩存档（入口整合至模式选择页）；新增双页签局外生涯档案与全难度通关徽章。</li>
-                        <li><b>画面与战斗优化</b>：全面提升高分屏画面与伤害飘字清晰度；优化丧尸追踪与绕障表现；星澜「周天剑环」改为动态伸缩轨道；优化结算界面与血瓶禁用视觉提示。</li>
-                        <li><b>问题修复</b>：修复「镜像打印卡」跨波次失效的问题，同步对齐后期首领数值。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-[#111624] border border-slate-800 p-3 space-y-1">
-                    <div class="text-xs sm:text-sm font-bold text-slate-300">【V0.7.4 往期更新】</div>
-                    <ul class="text-xs text-slate-400 space-y-1 list-disc list-inside">
-                        <li><b>新增</b>：全新特工「玄羽」（战术突击）与「琥珀」（狼骑召唤），同步新增 4 项召唤流派战技。</li>
-                        <li><b>调整</b>：重构「战术空投」为 6 秒战中无干扰截获与战后黑市前统一结算；「基因潜能胶囊」购买后立即附赠 1 张蓝卡。</li>
-                        <li><b>调整</b>：「过载环形散射器」改为 3 轮交错齐射；「微型火箭发射巢」移除击退并调整索敌范围与多发递减；强化「脉冲反制力场」击退与重击音效。</li>
-                        <li><b>优化</b>：修复凛音终极技能双枪同时命中仅触发单次击退的问题；统一全英雄属性展示与技能文案，淡化脓包丧尸爆炸残留表现。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-[#111624] border border-slate-800 p-3 space-y-1">
-                    <div class="text-xs sm:text-sm font-bold text-slate-300">【V0.7.3 往期更新】</div>
-                    <ul class="text-xs text-slate-400 space-y-1 list-disc list-inside">
-                        <li><b>英雄机制调整</b>：重构凌汐「屏息校准」（移动每 1.0s 掉 1 层，站定 0.5s 止损刷新并 +1 层，E 技能/大招开火立即 +2 层，翻滚与闪避冻结计时）；星澜初始攻击力上调至 26。</li>
-                        <li><b>幸运与经济调优</b>：新增波次隐藏保底幸运并重构平滑品质概率曲线（15 紫 / 35 金 / 120 封顶）；20 波后收获停止自然成长；升级与黑市刷新基础费用各降低 1G。</li>
-                        <li><b>饰品与弹窗修复</b>：「万象收藏盒」被动调整为每种不同饰品 +0.5 最大生命（额外上限 +15）；修复镜像打印卡复制「遗物升阶核心」时只显示一次升阶横幅的问题。</li>
-                        <li><b>交互与演出优化</b>：黑市与神秘酒馆离开按钮新增下一波波次与首领图标提示；优化神秘酒馆过场动画节奏并清零残留震屏；精简快速装填属性描述。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-[#111624] border border-slate-800 p-3 space-y-1">
-                    <div class="text-xs sm:text-sm font-bold text-slate-300">【V0.7.2 往期更新】</div>
-                    <ul class="text-xs text-slate-400 space-y-1 list-disc list-inside">
-                        <li><b>角色与流派平衡</b>：全局吸血冷却调整为 0.5s、单次上限固定 5 点；全面加强 5 项近战战技；优化凌汐「屏息校准」移动宽限计时与「超限架狙」实际开火后填弹。</li>
-                        <li><b>首领与机制调优</b>：下调后期首领血量与伤害倍率，降低 4 号首领十字死光转速，新增骨刺囚笼防小怪卡位机制。</li>
-                        <li><b>升级与属性重构</b>：新增升级光柱延迟演出与连升队列；「晶核磁力仪」改为百分比拾取且保底不低于初始范围；「快速装填」改为减换弹时间，「纳米力场」改为按品质加换弹速度；调整「预付定金」为单层 -8%。</li>
-                        <li><b>体验与界面</b>：结算面板「存活时长」更名为「游戏时长」，同步优化属性面板与底部 Buff 栏数值说明。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-[#111624] border border-slate-800 p-3 space-y-1">
-                    <div class="text-xs sm:text-sm font-bold text-slate-300">【V0.7.1 往期更新】</div>
-                    <ul class="text-xs text-slate-400 space-y-1 list-disc list-inside">
-                        <li><b>新增黑市饰品</b>：扩充白/蓝/紫品质纯正向与流派饰品，补全多维属性构筑选择，修复训练营饰品未按稀有度排列问题。</li>
-                        <li><b>价格与经济调优</b>：大幅下调主动遗物售价并提升出售返还至 40%，降低黑市与升级刷新费；加强「预付定金」，「战地意外险」赔付改为随波次通胀。</li>
-                        <li><b>升级与界面调整</b>：升级选择由三选一扩充为四选一（至少 2 张属性卡）；重构结算面板布局并重新校准默认音量。</li>
-                        <li><b>战斗特效优化</b>：重做凛音小技能为通透像素火海并确保友方技能不遮挡敌方预警，优化脓包丧尸脓液残渍、首领 1 地底破土岩刺及首领 3 高空陨火与余烬表现。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-[#111624] border border-slate-800 p-3 space-y-1">
-                    <div class="text-xs sm:text-sm font-bold text-slate-300">【V0.7.0 往期更新】</div>
-                    <ul class="text-xs text-slate-400 space-y-1 list-disc list-inside">
-                        <li><b>黑市商品重构</b>：全面重构黑市饰品与遗物体系，流派构筑与游玩体验更丰富更好玩。</li>
-                        <li><b>新增「神秘酒馆」</b>：波次探索概率触发酒馆奇遇，体验幸运左轮与幸运骰子博弈玩法。</li>
-                        <li><b>美术与特效升级</b>：重绘部分首领造型，全面升级怪物、首领、英雄技能特效及受击反馈。</li>
-                        <li><b>信息显示优化</b>：新增大招读条与底部动态 Buff 状态栏，优化黑市/升级面板真实属性与卡片展示。</li>
-                        <li><b>问题修复与调优</b>：修复多项已知 Bug，优化部分怪物与技能机制，战斗手感全面提升。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-[#111624] border border-slate-800 p-3 space-y-1">
-                    <div class="text-xs sm:text-sm font-bold text-slate-300">【V0.5.0 ~ V0.6.1 早期更新汇总】</div>
-                    <ul class="text-xs text-slate-400 space-y-1 list-disc list-inside">
-                        <li><b>新英雄与首领</b>：陆续实装「夜瞳」「星澜」「凌汐」三位特工、五号首领「天穹炽天使」及三类特色精英丧尸。</li>
-                        <li><b>核心系统演进</b>：实装双槽位主动遗物、无限次冷却急救血瓶、训练营召唤栏、全英雄武器图鉴、动态 BGM 与在线热更新。</li>
-                        <li><b>交互与体验优化</b>：重绘主菜单标题与滚轮模式选择，全面适配移动端横屏小屏布局，持续优化首领 AI 与战斗平衡。</li>
+                        <li><b>英雄与首领</b>：陆续实装「夜瞳」「星澜」「凌汐」「玄羽」「琥珀」五位特工与召唤战技，新增终极首领「天穹炽天使」（含二阶段终焉形态）及三类特色精英丧尸。</li>
+                        <li><b>玩法与存档</b>：实装无尽尸潮三档难度、首领挑战四档难度（含极限模式）、神秘酒馆奇遇、战术空投、双模式独立续玩存档与局外生涯档案。</li>
+                        <li><b>构筑与系统</b>：全面重构黑市饰品与双槽位主动遗物体系，实装四选一升级、无限次冷却急救血瓶、动态 Buff 栏、全图鉴、训练营与在线热更新。</li>
+                        <li><b>画面与体验</b>：持续升级高分屏画质、角色首领像素特效与移动端横屏适配，并完成多项战斗手感与数值平衡优化。</li>
                     </ul>
                 </div>
             </div>
@@ -2815,7 +2757,7 @@
     function round2(val) { return Math.round((Number(val) || 0) * 100) / 100; }
     function fmt1(val) { const r = round1(val); return Number.isInteger(r) ? String(r) : r.toFixed(1); }
 
-    const APP_VERSION_NAME = 'V0.7.6';
+    const APP_VERSION_NAME = 'V0.8.0';
     const STORAGE_KEY_NOTICE_READ = `pixel_story_notice_read_${APP_VERSION_NAME}`;
     const STORAGE_KEY_SETTINGS = 'pixel_story_v037_settings';
     const STORAGE_KEY_KEYBINDS = 'pixel_story_v037_keybinds';
@@ -4172,7 +4114,7 @@
         bullets = []; enemyProjectiles = []; thrownOrdance = []; pendingRadialWaves = []; pendingAirdropRewards = []; shopRevealQueue = []; currentShopRevealMode = 'default'; activeAirdropRevealItem = null; pendingShopContinuation = null;
         hazardZones = []; xpGems = []; goldCoins = []; medkits = []; shellCasings = [];
         particles = []; floatingTexts = []; lightningBolts = []; dodgeAfterimages = [];
-        swordSlashEffects = []; sentryTurrets = []; suicideDrones = [];
+        swordSlashEffects = []; sentryTurrets = []; suicideDrones = []; starlightSquirrels = [];
         groundDecals = []; hitStopTimer = 0; hitStopCooldown = 0; camPunchX = 0; camPunchY = 0; hitVignetteTimer = 0;
         if (typeof clearSeraphimArena === 'function') clearSeraphimArena(false);
         const isResumedSeraphimP2 = Boolean(waveState.seraphimPhase2Checkpoint || zombies.some(z => z && z.hp > 0 && z.isSeraphimBoss && z.seraphimPhase2));
@@ -5263,38 +5205,75 @@
         homuraCast() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.09, gain: 0.085, filterType: 'bandpass', freq: 1400, endFreq: 680, q: 1.8 });
-            this.playTone({ type: 'triangle', freq: 520, endFreq: 240, duration: 0.09, gain: 0.075 });
+            // 炽焰挥杖点火：低频热浪吐息 + 中频火焰呼啸 + 瞬态火星爆裂
+            this.playTone({ type: 'sine', freq: 185, endFreq: 68, duration: 0.085, gain: 0.095 });
+            this.playNoise({ pink: true, duration: 0.11, gain: 0.11, filterType: 'bandpass', freq: 1250, endFreq: 420, q: 1.15 });
+            this.playNoise({ pink: false, duration: 0.045, gain: 0.055, filterType: 'highpass', freq: 2900, q: 1.2 });
+        }
+        homuraFlameHit(kind = 'bolt', isCrit = false) {
+            if (!this.enabled) return;
+            const nowMs = performance.now();
+            const minGap = kind === 'bolt' ? 52 : 62;
+            if (this._lastHomuraHitMs && (nowMs - this._lastHomuraHitMs) < minGap) return;
+            this._lastHomuraHitMs = nowMs;
+            this.init();
+            if (kind === 'phoenix' || kind === 'fireball') {
+                // 火凤贯穿 / 火球轰击命中：热浪闷爆 + 烈焰灼烧嘶响 + 火星噼啪爆裂
+                this.playTone({ type: 'sine', freq: isCrit ? 170 : 148, endFreq: 42, duration: 0.14, gain: isCrit ? 0.17 : 0.135 });
+                this.playNoise({ pink: true, duration: 0.15, gain: isCrit ? 0.165 : 0.135, filterType: 'lowpass', freq: 2200, endFreq: 340, q: 0.9 });
+                this.playNoise({ pink: false, duration: 0.075, gain: isCrit ? 0.105 : 0.08, filterType: 'bandpass', freq: 3400, endFreq: 1450, q: 1.5 });
+                if (isCrit) {
+                    this.playNoise({ pink: false, duration: 0.055, gain: 0.085, filterType: 'highpass', freq: 3800, delay: 0.025 });
+                }
+            } else {
+                // 常规火弹命中：干脆热焰灼击 + 火星微爆
+                this.playTone({ type: 'sine', freq: isCrit ? 210 : 185, endFreq: 64, duration: 0.075, gain: isCrit ? 0.11 : 0.085 });
+                this.playNoise({ pink: true, duration: 0.09, gain: isCrit ? 0.12 : 0.095, filterType: 'bandpass', freq: 1950, endFreq: 560, q: 1.2 });
+                this.playNoise({ pink: false, duration: 0.04, gain: isCrit ? 0.075 : 0.055, filterType: 'highpass', freq: 3300 });
+            }
         }
         homuraPhoenix() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.24, gain: 0.15, filterType: 'bandpass', freq: 1850, endFreq: 520, q: 1.4 });
-            this.playTone({ type: 'sawtooth', freq: 620, endFreq: 980, duration: 0.14, gain: 0.085, filterFreq: 2200 });
-            this.playTone({ type: 'triangle', freq: 980, endFreq: 460, duration: 0.19, gain: 0.075, delay: 0.05 });
+            // 火鸟展翼飞出：沉厚燃翼呼啸 + 清越火凤鸣啸泛音 + 尾焰推进气流
+            this.playTone({ type: 'sine', freq: 165, endFreq: 48, duration: 0.22, gain: 0.145, priority: true });
+            this.playNoise({ pink: true, duration: 0.28, gain: 0.185, filterType: 'lowpass', freq: 1750, endFreq: 280, q: 0.85, priority: true });
+            this.playNoise({ pink: false, duration: 0.20, gain: 0.105, filterType: 'bandpass', freq: 2100, endFreq: 950, q: 1.6, delay: 0.02 });
+            // 凤鸣主滑音与高频泛音
+            this.playTone({ type: 'sawtooth', freq: 740, endFreq: 1480, duration: 0.12, gain: 0.075, filterFreq: 2600, priority: true });
+            this.playTone({ type: 'triangle', freq: 1480, endFreq: 920, duration: 0.20, gain: 0.08, delay: 0.08, priority: true });
+            this.playTone({ type: 'sine', freq: 2220, endFreq: 1380, duration: 0.16, gain: 0.04, delay: 0.09 });
         }
         homuraOrbCast() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.18, gain: 0.12, filterType: 'bandpass', freq: 1600, endFreq: 2600, q: 1.6 });
-            [440, 587.33, 783.99].forEach((f, i) => {
-                this.playTone({ type: 'triangle', freq: f, endFreq: f * 1.18, duration: 0.14, gain: 0.065, delay: i * 0.035, jitter: 0 });
+            // 烈焰法球凝聚：火焰涡旋升腾 + 灼热共鸣
+            this.playTone({ type: 'sine', freq: 150, endFreq: 90, duration: 0.16, gain: 0.10 });
+            this.playNoise({ pink: true, duration: 0.22, gain: 0.145, filterType: 'bandpass', freq: 920, endFreq: 2450, q: 1.3 });
+            [392.0, 523.25, 783.99].forEach((f, i) => {
+                this.playTone({ type: 'triangle', freq: f, endFreq: f * 1.15, duration: 0.14, gain: 0.055, delay: i * 0.032, jitter: 0 });
             });
         }
         homuraUlt() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.44, gain: 0.22, filterType: 'lowpass', freq: 2400, endFreq: 320, priority: true });
-            this.playTone({ type: 'sine', freq: 185, endFreq: 48, duration: 0.38, gain: 0.22, priority: true });
-            this.playTone({ type: 'sawtooth', freq: 523.25, endFreq: 1046.5, duration: 0.24, gain: 0.11, filterFreq: 2600, priority: true });
-            this.playTone({ type: 'triangle', freq: 1046.5, endFreq: 587.33, duration: 0.34, gain: 0.09, delay: 0.08, priority: true });
+            // 双凤焚天交叉：巨型爆燃低频冲击 + 烈焰狂潮 + 双重火凤长鸣
+            this.playTone({ type: 'sine', freq: 142, endFreq: 28, duration: 0.48, gain: 0.25, priority: true });
+            this.playNoise({ pink: true, duration: 0.52, gain: 0.25, filterType: 'lowpass', freq: 2300, endFreq: 180, q: 0.85, priority: true });
+            this.playNoise({ pink: false, duration: 0.34, gain: 0.13, filterType: 'bandpass', freq: 2800, endFreq: 860, q: 1.2, delay: 0.03, priority: true });
+            this.playTone({ type: 'sawtooth', freq: 660, endFreq: 1320, duration: 0.18, gain: 0.09, filterFreq: 2500, priority: true });
+            this.playTone({ type: 'triangle', freq: 1320, endFreq: 780, duration: 0.28, gain: 0.085, delay: 0.10, priority: true });
+            this.playTone({ type: 'sawtooth', freq: 784, endFreq: 1568, duration: 0.16, gain: 0.075, filterFreq: 2800, delay: 0.07, priority: true });
+            this.playTone({ type: 'triangle', freq: 1568, endFreq: 988, duration: 0.26, gain: 0.07, delay: 0.16, priority: true });
         }
         homuraDeflagrate() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.20, gain: 0.14, filterType: 'lowpass', freq: 1800, endFreq: 260 });
-            this.playTone({ type: 'sine', freq: 160, endFreq: 52, duration: 0.18, gain: 0.15 });
-            this.playTone({ type: 'sawtooth', freq: 340, endFreq: 130, duration: 0.14, gain: 0.07, filterFreq: 1600 });
+            // 爆燃殉爆：高压热爆重击 + 火焰扩散轰鸣 + 余烬爆裂
+            this.playTone({ type: 'sine', freq: 152, endFreq: 36, duration: 0.24, gain: 0.19, priority: true });
+            this.playNoise({ pink: true, duration: 0.26, gain: 0.19, filterType: 'lowpass', freq: 2050, endFreq: 210, q: 0.9 });
+            this.playNoise({ pink: false, duration: 0.12, gain: 0.11, filterType: 'bandpass', freq: 3100, endFreq: 1100, q: 1.4, delay: 0.025 });
+            this.playTone({ type: 'sawtooth', freq: 280, endFreq: 88, duration: 0.15, gain: 0.07, filterFreq: 1350 });
         }
         elemOverload() {
             if (!this.enabled) return;
@@ -5303,72 +5282,121 @@
             this.playTone({ type: 'sawtooth', freq: 720, endFreq: 190, duration: 0.16, gain: 0.09, filterFreq: 2400 });
             this.playTone({ type: 'sine', freq: 170, endFreq: 58, duration: 0.18, gain: 0.14 });
         }
-        aureliaSlash() {
+        aureliaSlash(twoHanded = false) {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.10, gain: 0.11, filterType: 'bandpass', freq: 1900, endFreq: 620, q: 1.6 });
-            this.playTone({ type: 'triangle', freq: 440, endFreq: 210, duration: 0.10, gain: 0.08 });
-            this.playTone({ type: 'sine', freq: 880, endFreq: 660, duration: 0.08, gain: 0.045 });
+            // 圣骑士阔剑挥斩：厚重破空风声 + 锻钢冷刃清冽啸音
+            const dur = twoHanded ? 0.145 : 0.115;
+            this.playNoise({ pink: true, duration: dur, gain: twoHanded ? 0.16 : 0.13, filterType: 'bandpass', freq: twoHanded ? 1350 : 1750, endFreq: twoHanded ? 310 : 460, q: 1.25 });
+            this.playNoise({ pink: false, duration: 0.065, gain: 0.075, filterType: 'highpass', freq: 2600 });
+            this.playTone({ type: 'sawtooth', freq: twoHanded ? 270 : 340, endFreq: twoHanded ? 98 : 135, duration: dur, gain: 0.085, filterFreq: 1200 });
+            this.playTone({ type: 'sine', freq: twoHanded ? 1180 : 1460, endFreq: twoHanded ? 760 : 980, duration: 0.07, gain: 0.042 });
+        }
+        aureliaMeleeHit(mode = 'normal', isCrit = false) {
+            if (!this.enabled) return;
+            this.init();
+            if (mode === 'shield_bash') {
+                // 重盾铁甲撞击实感：超重低频胸腔震荡 + 厚重铁盾钝响 + 精钢震颤泛音
+                this.playTone({ type: 'sine', freq: 112, endFreq: 24, duration: 0.26, gain: isCrit ? 0.28 : 0.24, priority: true });
+                this.playTone({ type: 'triangle', freq: 178, endFreq: 38, duration: 0.19, gain: 0.17, priority: true });
+                this.playNoise({ pink: true, duration: 0.20, gain: 0.22, filterType: 'lowpass', freq: 1150, endFreq: 140, q: 0.85, priority: true });
+                // 真实重盾非谐波金属闷鸣
+                this.playTone({ type: 'triangle', freq: 418, endFreq: 372, duration: 0.16, gain: 0.095, jitter: 0 });
+                this.playTone({ type: 'sine', freq: 688, endFreq: 612, duration: 0.13, gain: 0.07, delay: 0.008, jitter: 0 });
+                this.playTone({ type: 'sine', freq: 1142, endFreq: 980, duration: 0.10, gain: 0.045, delay: 0.012, jitter: 0 });
+            } else if (mode === 'greatsword_cleave') {
+                // 双手重剑强击劈中：沉重劈肉低音 + 锋刃撕裂金铁交鸣 + 圣光余震
+                this.playTone({ type: 'sine', freq: 132, endFreq: 30, duration: 0.24, gain: isCrit ? 0.26 : 0.22, priority: true });
+                this.playNoise({ pink: true, duration: 0.18, gain: 0.20, filterType: 'lowpass', freq: 1850, endFreq: 220, q: 0.9, priority: true });
+                this.playNoise({ pink: false, duration: 0.11, gain: 0.13, filterType: 'bandpass', freq: 2700, endFreq: 880, q: 1.3 });
+                this.playTone({ type: 'sawtooth', freq: 520, endFreq: 195, duration: 0.13, gain: 0.09, filterFreq: 1900 });
+                this.playTone({ type: 'sine', freq: 1580, endFreq: 1090, duration: 0.12, gain: 0.06, delay: 0.01 });
+            } else {
+                // 常态剑击命中：干脆厚实的利刃斩肉 + 精钢微鸣
+                this.playTone({ type: 'sine', freq: isCrit ? 168 : 148, endFreq: 48, duration: 0.11, gain: isCrit ? 0.18 : 0.145 });
+                this.playNoise({ pink: true, duration: 0.10, gain: isCrit ? 0.16 : 0.13, filterType: 'lowpass', freq: 1950, endFreq: 340, q: 0.9 });
+                this.playNoise({ pink: false, duration: 0.065, gain: isCrit ? 0.115 : 0.09, filterType: 'bandpass', freq: 2850, endFreq: 1200, q: 1.4 });
+                this.playTone({ type: 'triangle', freq: 1340, endFreq: 860, duration: 0.065, gain: isCrit ? 0.065 : 0.045 });
+            }
         }
         aureliaShieldBash() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.18, gain: 0.18, filterType: 'lowpass', freq: 1200, endFreq: 190 });
-            this.playTone({ type: 'sine', freq: 180, endFreq: 56, duration: 0.22, gain: 0.20, priority: true });
-            this.playTone({ type: 'triangle', freq: 587.33, endFreq: 880, duration: 0.18, gain: 0.09 });
-            this.playTone({ type: 'sine', freq: 1174.66, endFreq: 880, duration: 0.16, gain: 0.06, delay: 0.03 });
+            // 盾牌重击起手：厚重盾面推压破空 + 重铁沉撞冲击
+            this.playTone({ type: 'sine', freq: 128, endFreq: 32, duration: 0.22, gain: 0.22, priority: true });
+            this.playTone({ type: 'triangle', freq: 205, endFreq: 54, duration: 0.16, gain: 0.14, priority: true });
+            this.playNoise({ pink: true, duration: 0.18, gain: 0.19, filterType: 'lowpass', freq: 1180, endFreq: 165, q: 0.9, priority: true });
+            this.playTone({ type: 'triangle', freq: 446, endFreq: 392, duration: 0.14, gain: 0.075, delay: 0.012, jitter: 0 });
+            this.playTone({ type: 'sine', freq: 735, endFreq: 640, duration: 0.11, gain: 0.05, delay: 0.02, jitter: 0 });
         }
         aureliaGreatsword() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.22, gain: 0.19, filterType: 'bandpass', freq: 1550, endFreq: 310, q: 1.1 });
-            this.playTone({ type: 'sawtooth', freq: 340, endFreq: 98, duration: 0.22, gain: 0.14, filterFreq: 1800, priority: true });
-            this.playTone({ type: 'triangle', freq: 783.99, endFreq: 523.25, duration: 0.20, gain: 0.08, delay: 0.02 });
+            // 双手重剑横扫起手：巨刃撕裂空气的沉重风啸 + 精钢低吼
+            this.playNoise({ pink: true, duration: 0.25, gain: 0.22, filterType: 'bandpass', freq: 1250, endFreq: 230, q: 1.0, priority: true });
+            this.playNoise({ pink: false, duration: 0.13, gain: 0.11, filterType: 'bandpass', freq: 2500, endFreq: 820, q: 1.35, delay: 0.02 });
+            this.playTone({ type: 'sawtooth', freq: 265, endFreq: 72, duration: 0.24, gain: 0.145, filterFreq: 1350, priority: true });
+            this.playTone({ type: 'sine', freq: 138, endFreq: 42, duration: 0.20, gain: 0.15, priority: true });
+            this.playTone({ type: 'triangle', freq: 1120, endFreq: 680, duration: 0.13, gain: 0.055, delay: 0.025 });
         }
         aureliaShieldDeploy() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.24, gain: 0.20, filterType: 'lowpass', freq: 1450, endFreq: 210, priority: true });
-            this.playTone({ type: 'sine', freq: 165, endFreq: 52, duration: 0.26, gain: 0.22, priority: true });
-            [523.25, 659.25, 1046.5].forEach((f, idx) => {
-                this.playTone({ type: 'sine', freq: f, endFreq: f * 1.04, duration: 0.22, gain: 0.065, delay: idx * 0.028, jitter: 0 });
+            // 光晕巨盾砸地展开：重甲巨盾插地轰响 + 铁盾震鸣 + 圣光力场展开嗡鸣
+            this.playTone({ type: 'sine', freq: 122, endFreq: 26, duration: 0.34, gain: 0.26, priority: true });
+            this.playTone({ type: 'triangle', freq: 190, endFreq: 42, duration: 0.24, gain: 0.16, priority: true });
+            this.playNoise({ pink: true, duration: 0.28, gain: 0.23, filterType: 'lowpass', freq: 1350, endFreq: 150, q: 0.85, priority: true });
+            this.playTone({ type: 'triangle', freq: 412, endFreq: 368, duration: 0.22, gain: 0.09, delay: 0.015, jitter: 0 });
+            this.playTone({ type: 'sine', freq: 694, endFreq: 622, duration: 0.18, gain: 0.065, delay: 0.02, jitter: 0 });
+            [523.25, 783.99, 1046.5].forEach((f, idx) => {
+                this.playTone({ type: 'sine', freq: f, endFreq: f * 1.02, duration: 0.24, gain: 0.05, delay: 0.04 + idx * 0.025, jitter: 0 });
             });
         }
         aureliaShieldRecall() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: false, duration: 0.15, gain: 0.11, filterType: 'bandpass', freq: 1600, endFreq: 3200, q: 1.8 });
-            this.playTone({ type: 'triangle', freq: 440, endFreq: 880, duration: 0.15, gain: 0.095 });
-            this.playTone({ type: 'sine', freq: 880, endFreq: 1318.5, duration: 0.16, gain: 0.065, delay: 0.04 });
+            // 圣盾召回破空飞旋 + 扣合回手铁响
+            this.playNoise({ pink: true, duration: 0.16, gain: 0.13, filterType: 'bandpass', freq: 950, endFreq: 2600, q: 1.5 });
+            this.playTone({ type: 'triangle', freq: 380, endFreq: 760, duration: 0.14, gain: 0.085 });
+            this.playTone({ type: 'sine', freq: 520, endFreq: 465, duration: 0.09, gain: 0.075, delay: 0.09 });
         }
         aureliaShieldBlock() {
             if (!this.enabled) return;
             this.init();
-            this.playTone({ type: 'triangle', freq: 987.77, endFreq: 1479.98, duration: 0.08, gain: 0.075 });
-            this.playTone({ type: 'sine', freq: 1975.53, endFreq: 1318.51, duration: 0.09, gain: 0.045, delay: 0.015 });
+            // 盾墙格挡弹反：清脆厚实的金铁弹开声
+            this.playTone({ type: 'triangle', freq: 1180, endFreq: 1620, duration: 0.07, gain: 0.08 });
+            this.playTone({ type: 'sine', freq: 2140, endFreq: 1520, duration: 0.09, gain: 0.055, delay: 0.012 });
+            this.playNoise({ pink: false, duration: 0.04, gain: 0.06, filterType: 'highpass', freq: 3100 });
         }
         aureliaUltLeap() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: false, duration: 0.20, gain: 0.12, filterType: 'bandpass', freq: 900, endFreq: 2800, q: 1.4 });
-            [392.0, 523.25, 783.99, 1046.5].forEach((f, idx) => {
-                this.playTone({ type: 'triangle', freq: f, endFreq: f * 1.12, duration: 0.18, gain: 0.075, delay: idx * 0.032, jitter: 0, priority: true });
+            // 跃空起跳破风 + 圣光凝聚升腾
+            this.playTone({ type: 'sine', freq: 135, endFreq: 240, duration: 0.18, gain: 0.14, priority: true });
+            this.playNoise({ pink: true, duration: 0.24, gain: 0.15, filterType: 'bandpass', freq: 680, endFreq: 2400, q: 1.25, priority: true });
+            [392.0, 587.33, 783.99, 1174.66].forEach((f, idx) => {
+                this.playTone({ type: 'triangle', freq: f, endFreq: f * 1.08, duration: 0.20, gain: 0.065, delay: idx * 0.03, jitter: 0, priority: true });
             });
         }
         aureliaUltSlam() {
             if (!this.enabled) return;
             this.init();
-            this.playNoise({ pink: true, duration: 0.46, gain: 0.24, filterType: 'lowpass', freq: 2100, endFreq: 180, priority: true });
-            this.playTone({ type: 'sine', freq: 190, endFreq: 42, duration: 0.42, gain: 0.26, priority: true });
-            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-                this.playTone({ type: 'sine', freq: f, endFreq: f * 0.98, duration: 0.36, gain: 0.075, delay: 0.03 + idx * 0.025, jitter: 0, priority: true });
-            });
+            // 巨剑天降审判轰击：巨刃破空下坠 -> 撼地超重低频爆震 -> 圣钢巨剑插地钟鸣
+            this.playNoise({ pink: false, duration: 0.12, gain: 0.14, filterType: 'bandpass', freq: 2800, endFreq: 680, q: 1.4, priority: true });
+            this.playTone({ type: 'sine', freq: 135, endFreq: 22, duration: 0.56, gain: 0.30, priority: true });
+            this.playTone({ type: 'triangle', freq: 215, endFreq: 34, duration: 0.42, gain: 0.21, priority: true });
+            this.playNoise({ pink: true, duration: 0.54, gain: 0.27, filterType: 'lowpass', freq: 2150, endFreq: 125, q: 0.85, priority: true });
+            // 巨剑插地的厚重金属圣钟泛音
+            this.playTone({ type: 'triangle', freq: 311.13, endFreq: 298, duration: 0.45, gain: 0.11, delay: 0.02, jitter: 0, priority: true });
+            this.playTone({ type: 'sine', freq: 466.16, endFreq: 458, duration: 0.44, gain: 0.09, delay: 0.03, jitter: 0, priority: true });
+            this.playTone({ type: 'sine', freq: 740.0, endFreq: 715, duration: 0.40, gain: 0.075, delay: 0.04, jitter: 0, priority: true });
+            this.playTone({ type: 'sine', freq: 1244.5, endFreq: 1180, duration: 0.34, gain: 0.055, delay: 0.05, jitter: 0, priority: true });
         }
         aureliaRadiancePulse() {
             if (!this.enabled) return;
             this.init();
-            this.playTone({ type: 'sine', freq: 659.25, endFreq: 987.77, duration: 0.14, gain: 0.06 });
-            this.playTone({ type: 'triangle', freq: 329.63, endFreq: 493.88, duration: 0.12, gain: 0.045 });
+            this.playTone({ type: 'sine', freq: 659.25, endFreq: 987.77, duration: 0.14, gain: 0.055 });
+            this.playTone({ type: 'triangle', freq: 329.63, endFreq: 493.88, duration: 0.12, gain: 0.04 });
         }
         frostFreeze() {
             if (!this.enabled) return;
@@ -9617,7 +9645,7 @@
                     name: '哨音骑乘 / 护主震荡（小技能）',
                     badge: '主动技能 · 冷却20秒',
                     iconSkillId: 'kh_skill_upgrade',
-                    desc: '吹响口哨召回夜牙冲回身旁，对沿途敌人造成150%攻击力伤害并冲散；抵达后进入4.0秒骑乘状态（期间再次释放小技能可提前下狼）：移速+45%、免疫敌人碰撞伤害、撞击造成80%攻击力伤害并冲散，普攻变为近战长枪横扫，对前方扇形范围造成120%攻击力群体伤害。血月狂暴期间小技能临时替换为【护主震荡】（冷却3.4秒）：召回狼人冲散沿途并在周围震出180%攻击力范围伤害与击退。\n【升级效果】：每级召回/横扫/护主伤害+25%攻击力、骑乘移速+5%（满级+70%）、冷却-5%（满级15.0秒）。'
+                    desc: '吹响口哨召回夜牙冲回身旁，对沿途敌人造成150%攻击力伤害并冲散；抵达后进入4.0秒骑乘状态（期间再次释放小技能可提前下狼）：移速+45%、可抵挡3次敌人碰撞伤害（耗尽后继续骑乘至时间结束）、撞击造成80%攻击力伤害并冲散，普攻变为近战长枪横扫，对前方扇形范围造成120%攻击力群体伤害。血月狂暴期间小技能临时替换为【护主震荡】（冷却3.4秒）：召回狼人冲散沿途并在周围震出180%攻击力范围伤害与击退。\n【升级效果】：每级召回/横扫/护主伤害+25%攻击力、骑乘移速+5%（满级+70%）、冷却-5%（满级15.0秒）。'
                 },
                 {
                     name: '血月狂暴 / 狂暴扑杀（大招）',
@@ -14498,7 +14526,8 @@
         const dynHpBonus = round1((p.appliedMarauderHpBonus || 0) + (p.appliedCurioBoxHpBonus || 0) + (p.appliedAureliaDefHpBonus || 0));
         const rawMax = computePlayerBookMaxHp(p, dynHpBonus);
         const baseNextMax = Math.max(1, rawMax);
-        const nextMax = p.fieldInsuranceActive ? Math.min(baseNextMax, 50) : baseNextMax;
+        const cappedBase = p.fieldInsuranceActive ? Math.min(baseNextMax, 50) : baseNextMax;
+        const nextMax = round1(cappedBase + (p.titanSerumCurBonus || 0));
         p.maxHp = nextMax;
         const realDelta = round1(nextMax - prevMax);
         if (realDelta > 0 && p.hp > 0 && (p.tavernNoHealTimer || 0) <= 0) {
@@ -15791,22 +15820,38 @@
             "....oooooo....",
             ".............."
         ], desc: '技能急速+3.5，移动速度+3%。', onBuy(p) { p.statBonuses.abilityHaste = round1((p.statBonuses.abilityHaste || 0) + 3.5); p.statBonuses.moveSpeedPct = round1((p.statBonuses.moveSpeedPct || 0) + 3); } },
-        { id: 'trinket_auto_drone', name: '自律浮游炮', rarity: 1, baseCost: 30, maxStacks: 3, iconMatrix: [
-            ".ooo......ooo.",
-            "oCCCo....oCCCo",
-            "oCwcCooooCcwcO".slice(0, 13) + "o",
-            ".oCccAAAAccCo.",
-            "..oAAkkkkAAo..",
-            "..oAkwyywkAo..",
-            "..oAkywwykAo..",
-            "..oAkwyywkAo..",
-            "...oAAAAAAo...",
-            "....oAssAo....",
-            "....oAccAo....",
-            ".....oooo.....",
+        { id: 'trinket_auto_drone', name: '星羽灵雀', rarity: 1, baseCost: 30, maxStacks: 3, iconMatrix: [
+            "......ooo.....",
+            "....ooCyyo....",
+            "...oCCwwwCo...",
+            ".ooCcCkwwcCo..",
+            "oCCCcCccccCyo.",
+            "oCwwcCccCyyyo.",
+            ".oCccCCCcyoo..",
+            "..ooCCCCCCo...",
+            "...oCccCCo....",
+            "..oCcco.oo....",
+            ".oCco..oYo....",
+            "..oo...oo.....",
             "..............",
             ".............."
-        ], desc: '召唤1架环绕特工的浮游炮（每层+1架），每0.8秒自动射击，造成40%攻击力的伤害。', onBuy(p) {} },
+        ], desc: '召唤1只环绕飞舞的星羽灵雀（每层+1只），每0.8秒射出星辉羽箭，造成40%攻击力的伤害。', onBuy(p) {} },
+        { id: 'trinket_status_amp', name: '异常增幅器', rarity: 1, baseCost: 29, maxStacks: 2, iconMatrix: [
+            "......oo......",
+            ".....oPPo.....",
+            "....oPwwPo....",
+            "..ooPccccPoo..",
+            ".oFFoPwwPoCCo.",
+            "oFffoPwwPoCcco",
+            "oFwwPPwwPPwwCo",
+            "oFffoPwwPoCcco",
+            ".oFFoPwwPoCCo.",
+            "..ooPccccPoo..",
+            "....oPppPo....",
+            ".....oPPo.....",
+            "......oo......",
+            ".............."
+        ], desc: '技能急速+3。对处于异常状态（流血、灼烧、冻结、眩晕）的敌人伤害提高5%。', onBuy(p) { p.statBonuses.abilityHaste = round1((p.statBonuses.abilityHaste || 0) + 3); } },
 
         // 史诗 (Tier 2 · 共 39 件)
         { id: 'trinket_mirror_printer', name: '镜像打印卡', rarity: 2, baseCost: 50, maxStacks: 2, iconMatrix: [
@@ -15985,6 +16030,22 @@
             "...ooaaaaoo...",
             "....oooooo...."
         ], desc: '【唯一】每次至少玩过1次酒馆游戏并离开时，永久+1攻击力、+1.5%暴击率（未游玩直接离开不触发）。', onBuy(p) {} },
+        { id: 'trinket_starlight_squirrel', name: '星露松鼠', rarity: 1, baseCost: 32, maxStacks: 2, iconMatrix: [
+            "....ooo...oo..",
+            "...oFyyo.oFFo.",
+            "..oFyywo.oFffo",
+            ".oFyywwyooffFo",
+            ".oFywwyyoFfkFo",
+            ".oFyyyFFoFffwo",
+            "..oFFfFFoFwwFo",
+            "...oFFFfFFffo.",
+            "....oFFwwwFo..",
+            ".....oFwwFo...",
+            "....oFFooFFo..",
+            "....oo....oo..",
+            "..............",
+            ".............."
+        ], desc: '召唤1只星露松鼠驻留战场（每层+1只），自动追踪收集场上散落的经验球，并可触发召唤战技联动。', onBuy(p) {} },
         { id: 'trinket_black_market_equity', name: '黑市股权书', rarity: 2, baseCost: 54, maxStacks: 2, iconMatrix: [
             ".oooooooooooo.",
             "oYYYYYYYYYYYYo",
@@ -16017,7 +16078,7 @@
             "..oooooooooo..",
             ".............."
         ], desc: '【唯一】电弧触发所需命中次数减为3次，弹跳目标+1。', onBuy(p) {} },
-        { id: 'trinket_plague_flask', name: '瘟疫溶剂', rarity: 2, baseCost: 54, maxStacks: 2, iconMatrix: [
+        { id: 'trinket_plague_flask', name: '瘟疫溶剂', rarity: 2, baseCost: 54, maxStacks: 1, iconMatrix: [
             "....oooooo....",
             "...oYYYYYYo...",
             "....oAAAAo....",
@@ -16032,7 +16093,23 @@
             ".oAAggggggAAo.",
             "..oooooooooo..",
             ".............."
-        ], desc: '流血与灼烧伤害提高30%。【唯一】带流血或灼烧的敌人死亡时传染给周围1名敌人。', onBuy(p) {} },
+        ], desc: '技能急速+5。【唯一】每3秒将场上携带流血或灼烧的敌人身上的异常层数传染给附近2名敌人。', onBuy(p) { p.statBonuses.abilityHaste = round1((p.statBonuses.abilityHaste || 0) + 5); } },
+        { id: 'trinket_shield_resonance', name: '护盾共振核', rarity: 2, baseCost: 56, maxStacks: 1, iconMatrix: [
+            "...oooooooo...",
+            "..oYYccccYYo..",
+            ".oYccwwwwccYo.",
+            "oYcwBBBBBBwcYo",
+            "oYcBbbwwbbBcYo",
+            "oYcBbwYYwbBcYo",
+            "oYcBbwYYwbBcYo",
+            "oYcBbbwwbbBcYo",
+            ".oYcBBBBBBcYo.",
+            "..oYccwwccYo..",
+            "...oYYccYYo...",
+            "....ooYYoo....",
+            "......oo......",
+            ".............."
+        ], desc: '最大生命+8，防御力+5。【唯一】拥有护盾时，伤害加成+12%、移动速度+6%。', onBuy(p) { addPlayerMaxHpBonus(p, 8); p.statBonuses.defense = round1((p.statBonuses.defense || 0) + 5); } },
         { id: 'trinket_exec_mark', name: '处刑者印记', rarity: 2, baseCost: 56, maxStacks: 1, iconMatrix: [
             ".oooo....oooo.",
             "oRRRRooooRRRRo",
@@ -16740,7 +16817,23 @@
             "...oYyyyyYo...",
             "....ooYYoo....",
             "......oo......"
-        ], desc: '防御力+10，免伤率+6%。【唯一】每拥有1点防御，所有护盾提高1%（最多50%，同步作用于护盾上限）。', onBuy(p) { p.statBonuses.defense = round1((p.statBonuses.defense || 0) + 10); p.statBonuses.specialDrPct = round1((p.statBonuses.specialDrPct || 0) + 6); } }
+        ], desc: '防御力+10，免伤率+6%。【唯一】每拥有1点防御，所有护盾提高1%（最多50%，同步作用于护盾上限）。', onBuy(p) { p.statBonuses.defense = round1((p.statBonuses.defense || 0) + 10); p.statBonuses.specialDrPct = round1((p.statBonuses.specialDrPct || 0) + 6); } },
+        { id: 'trinket_omni_elem_core', name: '万象元素核', rarity: 3, baseCost: 112, maxStacks: 1, iconMatrix: [
+            ".....oooo.....",
+            "...ooFyyFoo...",
+            "..oFFywwyFFo..",
+            ".oCCoFwwFoRRo.",
+            "oCccoYwwYoRrro",
+            "oCwwYwwwwYwwRo",
+            "oCwwYwwwwYwwRo",
+            "oCccoYwwYoRrro",
+            ".oCCoPwwPoRRo.",
+            "..oPPpwwpPPo..",
+            "...ooPppPoo...",
+            ".....oooo.....",
+            "..............",
+            ".............."
+        ], desc: '攻击速度+10%。【唯一】所有元素特效伤害（流血、灼烧、电弧、过载爆燃、元素法球）提高20%；目标同时带有多种元素异常时，每多1种额外提高4%元素伤害。', onBuy(p) { p.statBonuses.aspdPct = round1((p.statBonuses.aspdPct || 0) + 10); } }
     ];
     SHOP_TRINKET_POOL.forEach(t => {
         t.iconUrl = t.iconMatrix ? createSkillPixelIcon(t.iconMatrix, 3) : (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
@@ -16784,22 +16877,22 @@
         { id: 'relic_radial_core', name: '过载环形散射器', baseCd: 16.0, baseCost: 36, iconSkillId: 'radial_burst', getDesc(r) { const cnt = 8 + r * 3; const dmgPct = 80 + r * 20; return `连续3轮向四周发射${cnt}枚穿墙弹，每枚造成${dmgPct}%攻击力伤害并穿透3个目标（同一目标后续命中造成45%伤害）。`; } },
         { id: 'relic_frost_nova', name: '急冻新星喷罐', baseCd: 18.0, baseCost: 36, iconSkillId: 'frost_nova', getDesc(r) { const dur = fmt1(2.2 + r * 0.4); const vuln = 15 + r * 10; return `释放极寒冲击波，冻结周围敌人${dur}秒，冰冻期间受击易伤+${vuln}%。`; } },
         { id: 'relic_rocket_pod', name: '微型火箭发射巢', baseCd: 19.0, baseCost: 36, iconSkillId: 'rocket_barrage', getDesc(r) { const cnt = 3 + r * 2; const dmgPct = 200 + r * 35; return `向周围敌人齐射${cnt}枚微型火箭弹，每枚造成${dmgPct}%攻击力的范围伤害（同一目标重复受击伤害递减50%，最低25%）。`; } },
-        { id: 'relic_sentry_turret', name: '重装哨戒炮台', baseCd: 26.0, baseCost: 38, iconMatrix: [
-            "..............",
-            "....oooooo....",
-            "...osBBBBso...",
-            "..osBccccBsoo.",
-            "..oBbcwwcbBooo",
-            "..oBBBBBBBssso",
-            "..oBAAAAABoooo",
-            "...oooooooo...",
-            "....oAssAo....",
-            "...oAAwwAAo...",
-            "..oAAoAAoAAo..",
-            ".oAAo.oo.oAAo.",
-            "oAAo.oAAo.oAAo",
-            "ooo..oooo..ooo"
-        ], getDesc(r) { const dur = 8 + r * 1; const dmgPct = 75 + r * 20; return `在脚下部署持续${dur}秒的重装机枪炮台，每0.35秒自动射击，造成${dmgPct}%攻击力伤害。`; } },
+        { id: 'relic_sentry_turret', name: '烈焰幼龙', baseCd: 26.0, baseCost: 38, iconMatrix: [
+            ".oo........oo.",
+            "oRRo..oo..oRRo",
+            "oRfRoYyyYoRfRo",
+            ".oRfRrrrrRfRo.",
+            "..oRRrYrrRRo..",
+            "...oRrwwrRo...",
+            "..oRRrrrrRRo..",
+            ".oRfRryyrRfRo.",
+            ".oRRoRyyRoRRo.",
+            "..oo.oRRo.oo..",
+            "....oRrrRo....",
+            "...oRRo.oFo...",
+            "....oo..oYo...",
+            ".........oo..."
+        ], getDesc(r) { const dur = 8 + r * 1; const dmgPct = 75 + r * 20; return `在脚下召唤1只持续${dur}秒的烈焰幼龙，每0.35秒喷吐龙息火弹，造成${dmgPct}%攻击力伤害。`; } },
         { id: 'relic_nano_field', name: '纳米超频力场', baseCd: 30.0, baseCost: 38, iconMatrix: [
             "....oooooo....",
             "..ooGGGGGGoo..",
@@ -16832,22 +16925,22 @@
             "..ooPPPPPPoo..",
             "....oooooo...."
         ], getDesc(r) { const dmgPct = 220 + r * 50; return `向移动方向投出持续3秒的引力黑洞牵引敌人，结束时爆炸造成${dmgPct}%攻击力伤害。`; } },
-        { id: 'relic_med_beacon', name: '战地医疗信标', baseCd: 28.0, baseCost: 34, iconMatrix: [
-            ".....oooo.....",
-            "....oGggGo....",
-            "....oGwwGo....",
-            "..oooGwwGooo..",
-            ".oGGGwwwwGGGo.",
-            ".oGwwwwwwwwGo.",
-            ".oGGGwwwwGGGo.",
-            "..oooGwwGooo..",
-            "....oGggGo....",
-            "...ooAssAoo...",
-            "..oAAccccAAo..",
-            ".oAAssssssAAo.",
-            "oAAAAAAAAAAAAo",
-            ".oooooooooooo."
-        ], getDesc(r) { const healPct = fmt1(2.0 + r * 0.5); return `在脚下部署持续6秒的医疗信标，站在范围内每1.5秒回复${healPct}%最大生命。`; } },
+        { id: 'relic_med_beacon', name: '治愈灵兔', baseCd: 28.0, baseCost: 34, iconMatrix: [
+            "...oo....oo...",
+            "..owwo..owwo..",
+            "..owpo..owpo..",
+            "..owpo..owpo..",
+            "...owwoowwo...",
+            "..owwwggwwwo..",
+            ".owwwwwwwwwwo.",
+            ".owwRwwwwRwwo.",
+            ".owwwwwwwwwwo.",
+            "..owGggggGwo..",
+            "..owwwwwwwwo..",
+            "...oGGwwGGo...",
+            "...oo....oo...",
+            ".............."
+        ], getDesc(r) { const healPct = fmt1(2.0 + r * 0.5); return `召唤1只持续6秒、小步跟随身旁的治愈灵兔，每1.5秒跃起撒播生命光环，为范围内回复${healPct}%最大生命。`; } },
         { id: 'relic_phase_blink', name: '相位闪烁核心', baseCd: 18.0, baseCost: 36, iconMatrix: [
             "......oo......",
             ".....oCCo.....",
@@ -16911,7 +17004,23 @@
             "...oFYYYYFo...",
             "....ooFFoo....",
             "......oo......"
-        ], getDesc(r) { const detPct = [50, 85, 115, 150][r] || 50; return `先对周围已灼烧敌人立即引爆其完整5秒灼烧总伤害的${detPct}%（不消耗灼烧时间），随后立刻对周围敌人挂满灼烧，并使接下来2.5秒内普攻直接挂满灼烧（未学灼烧按1级计算）。`; } }
+        ], getDesc(r) { const detPct = [50, 85, 115, 150][r] || 50; return `先对周围已灼烧敌人立即引爆其完整5秒灼烧总伤害的${detPct}%（不消耗灼烧时间），随后立刻对周围敌人挂满灼烧，并使接下来2.5秒内普攻直接挂满灼烧（未学灼烧按1级计算）。`; } },
+        { id: 'relic_titan_serum', name: '巨神血清', baseCd: 28.0, baseCost: 38, iconMatrix: [
+            "....oooooo....",
+            "....oYYYYo....",
+            ".....oAAo.....",
+            "....oAssAo....",
+            "...oAAwwAAo...",
+            "..oARrwwrRAo..",
+            "..oARrYYrRAo..",
+            "..oARrwwrRAo..",
+            "..oARrrrrRAo..",
+            "..oARrYYrRAo..",
+            "..oARrrrrRAo..",
+            "...oAAYYAAo...",
+            "....oooooo....",
+            ".............."
+        ], getDesc(r) { const hpPct = [35, 48, 62, 75][r] || 35; return `注射巨神血清，立即获得+${hpPct}%临时最大生命与等额临时生命池，并在6秒内线性衰减归零（期间受击优先消耗临时生命池）。`; } }
     ];
     SHOP_RELIC_BASES.forEach(rb => {
         rb.iconUrl = rb.iconMatrix ? createSkillPixelIcon(rb.iconMatrix, 3) : (SKILL_MAP[rb.iconSkillId] ? SKILL_MAP[rb.iconSkillId].iconUrl : '');
@@ -19302,7 +19411,7 @@
 
     let player = null, zombies = [], bullets = [], enemyProjectiles = [], thrownOrdance = [], pendingRadialWaves = [];
     let hazardZones = [], groundDecals = [], xpGems = [], goldCoins = [], medkits = [], shellCasings = [];
-    let particles = [], floatingTexts = [], lightningBolts = [], dodgeAfterimages = [], swordSlashEffects = [], sentryTurrets = [], suicideDrones = [];
+    let particles = [], floatingTexts = [], lightningBolts = [], dodgeAfterimages = [], swordSlashEffects = [], sentryTurrets = [], suicideDrones = [], starlightSquirrels = [];
 
     let waveState = {
         mode: 'endless', wave: 1, waveTimer: 0, spawnTimer: 0.5, bossSpawned: false, bossKilled: false,
@@ -19560,7 +19669,9 @@
                 hitIds: [], afterimages: [], ramHitTimes: {},
                 leapDmgMult: 3.0, pounceDmgMult: 2.2, pathDmgMult: 1.5
             },
-            kohakuMountTimer: 0, kohakuMountMax: 4.0, kohakuRecallActive: false,
+            kohakuMountTimer: 0, kohakuMountMax: 4.0, kohakuMountBlocks: 0, kohakuRecallActive: false,
+            titanSerumTimer: 0, titanSerumMaxTimer: 6.0, titanSerumMaxBonus: 0, titanSerumCurBonus: 0, titanSerumPool: 0,
+            plagueSpreadTimer: 3.0, spiritBirdFireFlash: 0,
             kohakuBerserkEcd: 0, kohakuBerserkRcd: 0, kohakuUltTapLock: 0,
             kohakuVampWindow: null, kohakuThrustVisualTimer: 0, kohakuSweepVisualTimer: 0, kohakuSweepDir: 1,
             kohakuPreyMarkUid: null, kohakuPreyMarkTimer: 0,
@@ -19703,14 +19814,16 @@
             p.appliedAureliaDefHpBonus = aureliaDefHpBonus;
             const rawMax = computePlayerBookMaxHp(p, combinedDynHpBonus);
             const baseNextMax = Math.max(1, rawMax);
-            const nextMax = p.fieldInsuranceActive ? Math.min(baseNextMax, 50) : baseNextMax;
+            const cappedBase = p.fieldInsuranceActive ? Math.min(baseNextMax, 50) : baseNextMax;
+            const nextMax = round1(cappedBase + (p.titanSerumCurBonus || 0));
             p.maxHp = nextMax;
             const realDelta = round1(nextMax - prevMax);
             if (realDelta > 0 && p.hp > 0) p.hp = Math.min(nextMax, round1(p.hp + realDelta));
             else if (p.hp > nextMax) p.hp = nextMax;
         }
         const bookMaxHp = computePlayerBookMaxHp(p, combinedDynHpBonus);
-        const effTargetMaxHp = p.fieldInsuranceActive ? Math.min(Math.max(1, bookMaxHp), 50) : Math.max(1, bookMaxHp);
+        const baseEffMaxHp = p.fieldInsuranceActive ? Math.min(Math.max(1, bookMaxHp), 50) : Math.max(1, bookMaxHp);
+        const effTargetMaxHp = round1(baseEffMaxHp + (excludeTempBuffs ? 0 : (p.titanSerumCurBonus || 0)));
         if (!excludeTempBuffs && p.maxHp !== effTargetMaxHp) {
             p.maxHp = effTargetMaxHp;
             if (p.hp > p.maxHp) p.hp = p.maxHp;
@@ -19744,9 +19857,11 @@
         const titanHeartAtk = 0;
         const mercenaryAtk = tr.trinket_mercenary_gun ? Math.min(16, Math.floor(Math.max(0, p.gold || 0) / 16) * 1.0) : 0;
 
-        // 全局伤害加成（正数无上限，负数无下限，含夜行黑猫闪避后3秒+50%伤害，结算伤害时保底按 1 点生效）
+        // 全局伤害加成（正数无上限，负数无下限，含夜行黑猫闪避后3秒+50%伤害、护盾共振核有盾+12%伤害，结算伤害时保底按 1 点生效）
         const nightCatDmgBonusPct = (!excludeTempBuffs && (p.nightCatBuffTimer || 0) > 0 && (tr.trinket_lucky_cat || 0) > 0) ? 50 : 0;
-        const dmgBonusPct = round1((sb.dmgBonusPct || 0) + nightCatDmgBonusPct);
+        const shieldResonanceActive = !excludeTempBuffs && (p.shield || 0) > 0 && (tr.trinket_shield_resonance || 0) > 0;
+        const shieldResonanceDmgPct = shieldResonanceActive ? 12 : 0;
+        const dmgBonusPct = round1((sb.dmgBonusPct || 0) + nightCatDmgBonusPct + shieldResonanceDmgPct);
         const dmgBonusMult = Math.max(0, 1 + dmgBonusPct * 0.01);
 
         // 共用 50% 渐近池免伤公式（防御与特殊免伤率）
@@ -19785,9 +19900,10 @@
         const tankMomSpeedBonus = activeTankMomStacks * ((2.0 + tankMomentumLv * 0.5) * 0.01);
         const hasSwiftBuff = !excludeTempBuffs && (p.relicSwiftBuffTimer || 0) > 0;
         const hasOverloadBuff = !excludeTempBuffs && (p.relicOverloadBuffTimer || 0) > 0;
-        const bookMoveSpeedPct = round1((sb.moveSpeedPct || 0) + (s.move_speed || 0) * 5 + (spiritSpdBonus + galeRotorSpeedBonus + tankMomSpeedBonus) * 100);
+        const shieldResSpeedBonus = shieldResonanceActive ? 0.06 : 0;
+        const bookMoveSpeedPct = round1((sb.moveSpeedPct || 0) + (s.move_speed || 0) * 5 + (spiritSpdBonus + galeRotorSpeedBonus + tankMomSpeedBonus + shieldResSpeedBonus) * 100);
         const cardMovePct = Math.min(0.50, ((sb.moveSpeedPct || 0) + (s.move_speed || 0) * 5) * 0.01);
-        let boostSpeedMult = spiritSpdBonus + galeRotorSpeedBonus + tankMomSpeedBonus;
+        let boostSpeedMult = spiritSpdBonus + galeRotorSpeedBonus + tankMomSpeedBonus + shieldResSpeedBonus;
         if (p.heroId === 'rinne' && isUltActive) boostSpeedMult += (0.10 + ultLv * 0.06);
         if (!excludeTempBuffs && isChinatsu && (p.sgSpeedBoostTimer || 0) > 0) boostSpeedMult += (p.sgSpeedBoostTimer / (p.sgSpeedBoostDuration || 2.0)) * 1.0;
         if (isSakura) {
@@ -20005,7 +20121,7 @@
             tankIntactAegisLv: s.tank_intact_aegis || 0,
             tankMomentumLv,
             tankPressureLv: s.tank_melee_pressure || 0,
-            dotDmgMult: round2(1 + ((tr.trinket_plague_flask || 0) * 0.30)),
+            dotDmgMult: 1.0,
             elemEchoCdr: (s.elem_echo || 0) > 0 ? round2(0.10 + Math.min(5, s.elem_echo) * 0.10) : 0,
             elemOrbNeedStacks: (s.elem_orb || 0) >= 5 ? 4 : 5,
             multiCurseBonusPct: (s.elem_multi_curse || 0) > 0 ? ([0.06, 0.10, 0.14, 0.18, 0.22][Math.min(5, s.elem_multi_curse) - 1] || 0) : 0,
@@ -20043,17 +20159,28 @@
         return { isCrit: false, damage: round1(rawDmg) };
     }
 
-    // 瘟疫溶剂持续伤害加成（严格仅作用于流血与灼烧）
-    function getDoTDamageMult(p) {
-        if (!p) return 1.0;
-        const plagueBonus = ((p.trinkets && p.trinkets.trinket_plague_flask) || 0) * 0.30;
-        return round2(1 + plagueBonus);
+    // 万象元素核全元素特效伤害加成（基础 +20%，目标同时带有多种元素异常时每多 1 种额外 +4%，最高 +28%）
+    function getElementalEffectDmgMult(p, targetZ = null) {
+        if (!p || !p.trinkets || !(p.trinkets.trinket_omni_elem_core > 0)) return 1.0;
+        let bonus = 0.20;
+        if (targetZ) {
+            let elemStatusCnt = 0;
+            if ((targetZ.burnActiveTimer || 0) > 0) elemStatusCnt++;
+            if ((targetZ.bleedStacks || 0) > 0) elemStatusCnt++;
+            if ((targetZ.freezeTimer || 0) > 0 || (targetZ.frostSlowTimer || 0) > 0) elemStatusCnt++;
+            if (elemStatusCnt >= 2) bonus += (elemStatusCnt - 1) * 0.04;
+        }
+        return round2(1 + bonus);
     }
 
-    function getBurnPerSecRawDmg(p, stats) {
+    function getDoTDamageMult(p, targetZ = null) {
+        return getElementalEffectDmgMult(p, targetZ);
+    }
+
+    function getBurnPerSecRawDmg(p, stats, targetZ = null) {
         const burnLv = Math.max(1, (p && p.skills && p.skills.burn_mark) || 1);
         const atk = (stats && typeof stats.damage === 'number') ? stats.damage : (p ? (p.baseDamage || 25) : 25);
-        return Math.max(0.1, round1((4 + atk * 0.20) * burnLv * getDoTDamageMult(p)));
+        return Math.max(0.1, round1((4 + atk * 0.20) * burnLv * getElementalEffectDmgMult(p, targetZ)));
     }
 
     // 统一流血单次结算（普通 0.5s 跳伤与满 10 层每 10 击节点跳伤共用）
@@ -20061,8 +20188,8 @@
         if (!player || !z || z.hp <= 0 || (z.bleedStacks || 0) <= 0) return 0;
         const bleedLv = Math.max(1, (player.skills && player.skills.bleed_cut) || 1);
         const wolfBleedMult = z.wolfBleedBonus ? 1.5 : 1.0;
-        const dotMult = getDoTDamageMult(player);
-        const bleedRaw = Math.max(0.1, round1(z.bleedStacks * (0.5 + stats.damage * 0.01) * bleedLv * dotMult * wolfBleedMult));
+        const elemMult = getElementalEffectDmgMult(player, z);
+        const bleedRaw = Math.max(0.1, round1(z.bleedStacks * (0.5 + stats.damage * 0.01) * bleedLv * elemMult * wolfBleedMult));
         if (isNodeBurst) {
             z.bleedTickTimer = 0.5;
             spawnPixelParticles(z.x, z.y, '#e11d48', 8, 125, 3.4, 0.28);
@@ -21223,7 +21350,7 @@
         }
     }
 
-    // 召唤战技【协同齐射】：每 2.5s 由夜牙、自律浮游炮、重装哨戒炮台、医疗信标各发射 1 枚追踪魂弹
+    // 召唤战技【协同齐射】：每 2.5s 由夜牙、星羽灵雀、烈焰幼龙、治愈灵兔、星露松鼠各发射 1 枚追踪魂弹
     function fireAlliedSummonSalvo(stats) {
         if (!player || (stats.summonSalvoLv || 0) <= 0) return;
         const alive = zombies.filter(z => z && z.hp > 0 && !z.isHidden);
@@ -21237,21 +21364,26 @@
                 sources.push({ x: player.kohakuWolf.x, y: player.kohakuWolf.y - 8 });
             }
         }
-        // 2. 自律浮游炮
+        // 2. 星羽灵雀
         const droneCnt = (player.trinkets && player.trinkets.trinket_auto_drone) || 0;
         for (let dIdx = 0; dIdx < droneCnt; dIdx++) {
             const orbitAng = globalTime * 2.8 + (Math.PI * 2 * dIdx) / droneCnt;
             sources.push({ x: player.x + Math.cos(orbitAng) * 32, y: player.y - 6 + Math.sin(orbitAng) * 32 });
         }
-        // 3. 重装哨戒炮台
+        // 3. 烈焰幼龙
         for (let tIdx = 0; tIdx < sentryTurrets.length; tIdx++) {
             const tur = sentryTurrets[tIdx];
             if (tur && tur.life > 0) sources.push({ x: tur.x, y: tur.y - 10 });
         }
-        // 4. 医疗信标（也算召唤物，参与协同齐射）
+        // 4. 治愈灵兔
         for (let hIdx = 0; hIdx < hazardZones.length; hIdx++) {
             const hz = hazardZones[hIdx];
             if (hz && hz.type === 'medical_beacon_field') sources.push({ x: hz.x, y: hz.y - 10 });
+        }
+        // 5. 星露松鼠（常驻全图采经验灵兽，亦参与协同齐射）
+        for (let sqIdx = 0; sqIdx < starlightSquirrels.length; sqIdx++) {
+            const sq = starlightSquirrels[sqIdx];
+            if (sq) sources.push({ x: sq.x, y: sq.y - 8 });
         }
         if (sources.length === 0) return;
         const baseDmg = round1(stats.damage * (stats.summonSalvoDmgMult || 0.85) * (stats.khSummonDmgMult || 1.0));
@@ -21565,6 +21697,7 @@
         const hpBonusPct = stats.auBasicHpPct + (attackMode === 'shield_bash' ? stats.auBashHpPct : (attackMode === 'greatsword_cleave' ? stats.auHeavyHpPct : 0));
         const hpBonusDmg = round1(player.maxHp * hpBonusPct);
         let hitCount = 0;
+        let anyCritHit = false;
         let maxNonCritDealt = 0;
         let bashHealed = false;
         let firstHitX = originX + Math.cos(baseAngle) * 58;
@@ -21588,6 +21721,7 @@
 
                 // 仅 100% 攻击力部分参与暴击与夜行黑猫必暴，最大生命额外伤害不暴击
                 const isCrit = consumeNightCatCrit || (stats.critRate > 0 && Math.random() < stats.critRate);
+                if (isCrit) anyCritHit = true;
                 const atkPart = isCrit ? round1(stats.damage * stats.critDamageMult) : round1(stats.damage);
                 const totalRawDmg = round1(atkPart + hpBonusDmg);
                 const nonCritRawDmg = round1(stats.damage + hpBonusDmg);
@@ -21616,6 +21750,9 @@
                 applyNormalBulletOnHitEffects(z, isFirstHit, 1, salvoState);
                 spawnPixelParticles(z.x, z.y, isCrit ? '#facc15' : (attackMode === 'greatsword_cleave' ? '#60a5fa' : '#fef08a'), 6, 120, 3.0, 0.22);
             }
+        }
+        if (hitCount > 0 && sfx && typeof sfx.aureliaMeleeHit === 'function') {
+            sfx.aureliaMeleeHit(attackMode, anyCritHit);
         }
 
         // 单次普攻共享同一吸血窗口：按非暴击伤害计算，单次上限 1 + 4% 最大生命，全局冷却 0.75s
@@ -22529,6 +22666,7 @@
         const wolf = ensureKohakuWolf(player);
         const wasMounted = (player.kohakuMountTimer || 0) > 0 || wolf.state === 'mounted';
         player.kohakuMountTimer = 0;
+        player.kohakuMountBlocks = 0;
         player.kohakuRecallActive = false;
         if (!keepWolfState) {
             wolf.state = 'follow';
@@ -22862,13 +23000,14 @@
                     wolf.state = 'follow';
                 } else {
                     player.kohakuMountTimer = player.kohakuMountMax || 4.0;
+                    player.kohakuMountBlocks = 3;
                     wolf.state = 'mounted';
                     wolf.x = player.x; wolf.y = player.y;
                     wolf.ramHitTimes = {};
                     hazardZones.push({ type: 'explosion_ring_fx', x: player.x, y: player.y, radius: 74, timer: 0, duration: 0.30, color: '#34d399' });
                     spawnPixelParticles(player.x, player.y, '#34d399', 16, 175, 3.6, 0.32);
                     sfx.playTone({ type: 'triangle', freq: 520, endFreq: 880, duration: 0.12, gain: 0.065 });
-                    spawnFloatingText(player.x, player.y - 46, '狼骑冲锋(4.0s)!', '#34d399', 14, -46);
+                    spawnFloatingText(player.x, player.y - 46, '狼骑冲锋(3次抵挡)!', '#34d399', 14, -46);
                     updateHeroSpecificUIButtons('kohaku');
                 }
             }
@@ -23187,6 +23326,9 @@
                 const cnt = wideMult > 1 ? Math.max(baseCnt + 1, Math.round(baseCnt * wideMult)) : baseCnt;
                 return { mode: 'relic_multi_blast', slotIdx, count: cnt, blastRadius: round1(76 * wideMult), isDrone: true };
             }
+            if (rel.id === 'relic_titan_serum') {
+                return { mode: 'self_ring', slotIdx, radius: 52 };
+            }
             return { mode: 'self_ring', slotIdx, radius: 44 };
         }
         // 2. 血瓶长按显示角色周围小小蓝色长按指示圈
@@ -23313,7 +23455,7 @@
                 }
                 if (player.aureliaShieldWall && player.aureliaShieldWall.state === 'returning') return null;
                 if ((player.grenadeCdTimer || 0) > 0) return null;
-                return { mode: 'aurelia_shield', maxRange: 145, draggable: true };
+                return { mode: 'aurelia_shield', maxRange: 96, fixedDist: 96, coneRadius: 155, draggable: true };
             }
             if (slot === 'ult') {
                 if ((player.ultCdTimer || 0) > 0 || (player.ultActiveTimer || 0) > 0) return null;
@@ -23862,15 +24004,14 @@
             if ((player.grenadeCdTimer || 0) > 0) return;
 
             let aimAng = player.aimAngle || 0;
-            let plantDist = 96;
+            // 小技能固定半径与盾墙落点距离（拖动仅调整朝向，不可拖远或扩大扇形范围）
+            const plantDist = 96;
             if (aimOverride && typeof aimOverride.angle === 'number') {
                 aimAng = aimOverride.angle;
-                if (typeof aimOverride.dist === 'number') plantDist = clampVal(aimOverride.dist, 56, 145);
             } else {
                 const autoTgt = findKurohaAutoAimTarget(360);
                 if (autoTgt) {
                     aimAng = Math.atan2(autoTgt.y - player.y, autoTgt.x - player.x);
-                    plantDist = clampVal(Math.hypot(autoTgt.x - player.x, autoTgt.y - player.y) * 0.72, 68, 128);
                 }
             }
             player.aimAngle = aimAng;
@@ -23879,7 +24020,7 @@
             const wallY = clampVal(player.y + Math.sin(aimAng) * plantDist, -HALF_MAP + 36, HALF_MAP - 36);
             const deployDmg = round1((stats.damage * 1.20 + player.maxHp * 0.26) * stats.auSkillDmgMult);
             const returnDmg = round1((stats.damage * 0.85 + player.maxHp * 0.20) * stats.auSkillDmgMult);
-            const coneRadius = Math.max(155, plantDist + 62);
+            const coneRadius = 155;
             const coneHalfArc = 1.02;
 
             // 先推入特效与播放音效，再 snapshot zombies 结算伤害
@@ -24837,7 +24978,8 @@
             const z = snap[i];
             if (!z || z.hp <= 0 || z.isHidden) continue;
             if (Math.hypot(z.x - centerZ.x, z.y - centerZ.y) <= radius + (z.radius || 14)) {
-                damageZombie(z, rawDmg, 0, 0, '#fb923c', false);
+                const effRaw = round1(rawDmg * getElementalEffectDmgMult(player, z));
+                damageZombie(z, effRaw, 0, 0, '#fb923c', false);
             }
         }
     }
@@ -24871,7 +25013,8 @@
             const tz = hitList[k];
             if (!tz || tz.hp <= 0) continue;
             const wasBurning = (tz.burnActiveTimer || 0) > 0;
-            damageZombie(tz, arcRawDmg, 0, 0, '#38bdf8', false);
+            const effArcDmg = round1(arcRawDmg * getElementalEffectDmgMult(player, tz));
+            damageZombie(tz, effArcDmg, 0, 0, '#38bdf8', false);
             if (k > 0) spawnPixelParticles(tz.x, tz.y, '#7dd3fc', 6, 110, 3, 0.24);
             if (wasBurning && overloadLv > 0 && !overloadTriggeredTarget) {
                 overloadTriggeredTarget = tz;
@@ -27936,6 +28079,9 @@
         }
 
         player.hp = Math.max(0, round1(player.hp - finalDmg));
+        if ((player.titanSerumPool || 0) > 0) {
+            player.titanSerumPool = Math.max(0, (player.titanSerumPool || 0) - finalDmg);
+        }
         player.invulnTimer = 0.30;
         screenShake = Math.max(screenShake, hitType === 'heavy' ? 8 : 6);
         sfx.hurt();
@@ -28080,6 +28226,13 @@
             if (!isEnvFriendlyFire && isCrit && (player.trinkets.trinket_gale_rotor || 0) > 0) {
                 player.galeRotorTimer = 2.5;
             }
+            const statusAmpStacks = player.trinkets.trinket_status_amp || 0;
+            if (!isEnvFriendlyFire && statusAmpStacks > 0) {
+                const hasAnyStatus = ((z.bleedStacks || 0) > 0 || (z.burnActiveTimer || 0) > 0 || (z.freezeTimer || 0) > 0 || (z.stunTimer || 0) > 0);
+                if (hasAnyStatus) {
+                    mult *= (1 + statusAmpStacks * 0.05);
+                }
+            }
         }
 
         let dmg = Math.max(1, round1(rawDamage * mult));
@@ -28149,34 +28302,6 @@
         z.hp = 0;
         waveState.totalKills++;
         spawnMonsterDeathFx(z);
-
-        // 瘟疫溶剂：带流血或灼烧死亡时传染给周围 1 名敌人
-        if (player && player.trinkets && (player.trinkets.trinket_plague_flask || 0) > 0) {
-            if ((z.bleedStacks || 0) > 0 || (z.burnStacks || 0) > 0 || (z.burnActiveTimer || 0) > 0) {
-                let nearest = null, minD = 160;
-                for (let i = 0; i < zombies.length; i++) {
-                    const oz = zombies[i];
-                    if (oz && oz.hp > 0 && oz.uid !== z.uid) {
-                        const d = Math.hypot(oz.x - z.x, oz.y - z.y);
-                        if (d < minD) { minD = d; nearest = oz; }
-                    }
-                }
-                if (nearest) {
-                    if ((z.bleedStacks || 0) > 0) {
-                        nearest.bleedStacks = Math.min(10, (nearest.bleedStacks || 0) + z.bleedStacks);
-                        nearest.bleedDecayTimer = 2.5;
-                        if (!nearest.bleedTickTimer) nearest.bleedTickTimer = 0.5;
-                    }
-                    if ((z.burnActiveTimer || 0) > 0 || (z.burnStacks || 0) > 0) {
-                        nearest.burnStacks = 5;
-                        nearest.burnActiveTimer = 5.0;
-                        nearest.burnTickTimer = 1.0;
-                    }
-                    hazardZones.push({ type: 'plague_spread_arc_fx', x: z.x, y: z.y, tx: nearest.x, ty: nearest.y, radius: 22, timer: 0, duration: 0.36 });
-                    spawnPixelParticles(nearest.x, nearest.y, '#a855f7', 6, 95, 3, 0.25);
-                }
-            }
-        }
 
         if (player && player.heroId === 'chinatsu' && (player.ultActiveTimer || 0) > 0) {
             const stats = getPlayerStats(player);
@@ -28537,6 +28662,7 @@
         hazardZones = [];
         sentryTurrets = [];
         suicideDrones = [];
+        starlightSquirrels = [];
         zombies = [];
         if (typeof clearSeraphimArena === 'function') clearSeraphimArena(false);
         if (!p) return;
@@ -28582,6 +28708,15 @@
             p.kohakuBerserkRcd = 0;
             p.kohakuUltTapLock = 0;
             p.kohakuMountTimer = 0;
+            p.kohakuMountBlocks = 0;
+            if ((p.titanSerumCurBonus || 0) > 0) {
+                p.maxHp = Math.max(1, round1((p.maxHp || 100) - p.titanSerumCurBonus));
+                p.hp = Math.min(p.maxHp, p.hp || 1);
+            }
+            p.titanSerumTimer = 0;
+            p.titanSerumCurBonus = 0;
+            p.titanSerumMaxBonus = 0;
+            p.titanSerumPool = 0;
             p.aureliaShieldWall = null;
             p.aureliaUltLeap = null;
             p.aureliaUltRecoverTimer = 0;
@@ -29552,10 +29687,14 @@
                 dmgMult: (0.75 + r * 0.20) * powerMult,
                 range: round1(280 * wideMult),
                 aimAngle: player.aimAngle || 0,
+                facing: Math.cos(player.aimAngle || 0) >= 0 ? 1 : -1,
+                breathFlash: 0,
+                wingPhase: Math.random() * Math.PI * 2,
                 life: dur, maxLife: dur, isEcho
             });
-            sfx.reloadStrike();
-            spawnPixelParticles(tx, ty, '#38bdf8', 16, 135, 4, 0.32);
+            sfx.playTone({ type: 'sawtooth', freq: 240, endFreq: 520, duration: 0.15, gain: 0.065 });
+            spawnPixelParticles(tx, ty, '#f97316', 16, 145, 4.0, 0.34);
+            spawnPixelParticles(tx, ty, '#fde047', 10, 110, 3.0, 0.26);
         } else if (relicId === 'relic_nano_field') {
             const dur = isEcho ? 2.5 : 5.0;
             const radius = round1(115 * wideMult);
@@ -29587,10 +29726,14 @@
                 tickTimer: 0.12,
                 pulsesLeft: isEcho ? 2 : 4,
                 pulseWaveTimer: 0.45,
+                facing: player.facing || 1,
+                hopPhase: 0,
+                healLeapTimer: 0.32,
                 timer: 0, duration: dur, isEcho
             });
             sfx.playTone({ type: 'sine', freq: 520, endFreq: 940, duration: 0.16, gain: 0.07 });
-            spawnPixelParticles(bx, by, '#34d399', 20, 145, 3.8, 0.38);
+            spawnPixelParticles(bx, by, '#34d399', 18, 140, 3.6, 0.36);
+            spawnPixelParticles(bx, by, '#fce7f3', 10, 110, 3.0, 0.30);
         } else if (relicId === 'relic_phase_blink') {
             const blinkDist = round1(195 * wideMult);
             const pulseR = round1(115 * wideMult);
@@ -29735,8 +29878,6 @@
             screenShake = Math.max(screenShake, 5.5);
             spawnPixelParticles(cx, cy, '#fb923c', 26, 225, 4.2, 0.44);
 
-            const singleTickBurn = getBurnPerSecRawDmg(player, stats);
-            const full5sBurnTotal = round1(singleTickBurn * 5);
             const snap = zombies.slice();
 
             // 1. 先检测并引爆原本已处于灼烧状态的敌人（不消耗灼烧剩余时间）
@@ -29745,6 +29886,7 @@
                 const z = snap[i];
                 if (z && z.hp > 0 && (z.burnActiveTimer || 0) > 0 && Math.hypot(z.x - cx, z.y - cy) <= radius + z.radius) {
                     detonatedCount++;
+                    const full5sBurnTotal = round1(getBurnPerSecRawDmg(player, stats, z) * 5);
                     const detRaw = round1(full5sBurnTotal * detRatio);
                     const critRes = rollArcanePrismCrit(player, stats, detRaw);
                     hazardZones.push({ type: 'fission_detonate_fx', x: z.x, y: z.y, radius: Math.max(38, (z.radius || 14) * 2.5), timer: 0, duration: 0.44 });
@@ -29769,6 +29911,40 @@
             if (detonatedCount > 0) {
                 spawnFloatingText(player.x, player.y - 54, `裂变催化引爆 x${detonatedCount}!`, '#fb923c', 13, -44);
             }
+        } else if (relicId === 'relic_titan_serum') {
+            const pctTable = [0.35, 0.48, 0.62, 0.75];
+            const baseMaxHpNoSerum = Math.max(1, round1((player.maxHp || 100) - (player.titanSerumCurBonus || 0)));
+            const addBonus = Math.max(1, round1(baseMaxHpNoSerum * (pctTable[r] || 0.35) * powerMult * (isEcho ? 0.5 : 1.0)));
+            if (isEcho) {
+                player.titanSerumCurBonus = round1((player.titanSerumCurBonus || 0) + addBonus);
+                player.titanSerumPool = round1((player.titanSerumPool || 0) + addBonus);
+                player.titanSerumMaxBonus = Math.max(player.titanSerumMaxBonus || 0, player.titanSerumCurBonus);
+                player.titanSerumTimer = Math.max(player.titanSerumTimer || 0, 6.0);
+                player.titanSerumMaxTimer = 6.0;
+                player.maxHp = round1((player.maxHp || 100) + addBonus);
+                player.hp = Math.min(player.maxHp, round1((player.hp || 1) + addBonus));
+            } else {
+                const oldCur = player.titanSerumCurBonus || 0;
+                const oldPool = player.titanSerumPool || 0;
+                const targetBonus = Math.max(oldCur, addBonus);
+                const deltaMax = round1(targetBonus - oldCur);
+                const deltaHp = round1(Math.max(0, targetBonus - oldPool));
+                player.titanSerumCurBonus = targetBonus;
+                player.titanSerumMaxBonus = targetBonus;
+                player.titanSerumPool = targetBonus;
+                player.titanSerumTimer = 6.0;
+                player.titanSerumMaxTimer = 6.0;
+                player.maxHp = round1((player.maxHp || 100) + deltaMax);
+                player.hp = Math.min(player.maxHp, round1((player.hp || 1) + deltaHp));
+            }
+            hazardZones.push({ type: 'titan_serum_burst_fx', x: player.x, y: player.y, radius: 92, timer: 0, duration: 0.48, isEcho });
+            sfx.playTone({ type: 'sawtooth', freq: 180, endFreq: 480, duration: 0.16, gain: 0.07 });
+            sfx.playTone({ type: 'triangle', freq: 360, endFreq: 720, duration: 0.14, gain: 0.055 });
+            screenShake = Math.max(screenShake, isEcho ? 3.0 : 5.0);
+            spawnPixelParticles(player.x, player.y, '#ef4444', 18, 175, 4.0, 0.36);
+            spawnPixelParticles(player.x, player.y, '#facc15', 14, 145, 3.2, 0.30);
+            spawnFloatingText(player.x, player.y - 54, `巨神血清! 临时生命 +${fmt1(addBonus)}`, '#f87171', 14, -46);
+            updateHUD(true);
         }
     }
 
@@ -30448,7 +30624,7 @@
                     iconUrl: getIcon(1, 'kh_skill_upgrade'),
                     title: `哨音骑乘 / 护主震荡${eLv > 0 ? ` (${toRoman(eLv)})` : ''}`,
                     badge: mkBadge('主动技能', eLv, `冷却 ${secStr(stats.grenadeMaxCd)}`),
-                    desc: `召回夜牙冲散沿途造成 ${pctStr(stats.khRecallDmgMult)} 攻击力伤害，抵达后进入 4.0 秒骑乘：移速 +${pctStr(stats.khMountSpeedBonus)}、免疫碰撞并撞击造成 80% 攻击力伤害，普攻横扫造成 ${pctStr(stats.khSweepDmgMult)} 攻击力群体伤害。血月狂暴期间替换为【护主震荡】（冷却 3.4 秒），造成 ${pctStr(stats.khGuardDmgMult)} 攻击力范围伤害。\n当前冷却：${secStr(stats.grenadeMaxCd)}`
+                    desc: `召回夜牙冲散沿途造成 ${pctStr(stats.khRecallDmgMult)} 攻击力伤害，抵达后进入固定 4.0 秒骑乘：移速 +${pctStr(stats.khMountSpeedBonus)}、可抵挡 3 次敌人碰撞伤害（每次触发常规受击保护）、撞击造成 80% 攻击力伤害，普攻横扫造成 ${pctStr(stats.khSweepDmgMult)} 攻击力群体伤害。血月狂暴期间替换为【护主震荡】（冷却 3.4 秒），造成 ${pctStr(stats.khGuardDmgMult)} 攻击力范围伤害。\n当前冷却：${secStr(stats.grenadeMaxCd)}`
                 },
                 {
                     slot: '大招', slotCls: 'text-amber-300 border-amber-500/60 bg-amber-950/70', lv: rLv,
@@ -31661,6 +31837,7 @@
         player.activeRelic = null;
         sentryTurrets = [];
         suicideDrones = [];
+        starlightSquirrels = [];
         player.gold = 99999;
         recalculateTrainingPlayerState();
         renderTrainingShopModalContent();
@@ -33013,7 +33190,11 @@
             night_cat: 'trinket_lucky_cat',
             aftershock: 'trinket_aftershock_spring',
             gale_rotor: 'trinket_gale_rotor',
-            pacemaker_hot: 'trinket_pacemaker'
+            pacemaker_hot: 'trinket_pacemaker',
+            shield_resonance: 'trinket_shield_resonance'
+        };
+        const relicMap = {
+            titan_serum: 'relic_titan_serum'
         };
         if (skillMap[buffId] && typeof SKILL_POOL !== 'undefined') {
             const sk = SKILL_POOL.find(item => item.id === skillMap[buffId]);
@@ -33021,6 +33202,9 @@
         } else if (trinketMap[buffId] && typeof SHOP_TRINKET_POOL !== 'undefined') {
             const tr = SHOP_TRINKET_POOL.find(item => item.id === trinketMap[buffId]);
             if (tr && tr.iconMatrix) matrix = tr.iconMatrix;
+        } else if (relicMap[buffId] && typeof SHOP_RELIC_BASES !== 'undefined') {
+            const rl = SHOP_RELIC_BASES.find(item => item.id === relicMap[buffId]);
+            if (rl && rl.iconMatrix) matrix = rl.iconMatrix;
         }
         if (!matrix) matrix = BUFF_CUSTOM_MATRICES[buffId] || BUFF_CUSTOM_MATRICES.relic_focus;
         const url = createSkillPixelIcon(matrix, 2);
@@ -33266,10 +33450,11 @@
         if (player.heroId === 'kohaku' && (player.kohakuMountTimer || 0) > 0.02) {
             const spdPct = Math.round((stats.khMountSpeedBonus || 0.45) * 100);
             const swpPct = Math.round((stats.khMountSweepDmgMult || 1.20) * 100);
+            const blkLeft = Math.max(0, player.kohakuMountBlocks || 0);
             list.push({
-                id: 'kohaku_mount', kind: 'buff', name: '哨音骑乘', stacks: 0,
+                id: 'kohaku_mount', kind: 'buff', name: '哨音骑乘', stacks: blkLeft,
                 rem: player.kohakuMountTimer, max: player.kohakuMountMax || 4.0,
-                desc: `移速 +${spdPct}%、免疫碰撞伤害、撞击造成 80% 伤害并冲散敌人；普攻变为近战长枪横扫（${swpPct}% 攻击力）`
+                desc: `移速 +${spdPct}%、剩余碰撞抵挡 ${blkLeft}/3 次（抵挡后触发常规保护）、撞击造成 80% 伤害并冲散敌人；普攻变为近战长枪横扫（${swpPct}% 攻击力）`
             });
         }
         if (player.heroId === 'kohaku' && (player.ultActiveTimer || 0) > 0.02) {
@@ -33352,6 +33537,20 @@
                 id: 'gale_rotor', kind: 'buff', name: '狂风转子', stacks: 0,
                 rem: player.galeRotorTimer, max: 2.5,
                 desc: '移动速度 +10%、攻击速度 +15%（闪避触发）'
+            });
+        }
+        if ((tr.trinket_shield_resonance || 0) > 0 && (player.shield || 0) > 0) {
+            list.push({
+                id: 'shield_resonance', kind: 'buff', name: '护盾共振', stacks: 0,
+                rem: 0, max: 0, metaTag: '护盾激活',
+                desc: '持有护盾期间：伤害加成 +12%、移动速度 +6%'
+            });
+        }
+        if ((player.titanSerumTimer || 0) > 0.02 && (player.titanSerumCurBonus || 0) > 0) {
+            list.push({
+                id: 'titan_serum', kind: 'buff', name: '巨神血清', stacks: 0,
+                rem: player.titanSerumTimer, max: player.titanSerumMaxTimer || 6.0,
+                desc: `临时最大生命与生命值 +${fmt1(player.titanSerumCurBonus)}（随时间线性衰减至 0）`
             });
         }
         if ((player.nanoFieldBuffTimer || 0) > 0.02) {
@@ -34351,7 +34550,7 @@
                 player.dodgeInvulnTimer = 0;
                 player.aureliaUltRecoverTimer = 0.28;
                 const slamR = leap.slamRadius || 165;
-                hazardZones.push({ type: 'aurelia_ult_slam_fx', x: player.x, y: player.y, radius: slamR, timer: 0, duration: 0.56 });
+                hazardZones.push({ type: 'aurelia_ult_slam_fx', x: player.x, y: player.y, radius: slamR, timer: 0, duration: 0.85 });
                 if (sfx && typeof sfx.aureliaUltSlam === 'function') sfx.aureliaUltSlam();
                 else sfx.explosion();
                 screenShake = Math.max(screenShake, 12.0);
@@ -34796,13 +34995,220 @@
             }
         }
 
+        // 巨神血清：6 秒临时最大生命与临时生命值持续平滑衰减（受击扣除部分临时血池后，剩余临时血池仍按剩余时间持续线性衰减，不暂停；不致死、不白嫖永久回血）
+        if ((player.titanSerumTimer || 0) > 0) {
+            const prevTimer = player.titanSerumTimer;
+            player.titanSerumTimer = Math.max(0, prevTimer - dt);
+            const frac = (player.titanSerumTimer <= 0 || prevTimer <= 0) ? 1 : Math.min(1, dt / prevTimer);
+            const prevBonusExact = player.titanSerumCurBonus || 0;
+            const prevBonusDisp = round1(prevBonusExact);
+            const nextBonusExact = player.titanSerumTimer <= 0 ? 0 : Math.max(0, prevBonusExact * (1 - frac));
+            const nextBonusDisp = player.titanSerumTimer <= 0 ? 0 : round1(nextBonusExact);
+            player.titanSerumCurBonus = nextBonusExact;
+            const maxDrop = round1(prevBonusDisp - nextBonusDisp);
+            if (maxDrop > 0) {
+                player.maxHp = Math.max(1, round1((player.maxHp || 100) - maxDrop));
+            }
+            const prevPoolExact = Math.min(prevBonusExact, player.titanSerumPool || 0);
+            const prevPoolDisp = round1(prevPoolExact);
+            const nextPoolExact = player.titanSerumTimer <= 0 ? 0 : Math.max(0, Math.min(nextBonusExact, prevPoolExact * (1 - frac)));
+            const nextPoolDisp = player.titanSerumTimer <= 0 ? 0 : round1(nextPoolExact);
+            player.titanSerumPool = nextPoolExact;
+            const hpDrop = round1(prevPoolDisp - nextPoolDisp);
+            if (hpDrop > 0) {
+                player.hp = Math.max(1, round1((player.hp || 1) - hpDrop));
+            }
+            if (player.hp > player.maxHp) player.hp = player.maxHp;
+            if (player.titanSerumTimer <= 0) {
+                player.titanSerumCurBonus = 0;
+                player.titanSerumMaxBonus = 0;
+                player.titanSerumPool = 0;
+            }
+        }
+
+        // 瘟疫溶剂：每 3 秒将身上带有流血或灼烧的敌人异常层数传染给附近至多 2 名敌人
+        if (player.trinkets && (player.trinkets.trinket_plague_flask || 0) > 0) {
+            player.plagueSpreadTimer = (typeof player.plagueSpreadTimer === 'number' ? player.plagueSpreadTimer : 3.0) - dt;
+            if (player.plagueSpreadTimer <= 0) {
+                player.plagueSpreadTimer += 3.0;
+                const aliveZ = zombies.filter(z => z && z.hp > 0 && !z.isHidden);
+                const infected = aliveZ.filter(z => (z.bleedStacks || 0) > 0 || (z.burnActiveTimer || 0) > 0 || (z.burnStacks || 0) > 0);
+                if (infected.length > 0 && aliveZ.length > 1) {
+                    const pendingSpreads = [];
+                    for (let i = 0; i < infected.length; i++) {
+                        const src = infected[i];
+                        const srcBleed = src.bleedStacks || 0;
+                        const srcBurning = (src.burnActiveTimer || 0) > 0;
+                        const srcBurnStacks = src.burnStacks || 0;
+                        const cands = [];
+                        for (let j = 0; j < aliveZ.length; j++) {
+                            const oz = aliveZ[j];
+                            if (oz.uid === src.uid) continue;
+                            const d = Math.hypot(oz.x - src.x, oz.y - src.y);
+                            if (d <= 200) {
+                                const needsBleed = srcBleed > 0 && (oz.bleedStacks || 0) < 10;
+                                const needsBurn = (srcBurning && (oz.burnActiveTimer || 0) <= 0) || (!srcBurning && srcBurnStacks > 0 && (oz.burnStacks || 0) < 5);
+                                cands.push({ z: oz, d, prio: (needsBleed || needsBurn) ? 0 : 1 });
+                            }
+                        }
+                        if (cands.length === 0) continue;
+                        cands.sort((a, b) => (a.prio - b.prio) || (a.d - b.d));
+                        const take = Math.min(2, cands.length);
+                        for (let k = 0; k < take; k++) {
+                            pendingSpreads.push({
+                                from: src, to: cands[k].z,
+                                bleed: srcBleed, burnActive: srcBurning, burnStacks: srcBurnStacks
+                            });
+                        }
+                    }
+                    let fxCount = 0;
+                    for (let pIdx = 0; pIdx < pendingSpreads.length; pIdx++) {
+                        const sp = pendingSpreads[pIdx];
+                        const tgt = sp.to;
+                        if (!tgt || tgt.hp <= 0) continue;
+                        if (sp.bleed > 0) {
+                            const prevB = tgt.bleedStacks || 0;
+                            tgt.bleedStacks = Math.min(10, Math.max(prevB, sp.bleed));
+                            tgt.bleedDecayTimer = 2.5;
+                            if (!tgt.bleedTickTimer || tgt.bleedTickTimer <= 0) tgt.bleedTickTimer = 0.5;
+                        }
+                        if (sp.burnActive) {
+                            tgt.burnStacks = 5;
+                            tgt.burnActiveTimer = Math.max(tgt.burnActiveTimer || 0, 5.0);
+                            tgt.burnDecayTimer = 5.0;
+                            if (!tgt.burnTickTimer || tgt.burnTickTimer <= 0) tgt.burnTickTimer = 1.0;
+                        } else if (sp.burnStacks > 0 && (tgt.burnActiveTimer || 0) <= 0) {
+                            tgt.burnStacks = Math.min(5, Math.max(tgt.burnStacks || 0, sp.burnStacks));
+                            tgt.burnDecayTimer = 5.0;
+                        }
+                        if (fxCount < 12) {
+                            fxCount++;
+                            hazardZones.push({ type: 'plague_spread_arc_fx', x: sp.from.x, y: sp.from.y, tx: tgt.x, ty: tgt.y, radius: 22, timer: 0, duration: 0.36 });
+                            spawnPixelParticles(tgt.x, tgt.y, '#a855f7', 5, 95, 2.8, 0.24);
+                        }
+                    }
+                    if (fxCount > 0) {
+                        sfx.playTone({ type: 'triangle', freq: 440, endFreq: 680, duration: 0.08, gain: 0.035 });
+                    }
+                }
+            }
+        }
+
         // 琥珀与夜牙状态机 + 全局召唤战技周期更新
         updateKohakuAndNightfang(dt, stats);
 
-        // 自律浮游炮自动射击逻辑
-        const droneCount = (player.trinkets && player.trinkets.trinket_auto_drone) || 0;
         const summonOverclockMult = stats.summonOverclockMult || 1.0;
         const khSummonDmgMult = stats.khSummonDmgMult || 1.0;
+
+        // 星露松鼠：全图自主追踪并采集经验豆（多只分流索取，吃豆后跳跃发光，空场自动跑回主角身边）
+        const sqCount = (player.trinkets && player.trinkets.trinket_starlight_squirrel) || 0;
+        while (starlightSquirrels.length < sqCount) {
+            const idx = starlightSquirrels.length;
+            const spawnAng = idx * Math.PI + 0.7;
+            starlightSquirrels.push({
+                x: clampVal(player.x + Math.cos(spawnAng) * 38, -HALF_MAP + 20, HALF_MAP - 20),
+                y: clampVal(player.y + Math.sin(spawnAng) * 28, -HALF_MAP + 20, HALF_MAP - 20),
+                vx: 0, vy: 0,
+                facing: Math.cos(spawnAng) >= 0 ? 1 : -1,
+                hopPhase: idx * 2.1,
+                hopAmp: 2.0,
+                munchTimer: 0,
+                trailTimer: 0,
+                seed: idx * 3.14 + 0.7
+            });
+        }
+        while (starlightSquirrels.length > sqCount) {
+            starlightSquirrels.pop();
+        }
+        if (starlightSquirrels.length > 0) {
+            const sqMaxSpd = 390 * summonOverclockMult;
+            const claimedGems = new Set();
+            for (let sIdx = 0; sIdx < starlightSquirrels.length; sIdx++) {
+                const sq = starlightSquirrels[sIdx];
+                if ((sq.munchTimer || 0) > 0) sq.munchTimer = Math.max(0, sq.munchTimer - dt);
+                let bestIdx = -1, bestDist = Infinity;
+                for (let gi = 0; gi < xpGems.length; gi++) {
+                    if (claimedGems.has(gi)) continue;
+                    const g = xpGems[gi];
+                    if (!g) continue;
+                    const d = Math.hypot(g.x - sq.x, g.y - sq.y);
+                    if (d < bestDist) { bestDist = d; bestIdx = gi; }
+                }
+                let tx, ty, chasingGem = false;
+                if (bestIdx >= 0) {
+                    claimedGems.add(bestIdx);
+                    tx = xpGems[bestIdx].x;
+                    ty = xpGems[bestIdx].y;
+                    chasingGem = true;
+                } else {
+                    const homeAng = globalTime * 0.85 + sq.seed;
+                    tx = player.x + Math.cos(homeAng) * 44;
+                    ty = player.y + Math.sin(homeAng) * 32;
+                }
+                const dx = tx - sq.x, dy = ty - sq.y;
+                const dist = Math.hypot(dx, dy);
+                let moveSpd = 0;
+                if (chasingGem) {
+                    const step = Math.min(dist, sqMaxSpd * dt);
+                    if (dist > 0.01) {
+                        const sx = (dx / dist) * step;
+                        const sy = (dy / dist) * step;
+                        sq.x += sx;
+                        sq.y += sy;
+                        moveSpd = dt > 0 ? (step / dt) : sqMaxSpd;
+                        if (Math.abs(dx) > 2) sq.facing = dx >= 0 ? 1 : -1;
+                    }
+                    sq.isRunning = true;
+                    sq.trailTimer = (sq.trailTimer || 0) - dt;
+                    if (sq.trailTimer <= 0) {
+                        sq.trailTimer = 0.09;
+                        spawnPixelParticles(sq.x - sq.facing * 6, sq.y - 2, '#fde047', 1, 35, 2.2, 0.18);
+                    }
+                } else {
+                    // 围绕主角时采用连续平滑追踪与速度插值，彻底消除静止绕行时的临界上下抽搐
+                    const retSpd = Math.min(sqMaxSpd * 0.85, dist * 5.2);
+                    const step = Math.min(dist, retSpd * dt);
+                    if (dist > 0.25 && step > 0) {
+                        const sx = (dx / dist) * step;
+                        const sy = (dy / dist) * step;
+                        sq.x += sx;
+                        sq.y += sy;
+                        moveSpd = dt > 0 ? (step / dt) : retSpd;
+                        const vx = dt > 0 ? (sx / dt) : 0;
+                        if (Math.abs(vx) > 16) sq.facing = vx >= 0 ? 1 : -1;
+                    }
+                    sq.isRunning = moveSpd > 95;
+                }
+                const targetHopAmp = chasingGem ? 8.0 : clampVal(moveSpd / 110, 0, 1) * 4.8 + 1.4;
+                sq.hopAmp = (typeof sq.hopAmp === 'number' ? sq.hopAmp : targetHopAmp) + (targetHopAmp - (typeof sq.hopAmp === 'number' ? sq.hopAmp : targetHopAmp)) * Math.min(1, dt * 8.0);
+                const hopFreq = chasingGem ? 15.0 : (4.4 + clampVal(moveSpd / 280, 0, 1) * 8.0);
+                sq.hopPhase = (sq.hopPhase || 0) + dt * hopFreq;
+                sq.x = clampVal(sq.x, -HALF_MAP + 18, HALF_MAP - 18);
+                sq.y = clampVal(sq.y, -HALF_MAP + 18, HALF_MAP - 18);
+            }
+            // 所有松鼠同步采集途经/触及的经验豆
+            for (let gi = xpGems.length - 1; gi >= 0; gi--) {
+                const g = xpGems[gi];
+                if (!g) continue;
+                for (let sIdx = 0; sIdx < starlightSquirrels.length; sIdx++) {
+                    const sq = starlightSquirrels[sIdx];
+                    if (Math.hypot(sq.x - g.x, sq.y - g.y) <= 24 + (g.radius || 4)) {
+                        addPlayerXp(g.value);
+                        xpGems.splice(gi, 1);
+                        sq.munchTimer = 0.28;
+                        spawnPixelParticles(sq.x, sq.y - 6, '#fde047', 4, 85, 2.6, 0.20);
+                        spawnPixelParticles(sq.x, sq.y - 6, '#fef9c3', 2, 65, 2.0, 0.16);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // 星羽灵雀自动发射星羽箭逻辑
+        if ((player.spiritBirdFireFlash || 0) > 0) {
+            player.spiritBirdFireFlash = Math.max(0, player.spiritBirdFireFlash - dt);
+        }
+        const droneCount = (player.trinkets && player.trinkets.trinket_auto_drone) || 0;
         if (droneCount > 0 && !(player.sakuraVanishState && player.sakuraVanishState.active)) {
             player.droneFireTimer = (typeof player.droneFireTimer === 'number' ? player.droneFireTimer : 0.80) - dt;
             if (player.droneFireTimer <= 0) {
@@ -34810,6 +35216,7 @@
                 const aliveTargets = zombies.filter(z => z.hp > 0 && !z.isHidden && Math.hypot(z.x - player.x, z.y - player.y) <= 290);
                 if (aliveTargets.length > 0) {
                     aliveTargets.sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
+                    player.spiritBirdFireFlash = 0.16;
                     for (let dIdx = 0; dIdx < droneCount; dIdx++) {
                         const orbitAng = globalTime * 2.8 + (Math.PI * 2 * dIdx) / droneCount;
                         const dx = player.x + Math.cos(orbitAng) * 32;
@@ -34817,23 +35224,27 @@
                         const tgt = aliveTargets[dIdx % aliveTargets.length];
                         const shotAng = Math.atan2(tgt.y - dy, tgt.x - dx);
                         bullets.push({
-                            x: dx, y: dy, vx: Math.cos(shotAng) * 640, vy: Math.sin(shotAng) * 640,
-                            radius: 3.5, damage: round1(stats.damage * 0.40 * khSummonDmgMult), isCrit: false,
+                            x: dx, y: dy, vx: Math.cos(shotAng) * 660, vy: Math.sin(shotAng) * 660,
+                            radius: 4.0, damage: round1(stats.damage * 0.40 * khSummonDmgMult), isCrit: false,
                             pierce: 1, knockback: 0, type: 'drone', isSummonDamage: true, hitIds: new Set(), life: 0.65
                         });
+                        spawnPixelParticles(dx + Math.cos(shotAng) * 7, dy + Math.sin(shotAng) * 7, '#67e8f9', 3, 75, 2.2, 0.14);
                     }
-                    sfx.playTone({ type: 'sine', freq: 780, endFreq: 420, duration: 0.05, gain: 0.04 });
+                    sfx.playTone({ type: 'triangle', freq: 920, endFreq: 1320, duration: 0.055, gain: 0.036 });
                 }
             }
         }
 
-        // 重装哨戒炮台更新逻辑
+        // 烈焰幼龙喷吐炽焰火球更新逻辑
         for (let tIdx = sentryTurrets.length - 1; tIdx >= 0; tIdx--) {
             const tur = sentryTurrets[tIdx];
             if (!tur) continue;
             tur.life -= dt;
+            tur.wingPhase = (tur.wingPhase || 0) + dt * 11.5 * summonOverclockMult;
+            if ((tur.breathFlash || 0) > 0) tur.breathFlash = Math.max(0, tur.breathFlash - dt);
             if (tur.life <= 0) {
-                spawnPixelParticles(tur.x, tur.y, '#94a3b8', 8, 90, 3, 0.25);
+                spawnPixelParticles(tur.x, tur.y - 6, '#f97316', 10, 105, 3.2, 0.28);
+                spawnPixelParticles(tur.x, tur.y - 6, '#fde047', 6, 85, 2.6, 0.22);
                 sentryTurrets.splice(tIdx, 1);
                 continue;
             }
@@ -34849,24 +35260,30 @@
                     }
                 }
                 if (nearest) {
-                    const ang = Math.atan2(nearest.y - tur.y, nearest.x - tur.x);
+                    const ang = Math.atan2(nearest.y - (tur.y - 8), nearest.x - tur.x);
                     tur.aimAngle = ang;
-                    tur.muzzleFlashTimer = 0.09;
+                    tur.facing = Math.cos(ang) >= 0 ? 1 : -1;
+                    tur.muzzleFlashTimer = 0.14;
+                    tur.breathFlash = 0.20;
                     const rawTurretDmg = round1(stats.damage * (tur.dmgMult || 0.75) * khSummonDmgMult);
                     const critRes = rollArcanePrismCrit(player, stats, rawTurretDmg);
+                    const mx = tur.x + Math.cos(ang) * 20;
+                    const my = tur.y - 10 + Math.sin(ang) * 20;
                     bullets.push({
-                        x: tur.x + Math.cos(ang) * 24, y: tur.y - 6 + Math.sin(ang) * 24,
-                        vx: Math.cos(ang) * 620, vy: Math.sin(ang) * 620,
-                        radius: 3.5, damage: critRes.damage, isCrit: critRes.isCrit,
-                        pierce: 1, knockback: 25, type: 'turret', isSummonDamage: true, hitIds: new Set(), life: 0.6
+                        x: mx, y: my,
+                        vx: Math.cos(ang) * 600, vy: Math.sin(ang) * 600,
+                        radius: 5.5, damage: critRes.damage, isCrit: critRes.isCrit,
+                        pierce: 1, knockback: 0, type: 'turret', isSummonDamage: true, hitIds: new Set(), life: 0.65
                     });
-                    sfx.playTone({ type: 'square', freq: 520, endFreq: 210, duration: 0.045, gain: 0.04 });
+                    spawnPixelParticles(mx, my, '#f97316', 4, 95, 2.8, 0.16);
+                    spawnPixelParticles(mx, my, '#fde047', 2, 75, 2.2, 0.14);
+                    sfx.playTone({ type: 'sawtooth', freq: 340, endFreq: 160, duration: 0.06, gain: 0.042 });
                 }
             }
             if ((tur.muzzleFlashTimer || 0) > 0) tur.muzzleFlashTimer = Math.max(0, tur.muzzleFlashTimer - dt);
         }
 
-        // 自爆工蜂集群 AI 索敌与撞击引爆更新逻辑
+        // 自爆工蜂集群 AI 索敌与撞击引爆更新逻辑（一次性爆破装置，不计入召唤物）
         for (let dIdx = suicideDrones.length - 1; dIdx >= 0; dIdx--) {
             const dr = suicideDrones[dIdx];
             if (!dr) continue;
@@ -34896,14 +35313,14 @@
                 while (diff < -Math.PI) diff += Math.PI * 2;
                 const turnRate = 9.5 * dt;
                 dr.angle += clampVal(diff, -turnRate, turnRate);
-                const targetMaxSpd = (dr.speed || 440) * summonOverclockMult;
-                const curSpd = Math.min(targetMaxSpd, Math.hypot(dr.vx, dr.vy) + 540 * summonOverclockMult * dt);
+                const targetMaxSpd = (dr.speed || 440);
+                const curSpd = Math.min(targetMaxSpd, Math.hypot(dr.vx, dr.vy) + 540 * dt);
                 dr.vx = Math.cos(dr.angle) * curSpd;
                 dr.vy = Math.sin(dr.angle) * curSpd;
             } else {
                 dr.angle += Math.sin(globalTime * 5 + (dr.seed || 0)) * 2.2 * dt;
-                dr.vx = Math.cos(dr.angle) * 260 * summonOverclockMult;
-                dr.vy = Math.sin(dr.angle) * 260 * summonOverclockMult;
+                dr.vx = Math.cos(dr.angle) * 260;
+                dr.vy = Math.sin(dr.angle) * 260;
             }
             dr.x = clampVal(dr.x + dr.vx * dt, -HALF_MAP + 16, HALF_MAP - 16);
             dr.y = clampVal(dr.y + dr.vy * dt, -HALF_MAP + 16, HALF_MAP - 16);
@@ -34937,11 +35354,10 @@
                         const prevHits = hitMap[z.uid] || 0;
                         const decayMult = Math.max(0.25, Math.pow(0.5, prevHits));
                         hitMap[z.uid] = prevHits + 1;
-                        const finalRaw = round1((dr.damage || 10) * decayMult * khSummonDmgMult);
+                        const finalRaw = round1((dr.damage || 10) * decayMult);
                         const critRes = rollArcanePrismCrit(player, stats, finalRaw);
                         const kbAng = Math.atan2(z.y - by, z.x - bx);
-                        const dealt = damageZombie(z, critRes.damage, Math.cos(kbAng) * 115, Math.sin(kbAng) * 115, '#fb923c', critRes.isCrit);
-                        onAlliedSummonHit(z, dealt || critRes.damage, z.hp <= 0, bx, by);
+                        damageZombie(z, critRes.damage, Math.cos(kbAng) * 115, Math.sin(kbAng) * 115, '#fb923c', critRes.isCrit);
                     }
                 }
             }
@@ -35650,7 +36066,8 @@
                         const prevHits = (b.sharedHitCounts && b.sharedHitCounts[z.uid]) || 0;
                         if (b.sharedHitCounts) b.sharedHitCounts[z.uid] = prevHits + 1;
                         const decayMult = Math.max(0.40, 1.0 - prevHits * 0.20);
-                        const critRes = rollArcanePrismCrit(player, stats, round1(b.damage * decayMult));
+                        const elemMult = b.type === 'elem_orb' ? getElementalEffectDmgMult(player, z) : 1.0;
+                        const critRes = rollArcanePrismCrit(player, stats, round1(b.damage * decayMult * elemMult));
                         effectiveBulletDmg = critRes.damage;
                         isCrit = critRes.isCrit;
                     }
@@ -35718,6 +36135,7 @@
                     }
                     if (b.type === 'homura_fireball') {
                         if (z.hp > 0) applyBurnMarkStack(z, 1, true, false, false);
+                        if (sfx && typeof sfx.homuraFlameHit === 'function') sfx.homuraFlameHit('fireball', isCrit);
                         spawnPixelParticles(b.x, b.y, '#f97316', 8, 125, 3.2, 0.24);
                         spawnPixelParticles(b.x, b.y, '#dc2626', 5, 95, 2.8, 0.20);
                         hazardZones.push({ type: 'explosion_ring_fx', x: b.x, y: b.y, radius: 28, timer: 0, duration: 0.20, color: '#f97316' });
@@ -35727,9 +36145,11 @@
                         spawnPixelParticles(b.x, b.y, '#ffffff', 4, 85, 2.2, 0.16);
                         hazardZones.push({ type: 'explosion_ring_fx', x: b.x, y: b.y, radius: 22, timer: 0, duration: 0.18, color: hitCol });
                     } else if (b.type === 'homura_phoenix_basic') {
+                        if (sfx && typeof sfx.homuraFlameHit === 'function') sfx.homuraFlameHit('phoenix', isCrit);
                         spawnPixelParticles(z.x, z.y, isCrit ? '#fbbf24' : '#d97706', isCrit ? 10 : 7, 135, 3.2, 0.24);
                         spawnPixelParticles(z.x, z.y, '#b93822', 5, 95, 2.6, 0.20);
                     } else if (b.type === 'homura_bolt') {
+                        if (sfx && typeof sfx.homuraFlameHit === 'function') sfx.homuraFlameHit('bolt', isCrit);
                         spawnPixelParticles(b.x, b.y, isCrit ? '#fbbf24' : '#d97706', isCrit ? 7 : 4, 90, 2.8, 0.18);
                     } else if (b.isLingxiSniper) {
                         if (b.type === 'normal' && isFirstHitOfBullet) {
@@ -35743,6 +36163,14 @@
                         hazardZones.push({ type: 'summon_salvo_hit_fx', x: z.x, y: z.y - 4, isCrit, timer: 0, duration: 0.24 });
                         spawnPixelParticles(b.x, b.y, isCrit ? '#facc15' : '#10b981', isCrit ? 12 : 9, 155, 3.6, 0.26);
                         spawnPixelParticles(b.x, b.y, '#ecfdf5', 5, 115, 2.5, 0.18);
+                    } else if (b.type === 'drone') {
+                        spawnPixelParticles(b.x, b.y, '#67e8f9', isCrit ? 10 : 7, 135, 3.2, 0.22);
+                        spawnPixelParticles(b.x, b.y, '#fde047', isCrit ? 7 : 5, 110, 2.6, 0.18);
+                        hazardZones.push({ type: 'explosion_ring_fx', x: b.x, y: b.y, radius: 18, timer: 0, duration: 0.16, color: '#67e8f9' });
+                    } else if (b.type === 'turret') {
+                        spawnPixelParticles(b.x, b.y, '#f97316', isCrit ? 12 : 9, 155, 3.6, 0.26);
+                        spawnPixelParticles(b.x, b.y, '#fde047', isCrit ? 8 : 5, 120, 2.8, 0.20);
+                        hazardZones.push({ type: 'explosion_ring_fx', x: b.x, y: b.y, radius: 24, timer: 0, duration: 0.18, color: '#fb923c' });
                     } else if (b.type === 'kohaku_spear') {
                         spawnPixelParticles(b.x, b.y, isCrit ? '#facc15' : '#34d399', isCrit ? 9 : 6, 120, 3.2, 0.22);
                     } else {
@@ -35966,7 +36394,7 @@
                         // 命中已满层灼烧敌人时：引爆完整 5 秒灼烧伤害（每次大招对同一目标至多引爆 1 次，不消耗灼烧剩余时间）
                         if (wasBurning && z.hp > 0 && hz.ultCastState && !hz.ultCastState.detonatedIds.has(z.uid)) {
                             hz.ultCastState.detonatedIds.add(z.uid);
-                            const full5sBurnRaw = round1(getBurnPerSecRawDmg(player, stats) * 5 * (hz.detonateMult || 0.70));
+                            const full5sBurnRaw = round1(getBurnPerSecRawDmg(player, stats, z) * 5 * (hz.detonateMult || 0.70));
                             const detCrit = rollArcanePrismCrit(player, stats, full5sBurnRaw);
                             if (sfx && typeof sfx.homuraDeflagrate === 'function') sfx.homuraDeflagrate();
                             spawnPixelParticles(z.x, z.y, '#ea580c', 12, 165, 3.6, 0.30);
@@ -36329,22 +36757,45 @@
             }
             if (hz.type === 'medical_beacon_field') {
                 if ((hz.pulseWaveTimer || 0) > 0) hz.pulseWaveTimer = Math.max(0, hz.pulseWaveTimer - dt);
+                if ((hz.healLeapTimer || 0) > 0) hz.healLeapTimer = Math.max(0, hz.healLeapTimer - dt);
                 const beaconOverclock = (stats && stats.summonOverclockMult) ? stats.summonOverclockMult : 1.0;
+                // 治愈灵兔小步伐跳跃跟随主角
+                if (player) {
+                    const fdx = player.x - hz.x, fdy = player.y - hz.y;
+                    const fDist = Math.hypot(fdx, fdy);
+                    if (fDist > 46) {
+                        const hopSpd = Math.min(150 * beaconOverclock, Math.max(58, (fDist - 32) * 2.8));
+                        const step = Math.min(fDist - 36, hopSpd * dt);
+                        hz.x = clampVal(hz.x + (fdx / fDist) * step, -HALF_MAP + 28, HALF_MAP - 28);
+                        hz.y = clampVal(hz.y + (fdy / fDist) * step, -HALF_MAP + 28, HALF_MAP - 28);
+                        hz.facing = fdx >= 0 ? 1 : -1;
+                        hz.hopPhase = (hz.hopPhase || 0) + dt * 12.0;
+                        hz.isHopping = true;
+                    } else {
+                        hz.hopPhase = (hz.hopPhase || 0) + dt * 3.5;
+                        hz.isHopping = false;
+                    }
+                }
                 hz.tickTimer = (typeof hz.tickTimer === 'number' ? hz.tickTimer : 1.5) - dt;
                 if (hz.tickTimer <= 0 && (hz.pulsesLeft || 0) > 0) {
                     hz.tickTimer += Math.max(0.45, round2(1.5 / beaconOverclock));
                     hz.pulsesLeft--;
                     hz.pulseWaveTimer = 0.50;
-                    sfx.playTone({ type: 'sine', freq: 620, endFreq: 980, duration: 0.11, gain: 0.045 });
-                    spawnPixelParticles(hz.x, hz.y, '#34d399', 10, 125, 3, 0.30);
+                    hz.healLeapTimer = 0.42;
+                    sfx.playTone({ type: 'sine', freq: 640, endFreq: 1020, duration: 0.12, gain: 0.048 });
+                    spawnPixelParticles(hz.x, hz.y - 6, '#34d399', 10, 125, 3.0, 0.30);
+                    spawnPixelParticles(hz.x, hz.y - 10, '#fce7f3', 6, 95, 2.4, 0.24);
                     if (player && player.hp > 0 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius + player.radius) {
                         const healAmt = round1(player.maxHp * (hz.healPctPerTick || 0.02));
                         const effHeal = healPlayerWithOverheal(player, healAmt);
                         spawnPixelParticles(player.x, player.y - 6, '#4ade80', 6, 95, 3, 0.26);
-                        spawnFloatingText(player.x, player.y - 44, `医疗信标 +${fmt1(effHeal || healAmt)}`, '#4ade80', 12, -40);
+                        spawnFloatingText(player.x, player.y - 44, `治愈灵兔 +${fmt1(effHeal || healAmt)}`, '#4ade80', 12, -40);
                     }
                 }
-                if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
+                if (hz.timer >= hz.duration) {
+                    spawnPixelParticles(hz.x, hz.y - 6, '#a7f3d0', 10, 105, 3.0, 0.28);
+                    hazardZones.splice(i, 1);
+                }
                 continue;
             }
             if (hz.type === 'relic_black_hole') {
@@ -37381,7 +37832,7 @@
                 z.burnTickTimer = (z.burnTickTimer || 0) - dt;
                 if (z.burnTickTimer <= 0) {
                     z.burnTickTimer += 1.0;
-                    const burnRaw = getBurnPerSecRawDmg(player, stats);
+                    const burnRaw = getBurnPerSecRawDmg(player, stats, z);
                     spawnPixelParticles(z.x + (Math.random() - 0.5) * 14, z.y - 6, '#f97316', 5, 75, 3, 0.28);
                     damageZombie(z, burnRaw, 0, 0, '#fb923c', false);
                     if (z.hp <= 0) { if (zombies[i] === z) zombies.splice(i, 1); continue; }
@@ -37897,7 +38348,19 @@
             const isKohakuMounted = player.heroId === 'kohaku' && (player.kohakuMountTimer || 0) > 0;
             const isAureliaRadiance = player.heroId === 'aurelia' && (player.ultActiveTimer || 0) > 0;
             const isBossSummonMinion = Boolean(z.parentBossUid || z.kind === 'void_obelisk' || z.kind === 'seraphim_guard');
-            if (!isSakuraVanished && !isKohakuMounted && !isAureliaRadiance && !isBossSummonMinion && (z.contactDamage || 0) > 0 && Math.hypot(player.x - z.x, player.y - z.y) <= player.radius + z.radius) {
+            if (!isSakuraVanished && !isAureliaRadiance && !isBossSummonMinion && (z.contactDamage || 0) > 0 && Math.hypot(player.x - z.x, player.y - z.y) <= player.radius + z.radius) {
+                if (isKohakuMounted && (player.kohakuMountBlocks || 0) > 0) {
+                    if (!isPlayerInvulnerable(player)) {
+                        player.kohakuMountBlocks = Math.max(0, (player.kohakuMountBlocks || 0) - 1);
+                        player.invulnTimer = 0.30;
+                        sfx.playTone({ type: 'triangle', freq: 520, endFreq: 860, duration: 0.09, gain: 0.065 });
+                        hazardZones.push({ type: 'explosion_ring_fx', x: player.x, y: player.y, radius: 52, timer: 0, duration: 0.22, color: '#34d399' });
+                        spawnPixelParticles(player.x, player.y, '#6ee7b7', 12, 145, 3.2, 0.24);
+                        spawnFloatingText(player.x, player.y - 42, `狼骑抵挡! (余${player.kohakuMountBlocks})`, '#34d399', 13, -44);
+                        updateHUD(true);
+                    }
+                    continue;
+                }
                 const contactHitType = z.isFrostBoss ? 'frost'
                     : (z.isFlameBoss ? 'flame'
                     : (z.isVoidBoss ? 'void'
@@ -41608,47 +42071,99 @@
                 ctx.lineDashOffset = -globalTime * 28;
                 ctx.beginPath(); ctx.arc(hz.x, hz.y, r, 0, Math.PI * 2); ctx.stroke();
                 ctx.setLineDash([]);
+                // 环绕旋转四叶草治愈光符
                 for (let k = 0; k < 4; k++) {
-                    const a = globalTime * 0.6 + (Math.PI * 0.5) * k;
-                    ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(hz.x + Math.cos(a) * (r - 10), hz.y + Math.sin(a) * (r - 10));
-                    ctx.lineTo(hz.x + Math.cos(a) * (r + 4), hz.y + Math.sin(a) * (r + 4));
-                    ctx.stroke();
+                    const a = globalTime * 0.75 + (Math.PI * 0.5) * k;
+                    const cx = hz.x + Math.cos(a) * (r - 4), cy = hz.y + Math.sin(a) * (r - 4);
+                    ctx.fillStyle = '#090d16';
+                    ctx.fillRect(cx - 2, cy - 5, 4, 10);
+                    ctx.fillRect(cx - 5, cy - 2, 10, 4);
+                    ctx.fillStyle = '#6ee7b7';
+                    ctx.fillRect(cx - 1, cy - 4, 2, 8);
+                    ctx.fillRect(cx - 4, cy - 1, 8, 2);
                 }
-                // 每次治疗跳动时的扩散治愈击退波
+                // 每次治疗跳动时的扩散治愈波
                 if ((hz.pulseWaveTimer || 0) > 0) {
                     const wp = clampVal(1 - hz.pulseWaveTimer / 0.50, 0, 1);
                     const wr = 18 + (r - 12) * wp;
                     ctx.strokeStyle = `rgba(110, 231, 183, ${(1 - wp) * 0.92})`;
-                    ctx.lineWidth = 4 * (1 - wp * 0.55);
+                    ctx.lineWidth = 4.2 * (1 - wp * 0.55);
                     ctx.beginPath(); ctx.arc(hz.x, hz.y, wr, 0, Math.PI * 2); ctx.stroke();
+                    ctx.strokeStyle = `rgba(252, 231, 243, ${(1 - wp) * 0.65})`;
+                    ctx.lineWidth = 2.0;
+                    ctx.beginPath(); ctx.arc(hz.x, hz.y, wr * 0.72, 0, Math.PI * 2); ctx.stroke();
                 }
-                // 中心 2.5D 战地医疗信标发射塔
-                ctx.fillStyle = 'rgba(0,0,0,0.5)';
-                ctx.beginPath(); ctx.ellipse(hz.x, hz.y + 8, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
-                // 底座
-                ctx.fillStyle = '#090d16'; ctx.fillRect(hz.x - 13, hz.y - 4, 26, 12);
-                ctx.fillStyle = '#cbd5e1'; ctx.fillRect(hz.x - 11, hz.y - 2, 22, 8);
-                ctx.fillStyle = '#0284c7'; ctx.fillRect(hz.x - 8, hz.y, 16, 4);
-                // 塔柱
-                ctx.fillStyle = '#090d16'; ctx.fillRect(hz.x - 5, hz.y - 20, 10, 18);
-                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(hz.x - 3, hz.y - 18, 6, 16);
-                ctx.fillStyle = '#22d3ee'; ctx.fillRect(hz.x - 2, hz.y - 14, 4, 8);
-                // 悬浮发光医疗十字（+）
-                const bobY = hz.y - 31 + Math.sin(globalTime * 7) * 3;
+                // 中心高精度像素召唤物：【治愈灵兔】（雪白长耳 + 翡翠叶披肩 + 额头灵玉 + 欢跃回血）
+                const bunnyLeapP = (hz.healLeapTimer || 0) > 0 ? Math.sin(clampVal((hz.healLeapTimer || 0) / 0.42, 0, 1) * Math.PI) : 0;
+                const hopLift = bunnyLeapP > 0 ? bunnyLeapP * 14 : (hz.isHopping ? Math.abs(Math.sin(hz.hopPhase || 0)) * 7.5 : Math.abs(Math.sin(hz.hopPhase || 0)) * 1.6);
+                const shScale = clampVal(1 - hopLift / 38, 0.55, 1.0);
+                ctx.fillStyle = 'rgba(0,0,0,0.48)';
+                ctx.beginPath(); ctx.ellipse(hz.x, hz.y + 8, 12 * shScale, 5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+
+                ctx.save();
+                ctx.translate(hz.x, hz.y - hopLift);
+                if ((hz.facing || 1) < 0) ctx.scale(-1, 1);
+                const earSway = Math.sin(globalTime * 8 + (hz.hopPhase || 0)) * 1.4;
+                // 1) 圆滚绒球尾
+                ctx.fillStyle = '#090d16'; ctx.fillRect(-13, -3, 7, 7);
+                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-12, -2, 5, 5);
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(-11, -2, 3, 3);
+                // 2) 雪白圆润兔身 + 蹦跳小脚丫
                 ctx.fillStyle = '#090d16';
-                ctx.fillRect(hz.x - 4, bobY - 9, 8, 18);
-                ctx.fillRect(hz.x - 9, bobY - 4, 18, 8);
-                ctx.fillStyle = '#4ade80';
-                ctx.fillRect(hz.x - 2.5, bobY - 7.5, 5, 15);
-                ctx.fillRect(hz.x - 7.5, bobY - 2.5, 15, 5);
+                ctx.fillRect(-9, -7, 17, 13);
+                ctx.fillRect(-8, 4, 6, 4); ctx.fillRect(2, 4, 6, 4);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(-8, -6, 15, 11);
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(hz.x - 1.5, bobY - 5, 3, 10);
-                ctx.fillRect(hz.x - 5, bobY - 1.5, 10, 3);
+                ctx.fillRect(-7, -6, 13, 8);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(-7, 4 + (hopLift > 3 ? 1 : 0), 4, 3);
+                ctx.fillRect(3, 4 - (hopLift > 3 ? 1 : 0), 4, 3);
+                // 3) 翡翠绿叶治愈披肩
+                ctx.fillStyle = '#090d16'; ctx.fillRect(-9, -9, 17, 6);
+                ctx.fillStyle = '#059669'; ctx.fillRect(-8, -8, 15, 4);
+                ctx.fillStyle = '#34d399'; ctx.fillRect(-6, -8, 11, 3);
+                ctx.fillStyle = '#fef08a'; ctx.fillRect(2, -7, 3, 3);
+                // 4) 长兔耳（外黑描边 + 雪白耳廓 + 粉红内耳）
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(-7 + earSway * 0.4, -30, 6, 14);
+                ctx.fillRect(1 - earSway * 0.3, -31, 6, 15);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-6 + earSway * 0.4, -29, 4, 12);
+                ctx.fillRect(2 - earSway * 0.3, -30, 4, 13);
+                ctx.fillStyle = '#f9a8d4';
+                ctx.fillRect(-5 + earSway * 0.4, -27, 2, 9);
+                ctx.fillRect(3 - earSway * 0.3, -28, 2, 10);
+                // 5) 灵动兔头 + 额头翡翠治愈宝石 + 红宝石明眸 + 粉嫩腮红
+                ctx.fillStyle = '#090d16'; ctx.fillRect(-8, -19, 16, 12);
+                ctx.fillStyle = '#f1f5f9'; ctx.fillRect(-7, -18, 14, 10);
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(-6, -18, 12, 8);
+                // 额头翡翠灵玉
+                ctx.fillStyle = bunnyLeapP > 0.2 ? '#a7f3d0' : '#10b981';
+                ctx.fillRect(-1, -17, 4, 4);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, -16, 2, 2);
+                // 灵动大眼与小粉鼻腮红
+                ctx.fillStyle = '#be185d'; ctx.fillRect(2, -14, 3, 4);
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(3, -14, 1.5, 1.5);
+                ctx.fillStyle = '#f472b6'; ctx.fillRect(6, -12, 2, 2);
+                ctx.fillStyle = '#fbcfe8'; ctx.fillRect(-1, -11, 3, 2);
+                ctx.restore();
+
+                // 灵兔头顶浮动翡翠治愈星十字
+                const crossY = hz.y - 38 - hopLift * 0.6 + Math.sin(globalTime * 7.5) * 2.5;
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(hz.x - 2.5, crossY - 6, 5, 12);
+                ctx.fillRect(hz.x - 6, crossY - 2.5, 12, 5);
+                ctx.fillStyle = bunnyLeapP > 0.2 ? '#a7f3d0' : '#34d399';
+                ctx.fillRect(hz.x - 1.5, crossY - 5, 3, 10);
+                ctx.fillRect(hz.x - 5, crossY - 1.5, 10, 3);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(hz.x - 1, crossY - 3, 2, 6);
+                ctx.fillRect(hz.x - 3, crossY - 1, 6, 2);
                 // 持续时间槽
-                ctx.fillStyle = '#090d16'; ctx.fillRect(hz.x - 16, hz.y + 11, 32, 4);
-                ctx.fillStyle = '#34d399'; ctx.fillRect(hz.x - 15, hz.y + 12, 30 * remPct, 2);
+                ctx.fillStyle = '#090d16'; ctx.fillRect(hz.x - 15, hz.y + 12, 30, 4);
+                ctx.fillStyle = '#34d399'; ctx.fillRect(hz.x - 14, hz.y + 13, 28 * remPct, 2);
                 ctx.restore();
             } else if (hz.type === 'phase_blink_fx') {
                 ctx.save();
@@ -42133,22 +42648,49 @@
                 ctx.stroke();
                 ctx.restore();
             } else if (hz.type === 'plague_spread_arc_fx') {
-                // 瘟疫溶剂：死亡传染翠绿生化孢子弧线弹道
+                // 瘟疫溶剂：周期传染翠绿紫毒生化孢子弧线弹道
                 ctx.save();
                 const alpha = Math.max(0, 1 - progress);
                 ctx.globalAlpha = alpha;
-                const midX = (hz.x + hz.targetX) * 0.5;
-                const midY = (hz.y + hz.targetY) * 0.5 - 28 * Math.sin(progress * Math.PI);
-                ctx.strokeStyle = '#84cc16';
-                ctx.lineWidth = 3.0 * (1 - progress * 0.4);
-                ctx.beginPath();
-                ctx.moveTo(hz.x, hz.y);
-                ctx.quadraticCurveTo(midX, midY, hz.targetX, hz.targetY);
-                ctx.stroke();
-                const curX = (1 - progress) * (1 - progress) * hz.x + 2 * (1 - progress) * progress * midX + progress * progress * hz.targetX;
-                const curY = (1 - progress) * (1 - progress) * hz.y + 2 * (1 - progress) * progress * midY + progress * progress * hz.targetY;
-                ctx.fillStyle = '#bef264';
-                ctx.beginPath(); ctx.arc(curX, curY, 4.5, 0, Math.PI * 2); ctx.fill();
+                const destX = typeof hz.targetX === 'number' ? hz.targetX : hz.tx;
+                const destY = typeof hz.targetY === 'number' ? hz.targetY : hz.ty;
+                if (typeof destX === 'number' && typeof destY === 'number') {
+                    const midX = (hz.x + destX) * 0.5;
+                    const midY = (hz.y + destY) * 0.5 - 26 * Math.sin(progress * Math.PI);
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 3.2 * (1 - progress * 0.4);
+                    ctx.beginPath();
+                    ctx.moveTo(hz.x, hz.y);
+                    ctx.quadraticCurveTo(midX, midY, destX, destY);
+                    ctx.stroke();
+                    const curX = (1 - progress) * (1 - progress) * hz.x + 2 * (1 - progress) * progress * midX + progress * progress * destX;
+                    const curY = (1 - progress) * (1 - progress) * hz.y + 2 * (1 - progress) * progress * midY + progress * progress * destY;
+                    ctx.fillStyle = '#bef264';
+                    ctx.beginPath(); ctx.arc(curX, curY, 4.2, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+            } else if (hz.type === 'titan_serum_burst_fx') {
+                // 巨神血清：绯红鎏金生命爆发冲击环
+                ctx.save();
+                const fade = Math.max(0, 1 - progress);
+                const curR = (hz.radius || 92) * (0.28 + progress * 0.82);
+                ctx.globalAlpha = fade;
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, curR, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 4.8 * fade + 1.2;
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, curR, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 2.4 * fade + 0.8;
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, curR * 0.72, 0, Math.PI * 2); ctx.stroke();
+                for (let k = 0; k < 6; k++) {
+                    const ang = (Math.PI * 2 * k) / 6 + progress * 1.4;
+                    const px = hz.x + Math.cos(ang) * (curR * 0.85);
+                    const py = hz.y + Math.sin(ang) * (curR * 0.85) - progress * 16;
+                    ctx.fillStyle = k % 2 === 0 ? '#fef08a' : '#f87171';
+                    ctx.fillRect(px - 1.5, py - 4.5, 3, 9);
+                    ctx.fillRect(px - 4.5, py - 1.5, 9, 3);
+                }
                 ctx.restore();
             } else if (hz.type === 'homura_flame_trail') {
                 // 绯焰大招【双凰焚天】地面熊熊燃烧火径（多簇跃动像素烈焰，每0.5s叠1层火星印记）
@@ -42305,36 +42847,198 @@
                 ctx.stroke();
                 ctx.restore();
             } else if (hz.type === 'aurelia_ult_slam_fx') {
-                // 晨曦大招【审判降临】落地圣光天柱 + 八芒星审判震爆波
-                const fade = Math.max(0, 1 - progress);
+                // 晨曦大招【审判降临】：纯像素点阵天降巨剑光影（阶梯像素地裂阵 + 像素冲击环 + 块状像素圣光巨剑插地 + 像素光屑消散）
                 const maxR = hz.radius || 165;
-                const curR = maxR * (0.30 + progress * 0.78);
+                const dropP = clampVal(progress / 0.16, 0, 1);
+                const easeDrop = 1 - Math.pow(1 - dropP, 3);
+                const impactP = clampVal((progress - 0.12) / 0.88, 0, 1);
+                const swordAlpha = progress < 0.58 ? 1.0 : clampVal(1 - (progress - 0.58) / 0.42, 0, 1);
+                const groundAlpha = clampVal(1 - Math.pow(progress, 1.35), 0, 1);
+                const curR = maxR * (0.24 + impactP * 0.82);
+                const P = 4; // 统一 4px 像素块粒度
+                const snapP = (v) => Math.round(v / P) * P;
+                const pxBlock = (gx, gy, gw, gh, col) => {
+                    ctx.fillStyle = col;
+                    ctx.fillRect(gx * P, gy * P, gw * P, gh * P);
+                };
+
                 ctx.save();
-                ctx.globalAlpha = fade;
-                // 垂直审判光柱
-                const pilW = Math.max(10, 68 * (1 - progress * 0.65));
-                ctx.fillStyle = 'rgba(250, 204, 21, 0.30)';
-                ctx.fillRect(hz.x - pilW * 0.5, hz.y - 290, pilW, 290);
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-                ctx.fillRect(hz.x - pilW * 0.22, hz.y - 290, pilW * 0.44, 290);
-                // 地面震荡波环 + 十字圣光纹
-                ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
-                ctx.beginPath(); ctx.arc(hz.x, hz.y, curR, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#facc15';
-                ctx.lineWidth = 6.0 * fade + 1.5;
-                ctx.beginPath(); ctx.arc(hz.x, hz.y, curR, 0, Math.PI * 2); ctx.stroke();
-                ctx.strokeStyle = '#60a5fa';
-                ctx.lineWidth = 3.0 * fade + 1;
-                ctx.beginPath(); ctx.arc(hz.x, hz.y, curR * 0.72, 0, Math.PI * 2); ctx.stroke();
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 3.2 * fade;
-                for (let k = 0; k < 4; k++) {
-                    const ka = k * (Math.PI * 0.5);
-                    ctx.beginPath();
-                    ctx.moveTo(hz.x - Math.cos(ka) * curR * 0.85, hz.y - Math.sin(ka) * curR * 0.85);
-                    ctx.lineTo(hz.x + Math.cos(ka) * curR * 0.85, hz.y + Math.sin(ka) * curR * 0.85);
-                    ctx.stroke();
+                ctx.translate(snapP(hz.x), snapP(hz.y));
+
+                // 1) 俯视角像素地面震爆环、八向阶梯像素地裂与中心灼坑
+                if (groundAlpha > 0.01) {
+                    ctx.save();
+                    ctx.globalAlpha = groundAlpha;
+                    // 像素化中心金光底阵（同心阶梯矩形点阵，无平滑椭圆）
+                    const fillRX = Math.floor((curR * 0.88) / P);
+                    const fillRY = Math.floor((curR * 0.68) / P);
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+                    for (let ry = -fillRY; ry <= fillRY; ry += 2) {
+                        const t = ry / Math.max(1, fillRY);
+                        const span = Math.floor(fillRX * Math.sqrt(Math.max(0, 1 - t * t)));
+                        if (span > 0) ctx.fillRect(-span * P, ry * P, span * 2 * P, 2 * P);
+                    }
+                    // 八向放射状阶梯像素地裂纹（黑曜裂隙块 + 熔金像素光核）
+                    const crackSteps = Math.max(4, Math.floor((maxR * (0.35 + Math.min(1, impactP * 1.6) * 0.52)) / (P * 2)));
+                    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+                    for (let dIdx = 0; dIdx < dirs.length; dIdx++) {
+                        const dx = dirs[dIdx][0], dy = dirs[dIdx][1];
+                        const isDiag = dx !== 0 && dy !== 0;
+                        const steps = isDiag ? Math.floor(crackSteps * 0.72) : crackSteps;
+                        let cx = 0, cy = 0;
+                        for (let s = 1; s <= steps; s++) {
+                            const zig = ((s + dIdx) % 3 === 0) ? (dIdx % 2 === 0 ? 1 : -1) : 0;
+                            cx += dx * 2 + (dy !== 0 ? zig : 0);
+                            cy += dy * (isDiag ? 1.5 : 1.6) + (dx !== 0 ? zig * 0.5 : 0);
+                            const sx = Math.round(cx) * P;
+                            const sy = Math.round(cy) * P;
+                            ctx.fillStyle = 'rgba(9, 6, 18, 0.85)';
+                            ctx.fillRect(sx - P, sy - P, P * 3, P * 3);
+                            ctx.fillStyle = (s % 2 === 0) ? '#facc15' : '#fef08a';
+                            ctx.fillRect(sx, sy, P, P);
+                        }
+                    }
+                    // 外圈圣金像素冲击环 + 内圈蓝晶像素冲击环（离散像素方块环，非平滑曲线）
+                    const ringDots = 56;
+                    for (let i = 0; i < ringDots; i++) {
+                        const a = (Math.PI * 2 * i) / ringDots;
+                        const ox = snapP(Math.cos(a) * curR);
+                        const oy = snapP(Math.sin(a) * curR * 0.78);
+                        ctx.fillStyle = '#090612';
+                        ctx.fillRect(ox - P, oy - P, P * 3, P * 3);
+                        ctx.fillStyle = (i % 4 === 0) ? '#ffffff' : '#facc15';
+                        ctx.fillRect(ox - P * 0.5, oy - P * 0.5, P * 2, P * 2);
+                        // 内层蓝晶像素环
+                        const ix = snapP(Math.cos(a) * curR * 0.68);
+                        const iy = snapP(Math.sin(a) * curR * 0.68 * 0.78);
+                        ctx.fillStyle = (i % 3 === 0) ? '#e0f2fe' : '#60a5fa';
+                        ctx.fillRect(ix, iy, P, P);
+                    }
+                    // 剑锋贯地处像素菱形炽白坑核
+                    const coreW = Math.max(2, Math.round(7 * (1 - impactP * 0.45)));
+                    for (let r = -3; r <= 3; r++) {
+                        const w = Math.max(1, coreW - Math.abs(r) * 2);
+                        pxBlock(-w, r, w * 2, 1, Math.abs(r) <= 1 ? '#ffffff' : '#fde047');
+                    }
+                    ctx.restore();
                 }
+
+                // 2) 纯像素块堆叠天降巨剑光影（完全由 4px 像素块构成，硬朗阶梯剑锋与像素羽翼护手）
+                if (swordAlpha > 0.01) {
+                    const dropOffsetY = snapP(-(1 - easeDrop) * 240);
+                    const jitterX = (progress >= 0.14 && progress < 0.28) ? snapP(Math.sin(progress * 260) * 4) : 0;
+                    const dissolveY = progress > 0.60 ? snapP(-((progress - 0.60) / 0.40) * 24) : 0;
+                    ctx.save();
+                    ctx.translate(jitterX, dropOffsetY + dissolveY);
+                    ctx.globalAlpha = swordAlpha;
+
+                    // 2a. 下坠像素流光速度竖条（阶梯方块柱，非平滑渐变）
+                    if (dropP < 1 || progress < 0.34) {
+                        const stA = clampVal(1 - progress / 0.34, 0, 1);
+                        ctx.save();
+                        ctx.globalAlpha = swordAlpha * stA * 0.78;
+                        pxBlock(-6, -78, 12, 74, 'rgba(250, 204, 21, 0.32)');
+                        pxBlock(-3, -72, 6, 70, 'rgba(254, 249, 195, 0.58)');
+                        pxBlock(-1, -64, 2, 62, 'rgba(255, 255, 255, 0.85)');
+                        // 两侧蓝金像素速度虚线块
+                        for (let sy = -76; sy <= -10; sy += 8) {
+                            pxBlock(-10, sy, 1, 4, '#93c5fd');
+                            pxBlock(9, sy + 2, 1, 4, '#93c5fd');
+                            pxBlock(-14, sy + 4, 1, 3, '#fde047');
+                            pxBlock(13, sy, 1, 3, '#fde047');
+                        }
+                        ctx.restore();
+                    }
+
+                    // 2b. 巨剑外层圣金像素辉晕（+2 像素块外扩剪影）
+                    pxBlock(-7, -37, 14, 32, 'rgba(250, 204, 21, 0.28)');
+                    pxBlock(-5, -5, 10, 4, 'rgba(250, 204, 21, 0.28)');
+                    pxBlock(-3, -1, 6, 3, 'rgba(250, 204, 21, 0.28)');
+                    pxBlock(-16, -44, 32, 8, 'rgba(250, 204, 21, 0.26)');
+                    pxBlock(-4, -58, 8, 15, 'rgba(250, 204, 21, 0.26)');
+
+                    // 2c. 像素阶梯剑尖（深深刺入地面）
+                    pxBlock(-1, 2, 2, 1, '#facc15');
+                    pxBlock(-2, 1, 4, 1, '#facc15'); pxBlock(-1, 1, 2, 1, '#ffffff');
+                    pxBlock(-3, 0, 6, 1, '#facc15'); pxBlock(-2, 0, 2, 1, '#fef9c3'); pxBlock(0, 0, 2, 1, '#dbeafe');
+                    pxBlock(-4, -1, 8, 2, '#facc15'); pxBlock(-3, -1, 3, 2, '#fef9c3'); pxBlock(0, -1, 3, 2, '#dbeafe');
+                    pxBlock(-5, -4, 10, 3, '#facc15'); pxBlock(-4, -4, 4, 3, '#fef9c3'); pxBlock(0, -4, 4, 3, '#dbeafe');
+
+                    // 2d. 宽阔双刃像素巨剑剑身（左暖金白刃面 + 右冷蓝白刃面 + 中央白炽像素脊 + 蓝晶符文点）
+                    pxBlock(-6, -37, 12, 33, '#facc15'); // 金色 1px 像素刃边描框
+                    pxBlock(-5, -37, 5, 33, '#fef9c3');  // 左侧暖白金刃面
+                    pxBlock(0, -37, 5, 33, '#dbeafe');   // 右侧圣蓝白刃面
+                    pxBlock(-4, -36, 1, 30, '#fde047');  // 左侧内棱高光
+                    pxBlock(3, -36, 1, 30, '#93c5fd');   // 右侧内棱冷光
+                    pxBlock(-1, -37, 2, 37, '#ffffff');  // 中央白炽像素脊线
+                    // 像素血槽蓝宝石符文菱块
+                    for (let ry = -33; ry <= -9; ry += 7) {
+                        pxBlock(-1, ry - 1, 2, 3, '#2563eb');
+                        pxBlock(-2, ry, 4, 1, '#3b82f6');
+                        pxBlock(-1, ry, 2, 1, '#e0f2fe');
+                    }
+
+                    // 2e. 羽翼阶梯像素十字巨剑护手（纯水平/阶梯像素块拼出昂扬双翼）
+                    // 暗金阴影外框
+                    pxBlock(-15, -44, 5, 3, '#b45309'); pxBlock(10, -44, 5, 3, '#b45309');
+                    pxBlock(-12, -42, 24, 5, '#b45309');
+                    pxBlock(-5, -38, 10, 3, '#b45309');
+                    // 圣金主翼块
+                    pxBlock(-14, -43, 5, 2, '#facc15'); pxBlock(9, -43, 5, 2, '#facc15');
+                    pxBlock(-11, -41, 22, 3, '#facc15');
+                    pxBlock(-4, -38, 8, 2, '#facc15');
+                    // 上缘白金像素高光
+                    pxBlock(-14, -43, 4, 1, '#fef08a'); pxBlock(10, -43, 4, 1, '#fef08a');
+                    pxBlock(-10, -41, 20, 1, '#ffffff');
+                    // 翼尖像素光羽角
+                    pxBlock(-16, -45, 3, 2, '#fde047'); pxBlock(13, -45, 3, 2, '#fde047');
+                    pxBlock(-16, -45, 2, 1, '#ffffff'); pxBlock(14, -45, 2, 1, '#ffffff');
+                    // 护手中央像素蓝宝石核心
+                    pxBlock(-3, -42, 6, 4, '#090612');
+                    pxBlock(-2, -41, 4, 2, '#2563eb');
+                    pxBlock(-1, -42, 2, 4, '#3b82f6');
+                    pxBlock(-1, -41, 2, 2, '#e0f2fe');
+
+                    // 2f. 像素剑柄与顶部日轮像素剑首
+                    pxBlock(-2, -54, 4, 12, '#b45309');
+                    pxBlock(-1, -54, 2, 12, '#fde047');
+                    pxBlock(-2, -51, 4, 2, '#2563eb');
+                    pxBlock(-2, -47, 4, 2, '#2563eb');
+                    // 阶梯菱形剑首
+                    pxBlock(-3, -58, 6, 4, '#b45309');
+                    pxBlock(-2, -59, 4, 6, '#facc15');
+                    pxBlock(-3, -57, 6, 2, '#facc15');
+                    pxBlock(-1, -58, 2, 4, '#ffffff');
+                    pxBlock(-2, -57, 4, 2, '#ffffff');
+                    // 剑首四向像素星芒
+                    pxBlock(-1, -62, 2, 2, '#fef08a');
+                    pxBlock(-6, -57, 2, 2, '#fef08a');
+                    pxBlock(4, -57, 2, 2, '#fef08a');
+
+                    // 2g. 贯地瞬间的纯像素横贯十字闪爆块
+                    if (progress >= 0.12 && progress < 0.42) {
+                        const fl = 1 - (progress - 0.12) / 0.30;
+                        const barHalf = Math.max(4, Math.round(24 * fl));
+                        ctx.globalAlpha = fl;
+                        pxBlock(-barHalf - 4, -2, (barHalf + 4) * 2, 3, '#facc15');
+                        pxBlock(-barHalf, -1, barHalf * 2, 1, '#ffffff');
+                        pxBlock(-3, -6, 6, 11, '#fef08a');
+                        pxBlock(-1, -8, 2, 15, '#ffffff');
+                    }
+
+                    // 2h. 消散阶段上浮的像素方晶光屑
+                    if (progress > 0.28) {
+                        const moteP = (progress - 0.28) / 0.72;
+                        const liftPx = Math.floor(moteP * 14);
+                        for (let m = 0; m < 10; m++) {
+                            const mx = (m % 2 === 0 ? -1 : 1) * (2 + ((m * 3) % 9));
+                            const my = -4 - ((m * 7) % 42) - liftPx;
+                            pxBlock(mx, my, 1, 1, m % 3 === 0 ? '#ffffff' : (m % 2 === 0 ? '#fde047' : '#60a5fa'));
+                        }
+                    }
+                    ctx.restore();
+                }
+
                 ctx.restore();
             } else if (hz.type === 'aurelia_radiance_pulse_fx') {
                 // 晨曦大招【光辉之力】每 0.5s 圣光脉动环
@@ -44696,38 +45400,81 @@
                         }
                     }
 
-                    // 渲染环绕浮游炮（精细战术无人机像素建模：双翼能量板+核心炮塔+推进器尾焰）
+                    // 渲染环绕灵兽【星羽灵雀】（青金双翼动态振翅 + 冠羽星芒 + 飘逸双尾羽 + 发射闪星）
                     const droneCnt = (player.trinkets && player.trinkets.trinket_auto_drone) || 0;
+                    const birdFlash = (player.spiritBirdFireFlash || 0) > 0;
                     for (let dIdx = 0; dIdx < droneCnt; dIdx++) {
                         const orbitAng = globalTime * 2.8 + (Math.PI * 2 * dIdx) / droneCountGuard(droneCnt);
-                        const dx = player.x + Math.cos(orbitAng) * 34;
-                        const dy = player.y - 6 + Math.sin(orbitAng) * 34 + Math.sin(globalTime * 8 + dIdx) * 2;
+                        const dx = player.x + Math.cos(orbitAng) * 35;
+                        const dy = player.y - 7 + Math.sin(orbitAng) * 35 + Math.sin(globalTime * 9 + dIdx * 1.7) * 2.5;
+                        const birdFace = Math.sin(orbitAng) <= 0 ? 1 : -1;
+                        const flap = Math.sin(globalTime * 24 + dIdx * 2.1);
+                        const wingY = flap * 4.5;
                         ctx.save();
                         ctx.translate(dx, dy);
-                        // 底部悬浮光环与推进器尾焰
-                        ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
-                        ctx.beginPath(); ctx.ellipse(0, 7, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
-                        const flameH = 3 + Math.floor(globalTime * 20 + dIdx) % 3;
-                        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-2, 4, 4, flameH);
-                        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(-1, 4, 2, flameH - 1);
+                        // 柔和青金星尘光晕
+                        ctx.fillStyle = birdFlash ? 'rgba(253, 224, 71, 0.34)' : 'rgba(56, 189, 248, 0.24)';
+                        ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+                        if (birdFace < 0) ctx.scale(-1, 1);
 
-                        // 左右展开式太阳能/电磁翼板
+                        // 1) 后翼振翅
                         ctx.fillStyle = '#090d16';
-                        ctx.fillRect(-11, -4, 6, 8); ctx.fillRect(5, -4, 6, 8);
+                        ctx.fillRect(-6, -11 + wingY * 0.7, 9, 7);
                         ctx.fillStyle = '#0284c7';
-                        ctx.fillRect(-10, -3, 4, 6); ctx.fillRect(6, -3, 4, 6);
-                        ctx.fillStyle = '#7dd3fc';
-                        ctx.fillRect(-9, -2, 2, 4); ctx.fillRect(7, -2, 2, 4);
+                        ctx.fillRect(-5, -10 + wingY * 0.7, 7, 5);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillRect(-6, -10 + wingY * 0.7, 3, 2);
 
-                        // 中央八角装甲核心与光学镜头
-                        ctx.fillStyle = '#090d16'; ctx.fillRect(-5, -6, 10, 11);
-                        ctx.fillStyle = '#334155'; ctx.fillRect(-4, -5, 8, 9);
-                        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-3, -4, 6, 3);
-                        ctx.fillStyle = '#facc15'; ctx.fillRect(-2, -1, 4, 3);
-                        ctx.fillStyle = '#ffffff'; ctx.fillRect(-1, -1, 2, 1.5);
-                        // 顶部天线与下挂微缩枪管
-                        ctx.fillStyle = '#f43f5e'; ctx.fillRect(-1, -8, 2, 2);
-                        ctx.fillStyle = '#94a3b8'; ctx.fillRect(-1.5, 3, 3, 3);
+                        // 2) 飘逸双星羽尾带
+                        const tailWag = Math.sin(globalTime * 15 + dIdx) * 1.8;
+                        ctx.fillStyle = '#090d16';
+                        ctx.fillRect(-14, -2 + tailWag, 9, 4);
+                        ctx.fillRect(-13, 2 - tailWag * 0.7, 8, 3);
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.fillRect(-13, -1 + tailWag, 7, 2);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillRect(-12, 2.5 - tailWag * 0.7, 6, 1.5);
+
+                        // 3) 灵雀圆润躯干与雪白胸羽
+                        ctx.fillStyle = '#090d16';
+                        ctx.fillRect(-6, -5, 13, 10);
+                        ctx.fillStyle = '#0284c7';
+                        ctx.fillRect(-5, -4, 11, 8);
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.fillRect(-4, -3, 9, 6);
+                        ctx.fillStyle = '#f0f9ff';
+                        ctx.fillRect(-1, 0, 6, 4);
+
+                        // 4) 金色星羽头冠 + 灵动黑眸高光 + 鎏金小喙
+                        ctx.fillStyle = '#090d16';
+                        ctx.fillRect(0, -10, 6, 5);
+                        ctx.fillStyle = '#facc15';
+                        ctx.fillRect(1, -9, 4, 4);
+                        ctx.fillStyle = '#fef9c3';
+                        ctx.fillRect(2, -9, 2, 2);
+                        ctx.fillStyle = '#090d16'; ctx.fillRect(3, -3, 2.5, 2.5);
+                        ctx.fillStyle = '#ffffff'; ctx.fillRect(4, -3, 1.2, 1.2);
+                        ctx.fillStyle = '#090d16'; ctx.fillRect(6, -2, 5, 4);
+                        ctx.fillStyle = '#f59e0b'; ctx.fillRect(7, -1, 3, 2);
+
+                        // 5) 前翼高对比振翅
+                        ctx.fillStyle = '#090d16';
+                        ctx.fillRect(-5, -4 - wingY, 10, 7);
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.fillRect(-4, -3 - wingY, 8, 5);
+                        ctx.fillStyle = '#bae6fd';
+                        ctx.fillRect(-3, -2 - wingY, 6, 2.5);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillRect(-5, -1 - wingY, 3, 2);
+
+                        // 6) 发射星羽箭时的喙尖十字星芒
+                        if (birdFlash) {
+                            ctx.fillStyle = '#fef08a';
+                            ctx.fillRect(9, -6, 2, 12);
+                            ctx.fillRect(4, -1, 12, 2);
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(8.5, -2.5, 3, 5);
+                        }
                         ctx.restore();
                     }
 
@@ -45347,7 +46094,7 @@
             ctx.restore();
         }
 
-        // 渲染晨曦战场上的【光晕巨盾】阻挡光墙与召回飞盾
+        // 渲染晨曦战场上的【光晕巨盾】俯视角 2.5D 纯像素立体驻地盾墙与召回飞盾
         if (player.heroId === 'aurelia' && player.aureliaShieldWall) {
             const wall = player.aureliaShieldWall;
             ctx.save();
@@ -45355,45 +46102,220 @@
                 const isFlash = (wall.blockFlashTimer || 0) > 0;
                 const wallHalfLen = 68;
                 const wallAng = wall.angle || 0;
-                ctx.save();
-                ctx.translate(wall.x, wall.y);
-                ctx.rotate(wallAng);
-                // 垂直于朝向的 136px 宽光晕阻挡屏障（沿局部 Y 轴延展）
-                const pulse = 0.85 + Math.sin(globalTime * 10) * 0.15;
-                ctx.fillStyle = isFlash ? 'rgba(255, 255, 255, 0.52)' : `rgba(96, 165, 250, ${(0.24 * pulse).toFixed(3)})`;
-                ctx.fillRect(-10, -wallHalfLen, 20, wallHalfLen * 2);
-                ctx.fillStyle = isFlash ? 'rgba(254, 240, 138, 0.72)' : 'rgba(250, 204, 21, 0.34)';
-                ctx.fillRect(-5, -wallHalfLen, 10, wallHalfLen * 2);
-                // 光盾屏障外框与神圣菱格符文线
-                ctx.strokeStyle = isFlash ? '#ffffff' : '#fde047';
-                ctx.lineWidth = isFlash ? 3.6 : 2.6;
-                ctx.strokeRect(-8, -wallHalfLen, 16, wallHalfLen * 2);
-                ctx.strokeStyle = isFlash ? '#ffffff' : 'rgba(147, 197, 253, 0.85)';
-                ctx.lineWidth = 1.6;
-                for (let wy = -wallHalfLen + 14; wy < wallHalfLen - 10; wy += 22) {
-                    ctx.beginPath();
-                    ctx.moveTo(0, wy - 8); ctx.lineTo(7, wy); ctx.lineTo(0, wy + 8); ctx.lineTo(-7, wy);
-                    ctx.closePath(); ctx.stroke();
+                const nx = Math.cos(wallAng), ny = Math.sin(wallAng);
+                const tx = -ny, ty = nx;
+                const P = 4; // 纯像素 4px 块粒度（全由阶梯方块柱堆叠，无平滑斜线/渐变）
+                const snapP = (v) => Math.round(v / P) * P;
+                const deployRise = clampVal((wall.elapsed || 0) / 0.12, 0.35, 1.0);
+                const shimmerTick = Math.floor(globalTime * 8);
+                // 俯视角 2.5D 像素柱坐标投影：沿切线 s ∈ [-68, 68]、前凸弧度 bow、法向偏移 nOff，全部对齐像素网格
+                const getPxPos = (s, nOff = 0) => {
+                    const u = s / wallHalfLen;
+                    const bow = (1 - u * u) * 12;
+                    return {
+                        x: snapP(wall.x + tx * s + nx * (bow + nOff)),
+                        y: snapP(wall.y + ty * s + ny * (bow + nOff))
+                    };
+                };
+                const getWallH = (s) => {
+                    const u = Math.abs(s) / wallHalfLen;
+                    return Math.max(P * 3, snapP((24 + (1 - u * u) * 16) * deployRise));
+                };
+                const getCoreH = (s) => {
+                    const u = Math.abs(s) / 24;
+                    return Math.max(P * 4, snapP((34 + (1 - u * u) * 14) * deployRise));
+                };
+
+                // 1) 像素块地面阴影、圣金像素锚线与碎地像素裂纹
+                for (let s = -wallHalfLen; s <= wallHalfLen; s += P) {
+                    const shP = getPxPos(s, -8);
+                    ctx.fillStyle = 'rgba(4, 6, 16, 0.52)';
+                    ctx.fillRect(shP.x - P * 0.5, shP.y + P, P * 2, P * 2);
+                    const gP = getPxPos(s, 0);
+                    ctx.fillStyle = isFlash ? '#ffffff' : ((Math.abs(s) % 8 === 0) ? '#fde047' : '#d97706');
+                    ctx.fillRect(gP.x - P * 0.5, gP.y, P * 1.5, P);
                 }
-                // 两端锚定圣光柱
+                const centerBase = getPxPos(0, 2);
+                for (let ck = -2; ck <= 2; ck++) {
+                    const ca = wallAng + ck * 0.58;
+                    for (let st = 1; st <= 4; st++) {
+                        const cx = snapP(centerBase.x + Math.cos(ca) * st * 5);
+                        const cy = snapP(centerBase.y + Math.sin(ca) * st * 4);
+                        ctx.fillStyle = 'rgba(9, 6, 18, 0.72)';
+                        ctx.fillRect(cx, cy, P, P);
+                    }
+                }
+
+                // 2) 俯视角 2.5D 像素柱弧形光晕壁垒（按 4px 像素柱逐列向上堆叠 + 像素格纹 + 立体顶棱块）
+                // 按像素柱地面 y 从小到大排序，确保东西向或斜向时远处像素柱严格在近处像素柱之后绘制
+                const wallCols = [];
+                for (let s = -wallHalfLen; s <= wallHalfLen; s += P) {
+                    const gp = getPxPos(s, 0);
+                    wallCols.push({ s, gx: gp.x, gy: gp.y, h: getWallH(s), idx: Math.round((s + wallHalfLen) / P) });
+                }
+                wallCols.sort((a, b) => a.gy - b.gy);
+                for (let ci = 0; ci < wallCols.length; ci++) {
+                    const col = wallCols[ci];
+                    const x0 = col.gx - 2;
+                    const yBase = col.gy;
+                    const h = col.h;
+                    // 底部圣金嵌合光带（2 格高）
+                    ctx.fillStyle = isFlash ? 'rgba(255, 255, 255, 0.85)' : 'rgba(250, 204, 21, 0.45)';
+                    ctx.fillRect(x0, yBase - P * 2, P, P * 2);
+                    // 中段半透明圣蓝像素光墙主体
+                    ctx.fillStyle = isFlash ? 'rgba(254, 240, 138, 0.76)' : 'rgba(59, 130, 246, 0.34)';
+                    ctx.fillRect(x0, yBase - h, P, Math.max(P, h - P * 2));
+                    // 像素能量点阵格纹（交错高亮像素块，代替平滑斜线）
+                    const rows = Math.floor((h - P * 2) / P);
+                    for (let r = 1; r < rows; r++) {
+                        const isGridDot = ((col.idx + r) % 3 === 0) || ((col.idx + shimmerTick) % 7 === 0 && r === rows - 1);
+                        if (isGridDot) {
+                            ctx.fillStyle = isFlash ? '#ffffff' : 'rgba(186, 230, 253, 0.72)';
+                            ctx.fillRect(x0, yBase - P * 2 - r * P, P, P);
+                        }
+                    }
+                    // 2.5D 立体厚顶棱像素块（后暗金 + 前亮金 + 顶白光）
+                    const topBack = getPxPos(col.s, -3);
+                    const topFront = getPxPos(col.s, 3);
+                    ctx.fillStyle = '#090612';
+                    ctx.fillRect(topBack.x - 2, topBack.y - h - P, P, P);
+                    ctx.fillStyle = isFlash ? '#ffffff' : '#facc15';
+                    ctx.fillRect(x0, yBase - h - P, P, P);
+                    ctx.fillStyle = isFlash ? '#ffffff' : '#fef9c3';
+                    ctx.fillRect(topFront.x - 2, topFront.y - h - P, P, Math.max(2, P * 0.5));
+                }
+
+                // 两端纯像素圣金锚定立柱（黑边像素框 + 阶梯金甲 + 顶置蓝晶像素块）
                 for (let endS = -1; endS <= 1; endS += 2) {
-                    const ey = endS * wallHalfLen;
-                    ctx.fillStyle = '#090612'; ctx.fillRect(-6, ey - 6, 12, 12);
-                    ctx.fillStyle = '#facc15'; ctx.fillRect(-4.5, ey - 4.5, 9, 9);
-                    ctx.fillStyle = '#ffffff'; ctx.fillRect(-2, ey - 2, 4, 4);
+                    const es = endS * wallHalfLen;
+                    const eb = getPxPos(es, 0);
+                    const eh = getWallH(es) + P;
+                    ctx.fillStyle = '#090612';
+                    ctx.fillRect(eb.x - 6, eb.y - eh - 4, 12, eh + 8);
+                    ctx.fillStyle = '#b45309';
+                    ctx.fillRect(eb.x - 4, eb.y - eh, 8, eh + 4);
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(eb.x - 4, eb.y - eh, 4, eh + 2);
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(eb.x - 4, eb.y - eh, 2, eh);
+                    ctx.fillStyle = isFlash ? '#ffffff' : '#3b82f6';
+                    ctx.fillRect(eb.x - 4, eb.y - eh - 6, 8, 6);
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.fillRect(eb.x - 2, eb.y - eh - 4, 4, 2);
                 }
-                ctx.restore();
-                // 屏障中央矗立的实体放大圣洁巨盾
-                ctx.save();
-                ctx.translate(wall.x, wall.y - 6);
-                ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
-                ctx.beginPath(); ctx.ellipse(0, 18, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
-                drawAureliaKiteShield(ctx, 1.38, true);
-                // 底部倒计时金条
+
+                // 3) 中央 2.5D 体素堆叠重型像素塔盾（前甲像素柱 + 后壁厚度像素柱 + 顶部斜切金棱像素块 + 像素日轮徽章）
+                const backSign = ny >= 0 ? -1 : 1;
+                const frontSign = -backSign;
+                const coreHalfW = 24;
+                const coreCols = [];
+                for (let s = -coreHalfW; s <= coreHalfW; s += P) {
+                    const bf = getPxPos(s, backSign * 5);
+                    const ff = getPxPos(s, frontSign * 5);
+                    coreCols.push({ s, bx: bf.x, by: bf.y, fx: ff.x, fy: ff.y, h: getCoreH(s) });
+                }
+                coreCols.sort((a, b) => a.fy - b.fy);
+
+                // 3a. 后侧/侧壁厚度暗钢像素柱（赋予俯视角实打实的重甲块体厚度）
+                for (let ci = 0; ci < coreCols.length; ci++) {
+                    const c = coreCols[ci];
+                    const isEdge = Math.abs(c.s) >= coreHalfW - 2;
+                    ctx.fillStyle = '#090612';
+                    ctx.fillRect(c.bx - 3, c.by - c.h - P, P + 2, c.h + P + 2);
+                    ctx.fillStyle = isEdge ? '#92400e' : '#64748b';
+                    ctx.fillRect(c.bx - 2, c.by - c.h, P, c.h);
+                }
+
+                // 3b. 前立面重型骑士塔盾像素甲面（象牙白重钢外框 + 皇家蓝内盾面板 + 圣金像素十字加强筋）
+                for (let ci = 0; ci < coreCols.length; ci++) {
+                    const c = coreCols[ci];
+                    const absS = Math.abs(c.s);
+                    const isOuterRim = absS >= coreHalfW - 2;
+                    const isGoldTrim = absS >= 16 && absS < coreHalfW - 2;
+                    const isCenterCross = absS <= 2;
+                    const x0 = c.fx - 2;
+                    const y0 = c.fy;
+                    // 像素黑描边底层
+                    ctx.fillStyle = '#090612';
+                    ctx.fillRect(x0 - 2, y0 - c.h - 2, P + 4, c.h + 4);
+                    if (isOuterRim) {
+                        ctx.fillStyle = isFlash ? '#ffffff' : '#cbd5e1';
+                        ctx.fillRect(x0, y0 - c.h, P, c.h);
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.fillRect(x0, y0 - c.h, P, P * 2);
+                    } else if (isGoldTrim) {
+                        ctx.fillStyle = isFlash ? '#ffffff' : '#f1f5f9';
+                        ctx.fillRect(x0, y0 - c.h, P, c.h);
+                        ctx.fillStyle = '#facc15';
+                        ctx.fillRect(x0, y0 - c.h + P, P, Math.max(P, c.h - P * 2));
+                    } else {
+                        // 皇家蓝内嵌盾面 + 底部/顶部白色钢边
+                        ctx.fillStyle = isFlash ? '#ffffff' : '#e2e8f0';
+                        ctx.fillRect(x0, y0 - c.h, P, c.h);
+                        ctx.fillStyle = isFlash ? '#93c5fd' : '#1d4ed8';
+                        ctx.fillRect(x0, y0 - c.h + P * 2, P, Math.max(P, c.h - P * 3));
+                        ctx.fillStyle = isFlash ? '#ffffff' : '#2563eb';
+                        ctx.fillRect(x0, y0 - c.h + P * 2, P, Math.max(P, Math.floor((c.h - P * 3) * 0.45)));
+                        // 圣金水平像素十字横梁
+                        const midY = y0 - snapP(c.h * 0.52);
+                        ctx.fillStyle = '#facc15';
+                        ctx.fillRect(x0, midY, P, P);
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillRect(x0, midY, P, 2);
+                        // 中央圣金竖梁
+                        if (isCenterCross) {
+                            ctx.fillStyle = '#facc15';
+                            ctx.fillRect(x0, y0 - c.h + P, P, Math.max(P, c.h - P * 2));
+                            ctx.fillStyle = '#fef08a';
+                            ctx.fillRect(x0, y0 - c.h + P, 2, Math.max(P, c.h - P * 2));
+                        }
+                    }
+                    // 3c. 塔盾顶部 2.5D 立体厚棱像素块（连接前/后顶面的实心鎏金厚甲顶冠）
+                    const topMinX = Math.min(c.fx, c.bx) - 2;
+                    const topMinY = Math.min(c.fy, c.by) - c.h - P;
+                    const topW = Math.abs(c.fx - c.bx) + P;
+                    const topH = Math.abs(c.fy - c.by) + P;
+                    ctx.fillStyle = '#090612';
+                    ctx.fillRect(topMinX - 1, topMinY - 1, topW + 2, topH + 2);
+                    ctx.fillStyle = isFlash ? '#ffffff' : '#facc15';
+                    ctx.fillRect(topMinX, topMinY, topW, topH);
+                    ctx.fillStyle = '#fef9c3';
+                    ctx.fillRect(x0, y0 - c.h - P, P, 2);
+                }
+
+                // 3d. 中央像素浮雕日轮宝石（硬朗阶梯像素菱星）
+                const crestP = getPxPos(0, frontSign * 6);
+                const crestY = crestP.y - snapP(getCoreH(0) * 0.52);
+                ctx.fillStyle = '#090612';
+                ctx.fillRect(crestP.x - 8, crestY - 6, 16, 12);
+                ctx.fillRect(crestP.x - 6, crestY - 8, 12, 16);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(crestP.x - 6, crestY - 4, 12, 8);
+                ctx.fillRect(crestP.x - 4, crestY - 6, 8, 12);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(crestP.x - 2, crestY - 2, 4, 4);
+
+                // 格挡弹幕瞬间的纯像素方块星爆涟漪
+                if (isFlash) {
+                    const fp = clampVal((wall.blockFlashTimer || 0) / 0.14, 0, 1);
+                    const spread = snapP(10 + (1 - fp) * 24);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(crestP.x - spread, crestY - 2, P, P);
+                    ctx.fillRect(crestP.x + spread - P, crestY - 2, P, P);
+                    ctx.fillRect(crestP.x - 2, crestY - spread, P, P);
+                    ctx.fillRect(crestP.x - 2, crestY + spread - P, P, P);
+                    const diag = snapP(spread * 0.72);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(crestP.x - diag, crestY - diag, P, P);
+                    ctx.fillRect(crestP.x + diag - P, crestY - diag, P, P);
+                    ctx.fillRect(crestP.x - diag, crestY + diag - P, P, P);
+                    ctx.fillRect(crestP.x + diag - P, crestY + diag - P, P, P);
+                }
+
+                // 底部像素风圣金倒计时条
                 const pct = clampVal((wall.timer || 0) / Math.max(0.1, wall.maxTimer || 3.0), 0, 1);
-                ctx.fillStyle = '#090612'; ctx.fillRect(-20, 24, 40, 5);
-                ctx.fillStyle = '#facc15'; ctx.fillRect(-19, 25, 38 * pct, 3);
-                ctx.restore();
+                ctx.fillStyle = '#090612'; ctx.fillRect(centerBase.x - 22, centerBase.y + 12, 44, 6);
+                ctx.fillStyle = '#facc15'; ctx.fillRect(centerBase.x - 20, centerBase.y + 14, snapP(40 * pct), 2);
             } else if (wall.state === 'returning') {
                 // 召回飞回的流光巨盾 + 金蓝连线拖尾
                 ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
@@ -45648,41 +46570,208 @@
             }
         }
 
-        // 渲染重装哨戒炮台
+        // 渲染召唤物【烈焰幼龙】（悬空振翅 + 绯红鎏金鳞甲 + 火焰尾尖 + 喷吐龙息炽焰锥）
         for (let i = 0; i < sentryTurrets.length; i++) {
             const tur = sentryTurrets[i];
+            const wPhase = tur.wingPhase || (globalTime * 11.5 + i);
+            const hoverY = Math.sin(wPhase * 0.5) * 3.5;
+            const wingFlap = Math.sin(wPhase);
+            const breathP = clampVal((tur.breathFlash || 0) / 0.20, 0, 1);
+            const aimAng = tur.aimAngle || 0;
+            const dFace = typeof tur.facing === 'number' ? tur.facing : (Math.cos(aimAng) >= 0 ? 1 : -1);
+            const recoilX = -Math.cos(aimAng) * breathP * 4.5;
+            const recoilY = -Math.sin(aimAng) * breathP * 3.0;
             ctx.save();
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-            ctx.beginPath(); ctx.ellipse(tur.x, tur.y + 8, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#090d16'; ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(tur.x - 18, tur.y - 10); ctx.lineTo(tur.x + 18, tur.y + 12);
-            ctx.moveTo(tur.x + 18, tur.y - 10); ctx.lineTo(tur.x - 18, tur.y + 12);
-            ctx.stroke();
-            ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(tur.x - 18, tur.y - 10); ctx.lineTo(tur.x + 18, tur.y + 12);
-            ctx.moveTo(tur.x + 18, tur.y - 10); ctx.lineTo(tur.x - 18, tur.y + 12);
-            ctx.stroke();
-            ctx.fillStyle = '#090d16'; ctx.fillRect(tur.x - 14, tur.y - 12, 28, 20);
-            ctx.fillStyle = '#1e293b'; ctx.fillRect(tur.x - 12, tur.y - 10, 24, 16);
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.strokeRect(tur.x - 12, tur.y - 10, 24, 16);
+            // 地面热浪阴影环
+            ctx.fillStyle = 'rgba(234, 88, 12, 0.22)';
+            ctx.beginPath(); ctx.ellipse(tur.x, tur.y + 10, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+            ctx.beginPath(); ctx.ellipse(tur.x, tur.y + 10, 14 - hoverY * 0.4, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
             ctx.save();
-            ctx.translate(tur.x, tur.y - 3);
-            ctx.rotate(tur.aimAngle || 0);
-            ctx.fillStyle = '#090d16'; ctx.fillRect(-8, -8, 16, 16);
-            ctx.fillStyle = '#334155'; ctx.fillRect(-7, -7, 14, 14);
-            ctx.fillStyle = '#090d16'; ctx.fillRect(6, -6, 20, 5); ctx.fillRect(6, 1, 20, 5);
-            ctx.fillStyle = '#94a3b8'; ctx.fillRect(6, -5, 18, 3); ctx.fillRect(6, 2, 18, 3);
-            if ((tur.muzzleFlashTimer || 0) > 0) {
-                ctx.fillStyle = '#f97316'; ctx.fillRect(26, -8, 10, 16);
-                ctx.fillStyle = '#fef08a'; ctx.fillRect(26, -5, 13, 10);
+            ctx.translate(tur.x + recoilX, tur.y - 10 + hoverY + recoilY);
+            if (dFace < 0) ctx.scale(-1, 1);
+
+            // 1) 摆动火焰龙尾 + 跃动金橙尾焰
+            const tailWag = Math.sin(globalTime * 10 + i * 2) * 2.5;
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-17, 2, 10, 6);
+            ctx.fillRect(-23, -1 + tailWag * 0.5, 9, 6);
+            ctx.fillStyle = '#b91c1c';
+            ctx.fillRect(-16, 3, 8, 4);
+            ctx.fillRect(-22, 0 + tailWag * 0.5, 7, 4);
+            ctx.fillStyle = '#f97316';
+            ctx.fillRect(-27, -4 + tailWag, 6, 7);
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-26, -3 + tailWag, 4, 4);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-25, -2 + tailWag, 2, 2);
+
+            // 2) 后翼（暗红翼骨 + 炽橙翼膜）
+            const bwY = wingFlap * 7;
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-10, -21 + bwY, 13, 12);
+            ctx.fillStyle = '#991b1b';
+            ctx.fillRect(-9, -20 + bwY, 11, 4);
+            ctx.fillStyle = '#ea580c';
+            ctx.fillRect(-8, -16 + bwY, 9, 6);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-10, -21 + bwY, 3, 3);
+
+            // 3) 绯红幼龙躯干 + 鎏金胸腹甲片 + 收拢利爪
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-10, -7, 19, 16);
+            ctx.fillRect(-8, 7, 5, 5); ctx.fillRect(3, 7, 5, 5);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-9, -6, 17, 14);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-7, -5, 13, 6);
+            // 鎏金腹甲纹理
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(-2, -2, 9, 9);
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(0, -1, 6, 2); ctx.fillRect(0, 3, 6, 2);
+            // 龙爪
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(-7, 9, 3, 2); ctx.fillRect(4, 9, 3, 2);
+
+            // 4) 威严幼龙头部 + 双金角 + 炽金龙眸 + 喷火巨口
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(2, -16, 15, 13);
+            ctx.fillRect(14, -12, 6, 8);
+            // 双角
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-1, -21, 5, 6); ctx.fillRect(4, -22, 5, 7);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(0, -20, 3, 5); ctx.fillRect(5, -21, 3, 6);
+            ctx.fillStyle = '#fef9c3';
+            ctx.fillRect(5, -21, 2, 2);
+            // 龙首鳞甲与吻部
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(3, -15, 13, 11);
+            ctx.fillRect(14, -11, 5, 6);
+            ctx.fillStyle = '#f87171';
+            ctx.fillRect(4, -14, 10, 3);
+            // 锐利金眸
+            ctx.fillStyle = '#090d16'; ctx.fillRect(9, -13, 4, 4);
+            ctx.fillStyle = '#fde047'; ctx.fillRect(10, -12, 3, 2.5);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(11, -12, 1.5, 1.5);
+            // 喷吐火球时张开的炽热龙口
+            if (breathP > 0.05) {
+                ctx.fillStyle = '#f97316'; ctx.fillRect(14, -8, 6, 4);
+                ctx.fillStyle = '#fef08a'; ctx.fillRect(15, -7, 4, 2);
             }
+
+            // 5) 前翼（高对比鲜红骨翼 + 明橙膜翼）
+            const fwY = -wingFlap * 8;
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-14, -14 + fwY, 15, 11);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-13, -13 + fwY, 13, 4);
+            ctx.fillStyle = '#fb923c';
+            ctx.fillRect(-12, -9 + fwY, 11, 5);
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-14, -14 + fwY, 3, 3);
             ctx.restore();
-            const lPct = Math.max(0, tur.life / tur.maxLife);
-            ctx.fillStyle = '#090d16'; ctx.fillRect(tur.x - 16, tur.y - 22, 32, 5);
-            ctx.fillStyle = lPct > 0.3 ? '#38bdf8' : '#f43f5e';
-            ctx.fillRect(tur.x - 15, tur.y - 21, 30 * lPct, 3);
+
+            // 6) 喷吐瞬间朝目标方向绽放的烈焰吐息光锥
+            if (breathP > 0.05) {
+                ctx.save();
+                ctx.translate(tur.x + Math.cos(aimAng) * 14, tur.y - 11 + hoverY + Math.sin(aimAng) * 14);
+                ctx.rotate(aimAng);
+                ctx.globalAlpha = breathP;
+                const coneLen = 14 + breathP * 12;
+                ctx.fillStyle = '#ea580c';
+                ctx.beginPath();
+                ctx.moveTo(0, -3); ctx.lineTo(coneLen, -9); ctx.lineTo(coneLen + 4, 0); ctx.lineTo(coneLen, 9); ctx.lineTo(0, 3);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.moveTo(0, -2); ctx.lineTo(coneLen * 0.72, -5); ctx.lineTo(coneLen * 0.9, 0); ctx.lineTo(coneLen * 0.72, 5); ctx.lineTo(0, 2);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, -1.5, coneLen * 0.42, 3);
+                ctx.restore();
+            }
+
+            // 持续时间条
+            const lPct = Math.max(0, tur.life / Math.max(0.1, tur.maxLife));
+            ctx.fillStyle = '#090d16'; ctx.fillRect(tur.x - 16, tur.y - 35, 32, 5);
+            ctx.fillStyle = lPct > 0.3 ? '#f97316' : '#f43f5e';
+            ctx.fillRect(tur.x - 15, tur.y - 34, 30 * lPct, 3);
+            ctx.restore();
+        }
+
+        // 渲染常驻采经验灵兽【星露松鼠】（蓬松卷曲星尾 + 栗橙毛色 + 跳跃采豆发光反馈）
+        for (let i = 0; i < starlightSquirrels.length; i++) {
+            const sq = starlightSquirrels[i];
+            if (!sq) continue;
+            const munchP = clampVal((sq.munchTimer || 0) / 0.28, 0, 1);
+            const hopAmp = typeof sq.hopAmp === 'number' ? sq.hopAmp : (sq.isRunning ? 7.5 : 1.8);
+            const hopY = Math.abs(Math.sin(sq.hopPhase || 0)) * hopAmp + Math.sin(munchP * Math.PI) * 7.0;
+            const shScale = clampVal(1 - hopY / 32, 0.55, 1.0);
+            ctx.save();
+            // 底部柔和星辉阴影
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
+            ctx.beginPath(); ctx.ellipse(sq.x, sq.y + 6, 13 * shScale, 5.5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath(); ctx.ellipse(sq.x, sq.y + 6, 9 * shScale, 4 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.translate(sq.x, sq.y - hopY);
+            if ((sq.facing || 1) < 0) ctx.scale(-1, 1);
+            const tailBob = Math.sin((sq.hopPhase || 0) * 0.8 + i) * 1.8;
+
+            // 1) 标志性蓬松大卷尾（外描边 + 栗金渐变 + 末端星露光簇）
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-15, -14 + tailBob, 10, 15);
+            ctx.fillRect(-13, -18 + tailBob, 9, 7);
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(-14, -13 + tailBob, 8, 13);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(-13, -16 + tailBob, 7, 10);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(-11, -17 + tailBob, 5, 5);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-10, -16 + tailBob, 2.5, 2.5);
+
+            // 2) 敏捷栗橙小身子 + 奶白小肚皮 + 跃动小爪
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-6, -6, 13, 11);
+            ctx.fillRect(-5, 3, 5, 4); ctx.fillRect(3, 3, 5, 4);
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(-5, -5, 11, 9);
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(0, -3, 5, 7);
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(-4, 4, 3, 2); ctx.fillRect(4, 4, 3, 2);
+
+            // 3) 俏皮松鼠头 + 尖毛小耳 + 亮晶星眸 + 鼓鼓小腮帮
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-1, -15, 12, 10);
+            ctx.fillRect(0, -19, 4, 5); ctx.fillRect(5, -19, 4, 5);
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(1, -18, 2, 4); ctx.fillRect(6, -18, 2, 4);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(0, -14, 10, 8);
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(3, -9, 6, 3);
+            // 乌黑水灵大眼 + 星光高光 + 栗色小鼻头
+            ctx.fillStyle = '#090d16'; ctx.fillRect(5, -13, 3, 3.5);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(6, -13, 1.4, 1.4);
+            ctx.fillStyle = '#78350f'; ctx.fillRect(9, -11, 2, 2);
+
+            // 4) 吃到经验豆时的星露金光闪烁
+            if (munchP > 0.05) {
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(7, -6, 4, 4);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(8, -5, 2, 2);
+                const starY = -22 - (1 - munchP) * 8;
+                ctx.globalAlpha = munchP;
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(2, starY - 3, 2, 6);
+                ctx.fillRect(0, starY - 1, 6, 2);
+            }
             ctx.restore();
         }
 
@@ -45763,6 +46852,29 @@
             }
             ctx.restore();
         }
+        if (!isSakuraVanished && (player.titanSerumTimer || 0) > 0 && (player.titanSerumCurBonus || 0) > 0) {
+            ctx.save();
+            const tRatio = clampVal((player.titanSerumTimer || 0) / Math.max(0.1, player.titanSerumMaxTimer || 6.0), 0, 1);
+            const tR = 25 + Math.sin(globalTime * 11) * 2.2;
+            ctx.strokeStyle = `rgba(239, 68, 68, ${(0.45 + tRatio * 0.45).toFixed(2)})`;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(player.x, player.y + 2, tR, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = `rgba(250, 204, 21, ${(0.35 + tRatio * 0.45).toFixed(2)})`;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([6, 6]);
+            ctx.lineDashOffset = -globalTime * 36;
+            ctx.beginPath(); ctx.arc(player.x, player.y + 2, tR + 4, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            for (let m = 0; m < 4; m++) {
+                const mp = (globalTime * 1.9 + m * 0.25) % 1;
+                const mx = player.x + Math.sin(globalTime * 4 + m * 1.7) * 16;
+                const my = player.y + 10 - mp * 34;
+                ctx.globalAlpha = (1 - mp) * 0.9;
+                ctx.fillStyle = m % 2 === 0 ? '#f87171' : '#fde047';
+                ctx.fillRect(mx - 1.5, my - 1.5, 3, 3);
+            }
+            ctx.restore();
+        }
         if (!isSakuraVanished && Array.isArray(player.timedShields) && player.timedShields.length > 0 && (player.shield || 0) > 0) {
             ctx.save();
             const sR = 24;
@@ -45816,7 +46928,22 @@
                     ctx.fillStyle = '#6ee7b7'; ctx.fillRect(rx, nextBarY, fillW, 2);
                     ctx.fillStyle = '#ecfdf5'; ctx.fillRect(rx, nextBarY, fillW, 1);
                 }
-                nextBarY -= 8;
+                // 骑乘碰撞抵挡次数指示格（3格翠绿护盾块）
+                const blocksLeft = Math.max(0, Math.min(3, player.kohakuMountBlocks || 0));
+                const pipW = 10, pipH = 4, pipGap = 3;
+                const pipsStartX = player.x - (pipW * 3 + pipGap * 2) * 0.5;
+                const pipsY = nextBarY - 7;
+                for (let pk = 0; pk < 3; pk++) {
+                    const px = pipsStartX + pk * (pipW + pipGap);
+                    ctx.fillStyle = '#090d16'; ctx.fillRect(px - 1, pipsY - 1, pipW + 2, pipH + 2);
+                    if (pk < blocksLeft) {
+                        ctx.fillStyle = '#34d399'; ctx.fillRect(px, pipsY, pipW, pipH);
+                        ctx.fillStyle = '#ecfdf5'; ctx.fillRect(px, pipsY, pipW, 1.5);
+                    } else {
+                        ctx.fillStyle = '#334155'; ctx.fillRect(px, pipsY, pipW, pipH);
+                    }
+                }
+                nextBarY -= 14;
             }
             if (hasUltBar) {
                 const uh = 5;
@@ -46212,9 +47339,42 @@
             } else if (b.type === 'reload_strike') {
                 ctx.fillStyle = b.isCrit ? '#facc15' : '#38bdf8'; ctx.fillRect(-9, -4, 18, 8);
                 ctx.fillStyle = '#ffffff'; ctx.fillRect(-5, -2, 12, 4);
-            } else if (b.type === 'radial' || b.type === 'drone' || b.type === 'turret') {
-                ctx.fillStyle = b.type === 'radial' ? '#c084fc' : '#38bdf8'; ctx.fillRect(-6, -3, 12, 6);
+            } else if (b.type === 'radial') {
+                ctx.fillStyle = '#c084fc'; ctx.fillRect(-6, -3, 12, 6);
                 ctx.fillStyle = '#ffffff'; ctx.fillRect(-3, -1.5, 6, 3);
+            } else if (b.type === 'drone') {
+                // 星羽灵雀【星羽箭】：青金羽翼箭矢 + 亮白星尖 + 星尘曳尾
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+                ctx.fillRect(-16, -2.5, 14, 5);
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(-10, -5, 6, 10);
+                ctx.fillRect(-6, -3.5, 14, 7);
+                ctx.fillRect(7, -2, 4, 4);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(-9, -4, 4, 8);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(-5, -2.5, 12, 5);
+                ctx.fillStyle = '#bae6fd';
+                ctx.fillRect(-2, -1.5, 10, 3);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(4, -1, 6, 2);
+            } else if (b.type === 'turret') {
+                // 烈焰幼龙【炽焰火球】：红橙金三层烈焰弹核 + 跳动余烬拖尾
+                const fFlick = (Math.floor(globalTime * 28 + b.x) % 2 === 0) ? 3 : 0;
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.38)';
+                ctx.fillRect(-19 - fFlick, -5, 18 + fFlick, 10);
+                ctx.fillStyle = '#ea580c';
+                ctx.fillRect(-14 - fFlick * 0.5, -3.5, 12 + fFlick * 0.5, 7);
+                ctx.fillStyle = '#090d16';
+                ctx.beginPath(); ctx.arc(1, 0, 7.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath(); ctx.arc(1, 0, 5.8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath(); ctx.arc(2, 0, 4.4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath(); ctx.arc(2.6, 0, 2.8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(2, -1.2, 2.5, 2.4);
             } else if (b.isShotgunPellet) {
                 ctx.fillStyle = b.isCrit ? '#f97316' : (b.isHeavyUltPellet ? '#38bdf8' : '#fbbf24');
                 ctx.fillRect(-4, -2, 8, 4);
@@ -46795,12 +47955,12 @@
                 ctx.stroke();
                 ctx.restore();
             } else if (skillAimState.mode === 'aurelia_shield') {
-                // 晨曦小技能【光晕巨盾】：扇形砸地伤害范围 + 垂直 136px 阻挡光墙落点预览
+                // 晨曦小技能【光晕巨盾】：固定半径 155px 扇形砸地范围 + 固定 96px 距离弧形立体光墙落点预览（仅调方向，不可拖动扩大）
                 const ang = skillAimState.aimAngle || 0;
-                const plantDist = clampVal(Math.hypot((skillAimState.targetX || player.x) - player.x, (skillAimState.targetY || player.y) - player.y), 56, 145);
+                const plantDist = 96;
                 const wx = player.x + Math.cos(ang) * plantDist;
                 const wy = player.y + Math.sin(ang) * plantDist;
-                const coneR = Math.max(155, plantDist + 62);
+                const coneR = 155;
                 const halfA = 1.02;
                 ctx.save();
                 ctx.fillStyle = isCancel ? 'rgba(244, 63, 94, 0.18)' : 'rgba(250, 204, 21, 0.16)';
@@ -46808,14 +47968,17 @@
                 ctx.strokeStyle = isCancel ? '#f43f5e' : '#facc15';
                 ctx.lineWidth = 2.2;
                 ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, coneR, ang - halfA, ang + halfA); ctx.closePath(); ctx.stroke();
-                // 垂直光盾屏障线预览
+                // 固定位置微弧光盾屏障预览
                 ctx.translate(wx, wy);
                 ctx.rotate(ang);
                 ctx.fillStyle = isCancel ? 'rgba(244, 63, 94, 0.35)' : 'rgba(96, 165, 250, 0.36)';
-                ctx.fillRect(-7, -68, 14, 136);
+                ctx.beginPath();
+                ctx.moveTo(0, -68); ctx.quadraticCurveTo(18, 0, 0, 68);
+                ctx.lineTo(-10, 68); ctx.quadraticCurveTo(8, 0, -10, -68);
+                ctx.closePath(); ctx.fill();
                 ctx.strokeStyle = isCancel ? '#fda4af' : '#fde047';
-                ctx.lineWidth = 2.8;
-                ctx.strokeRect(-7, -68, 14, 136);
+                ctx.lineWidth = 2.6;
+                ctx.stroke();
                 ctx.restore();
             } else if (skillAimState.mode === 'aurelia_ult') {
                 // 晨曦大招【审判降临】：最大 300px 跳跃范围 + 165px 落点圣光砸地圈预览
@@ -47528,7 +48691,7 @@
         zombies = []; bullets = []; enemyProjectiles = []; thrownOrdance = []; pendingRadialWaves = []; pendingAirdropRewards = []; shopRevealQueue = []; currentShopRevealMode = 'default'; activeAirdropRevealItem = null; pendingShopContinuation = null;
         hazardZones = []; xpGems = []; goldCoins = []; medkits = []; shellCasings = [];
         particles = []; floatingTexts = []; lightningBolts = []; dodgeAfterimages = [];
-        swordSlashEffects = []; sentryTurrets = []; suicideDrones = [];
+        swordSlashEffects = []; sentryTurrets = []; suicideDrones = []; starlightSquirrels = [];
         groundDecals = []; hitStopTimer = 0; hitStopCooldown = 0; camPunchX = 0; camPunchY = 0; hitVignetteTimer = 0;
         if (typeof clearSeraphimArena === 'function') clearSeraphimArena(false);
         for (let oi = 0; oi < obstacles.length; oi++) { obstacles[oi].hitShakeTimer = 0; obstacles[oi].hitFlashTimer = 0; obstacles[oi].hitMarks = []; }
@@ -47746,7 +48909,7 @@
                     : findKurohaAutoAimTarget((skillAimState.mode === 'airstrike' || skillAimState.mode === 'homura_ult') ? 520 : (skillAimState.maxRange || 380)));
             const ang = autoTgt ? Math.atan2(autoTgt.y - player.y, autoTgt.x - player.x) : (player.aimAngle || 0);
             const defaultDist = skillAimState.mode === 'smoke' ? 200 : (skillAimState.mode === 'aurelia_shield' ? 96 : (skillAimState.mode === 'aurelia_ult' ? 160 : (skillAimState.mode === 'homura_ult' ? 255 : ((skillAimState.mode === 'kohaku_leap_slam' || skillAimState.mode === 'kohaku_pounce') ? 210 : 340))));
-            const dist = autoTgt ? Math.min(skillAimState.maxRange || 380, Math.hypot(autoTgt.x - player.x, autoTgt.y - player.y)) : defaultDist;
+            const dist = skillAimState.mode === 'aurelia_shield' ? 96 : (autoTgt ? Math.min(skillAimState.maxRange || 380, Math.hypot(autoTgt.x - player.x, autoTgt.y - player.y)) : defaultDist);
             skillAimState.aimAngle = ang;
             skillAimState.targetX = player.x + Math.cos(ang) * dist;
             skillAimState.targetY = player.y + Math.sin(ang) * dist;
@@ -47830,7 +48993,7 @@
                     : findKurohaAutoAimTarget((aimInfo.mode === 'airstrike' || aimInfo.mode === 'homura_ult') ? 520 : aimInfo.maxRange);
                 if (autoTgt) {
                     initAng = Math.atan2(autoTgt.y - player.y, autoTgt.x - player.x);
-                    initDist = Math.min(aimInfo.maxRange, Math.hypot(autoTgt.x - player.x, autoTgt.y - player.y));
+                    initDist = aimInfo.mode === 'aurelia_shield' ? 96 : Math.min(aimInfo.maxRange, Math.hypot(autoTgt.x - player.x, autoTgt.y - player.y));
                 } else if (aimInfo.mode === 'homura_ult') {
                     initDist = 255;
                 } else if (aimInfo.mode === 'aurelia_shield') {
@@ -47894,7 +49057,7 @@
                 const norm = Math.min(1, dist / dragMaxR);
                 const ang = Math.atan2(dy, dx);
                 skillAimState.aimAngle = ang;
-                const worldDist = (skillAimState.maxRange || 380) * norm;
+                const worldDist = skillAimState.mode === 'aurelia_shield' ? 96 : ((skillAimState.maxRange || 380) * norm);
                 skillAimState.targetX = player.x + Math.cos(ang) * worldDist;
                 skillAimState.targetY = player.y + Math.sin(ang) * worldDist;
                 skillAimState.convergeDist = clampVal(130 + 230 * norm, 120, 360);
@@ -47970,8 +49133,7 @@
             if (!aimSnap.dragging) {
                 if (window.triggerActiveFragGrenade) window.triggerActiveFragGrenade();
             } else if (window.triggerActiveFragGrenade) {
-                const dragDist = Math.hypot((aimSnap.targetX || player.x) - player.x, (aimSnap.targetY || player.y) - player.y);
-                window.triggerActiveFragGrenade({ angle: aimSnap.aimAngle, dist: dragDist });
+                window.triggerActiveFragGrenade({ angle: aimSnap.aimAngle });
             }
             return;
         }
@@ -48962,7 +50124,7 @@
         bullets = []; enemyProjectiles = []; thrownOrdance = []; pendingRadialWaves = []; pendingAirdropRewards = []; shopRevealQueue = []; currentShopRevealMode = 'default'; activeAirdropRevealItem = null; pendingShopContinuation = null;
         hazardZones = []; xpGems = []; goldCoins = []; medkits = []; shellCasings = [];
         particles = []; floatingTexts = []; lightningBolts = []; dodgeAfterimages = [];
-        swordSlashEffects = []; sentryTurrets = []; suicideDrones = [];
+        swordSlashEffects = []; sentryTurrets = []; suicideDrones = []; starlightSquirrels = [];
         groundDecals = []; hitStopTimer = 0; hitStopCooldown = 0; camPunchX = 0; camPunchY = 0; hitVignetteTimer = 0;
         if (typeof clearSeraphimArena === 'function') clearSeraphimArena(false);
         for (let oi = 0; oi < obstacles.length; oi++) { obstacles[oi].hitShakeTimer = 0; obstacles[oi].hitFlashTimer = 0; obstacles[oi].hitMarks = []; }
@@ -50519,7 +51681,7 @@
                     <tbody class="divide-y divide-amber-950 [&>tr>td:first-child]:px-2">${rows}</tbody>
                 </table>
                 <div class="bg-rose-950/65 border border-rose-500/80 p-2 text-rose-200 text-[11px]">
-                    <b>中弹惩罚${curseCfg.hasWatch ? '（防弹怀表减免生效）' : ''}：</b>下一波开局生命强制降至 <b>${curseCfg.hpPctText}</b>（压过回血），<b>整波禁用血瓶</b>，且开局前 <b>${curseCfg.noHealSec} 秒全禁疗</b>（吸血/回复/治疗信标等全部无效）。
+                    <b>中弹惩罚${curseCfg.hasWatch ? '（防弹怀表减免生效）' : ''}：</b>下一波开局生命强制降至 <b>${curseCfg.hpPctText}</b>（压过回血），<b>整波禁用血瓶</b>，且开局前 <b>${curseCfg.noHealSec} 秒全禁疗</b>（吸血/回复/治愈灵兔等全部无效）。
                 </div>
             `;
         } else {
