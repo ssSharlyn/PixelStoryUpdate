@@ -36,6 +36,81 @@
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.24) 50%), radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.55) 100%);
             background-size: 100% 4px, 100% 100%;
         }
+        #floatingTextLayer {
+            image-rendering: auto;
+        }
+        .ft-dom-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+            white-space: nowrap;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: 0;
+            transform-origin: 0 0;
+            image-rendering: auto;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            text-shadow:
+                -1.2px -1.2px 0 rgba(8, 11, 20, 0.95),
+                 1.2px -1.2px 0 rgba(8, 11, 20, 0.95),
+                -1.2px  1.2px 0 rgba(8, 11, 20, 0.95),
+                 1.2px  1.2px 0 rgba(8, 11, 20, 0.95);
+            will-change: transform, opacity;
+            contain: layout style;
+        }
+        .wl-dom-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+            white-space: nowrap;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.05;
+            transform-origin: 0 0;
+            image-rendering: auto;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            text-shadow:
+                -1.2px -1.2px 0 rgba(8, 11, 20, 0.95),
+                 1.2px -1.2px 0 rgba(8, 11, 20, 0.95),
+                -1.2px  1.2px 0 rgba(8, 11, 20, 0.95),
+                 1.2px  1.2px 0 rgba(8, 11, 20, 0.95);
+            will-change: transform, opacity;
+            contain: layout style;
+        }
+        .wl-badge-tavern {
+            background: rgba(20, 11, 7, 0.90);
+            border: 1.5px solid #f59e0b;
+            padding: 2px 7px;
+            border-radius: 2px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+        }
+        .wl-badge-airdrop {
+            background: rgba(9, 13, 22, 0.92);
+            border: 1.5px solid #38bdf8;
+            padding: 1.5px 6px;
+            border-radius: 2px;
+        }
+        .wl-badge-seraphim {
+            background: rgba(9, 13, 22, 0.92);
+            border: 2px solid #facc15;
+            border-left: 6px solid #38bdf8;
+            padding: 5px 16px;
+            letter-spacing: 0.03em;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+        }
         .pixel-box {
             background: var(--pixel-panel);
             border: 2px solid var(--pixel-border);
@@ -341,6 +416,11 @@
             #gameOverActions button { padding-top: 5px !important; padding-bottom: 5px !important; font-size: 12px !important; }
             #skillAimCancelZone { top: 44px !important; right: 16px !important; width: 48px !important; height: 48px !important; }
             #skillDragCancelHint { top: 44px !important; font-size: 11px !important; padding: 5px 12px !important; }
+            #saveLoadModal { padding: 6px !important; }
+            #saveLoadModalBox { max-height: 96vh !important; }
+            #saveLoadHeader { padding: 6px 10px !important; }
+            #saveLoadList { padding: 6px 8px !important; gap: 6px !important; }
+            #saveLoadFooter { padding: 4px 10px !important; font-size: 10px !important; }
         }
         /* 王者荣耀式技能拖动取消圆盘（默认隐藏，仅拖动时显示，醒目警戒红底白叉） */
         #skillAimCancelZone.hidden,
@@ -505,7 +585,7 @@
         .pixel-play-btn:hover { filter: brightness(1.08); }
         .pixel-play-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #78350f; }
     </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body class="relative w-full h-full overflow-hidden select-none">
 
     <!-- =================== GitHub 国内多路加速·双轨自适应更新引擎（像素战术终端版） =================== -->
@@ -1326,6 +1406,7 @@
 
     <div class="crt-overlay" style="display: none;"></div>
     <canvas id="gameCanvas" class="block w-full h-full bg-[#141722]"></canvas>
+    <div id="floatingTextLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
 
     <div class="fixed top-12 sm:top-16 inset-x-0 flex justify-center z-30 pointer-events-none">
         <div id="hudBannerAnchor" class="inline-flex flex-col items-center pointer-events-none">
@@ -1870,7 +1951,8 @@
                 <span class="bg-yellow-400 text-slate-950 font-pixel-en text-[8px] sm:text-[9px] px-1.5 py-0.5 font-bold shrink-0">SHOP</span>
                 <h2 class="text-sm sm:text-lg font-bold text-yellow-300 truncate">黑市商店</h2>
             </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <button id="btnShopOpenSL" onclick="window.openSaveLoadModal && window.openSaveLoadModal('shop')" class="pixel-icon-btn px-2 py-1 text-[11px] sm:text-xs font-bold text-cyan-200 border-cyan-400/80 hover:bg-cyan-950/60 cursor-pointer whitespace-nowrap shrink-0">存档</button>
                 <div class="pixel-box px-2 py-1 bg-slate-900 border border-yellow-400/70 flex items-center gap-1 text-xs font-bold text-yellow-300 whitespace-nowrap">
                     <canvas id="shopCoinIconCanvas" width="14" height="14" class="w-3.5 h-3.5 shrink-0"></canvas>
                     <span id="shopGoldText" class="font-mono text-xs sm:text-sm">0G</span>
@@ -2311,14 +2393,17 @@
                     <span id="wheelDot_boss_rush" class="w-2 h-1.5 bg-slate-700 transition-all"></span>
                     <span id="wheelDot_training" class="w-2 h-1.5 bg-slate-700 transition-all"></span>
                 </div>
-                <div id="modeSelectActionRow" class="w-full flex items-stretch gap-2">
-                    <button id="btnModeResumeSave" onclick="window.resumeSavedRun && window.resumeSavedRun()" class="hidden flex-1 min-w-0 pixel-box px-2.5 sm:px-3.5 py-2 sm:py-2.5 border-2 border-emerald-400 bg-[#10201a] hover:bg-[#152d24] active:translate-y-0.5 text-emerald-200 font-bold text-xs sm:text-sm tracking-wide flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <div id="modeSelectActionRow" class="w-full flex flex-wrap sm:flex-nowrap items-stretch gap-1.5 sm:gap-2">
+                    <button id="btnModeResumeSave" onclick="window.resumeSavedRun && window.resumeSavedRun()" class="hidden flex-1 min-w-[140px] pixel-box px-2.5 sm:px-3.5 py-2 sm:py-2.5 border-2 border-emerald-400 bg-[#10201a] hover:bg-[#152d24] active:translate-y-0.5 text-emerald-200 font-bold text-xs sm:text-sm tracking-wide flex items-center justify-center gap-1.5 cursor-pointer transition">
                         <canvas class="ui-px-icon w-3.5 h-3.5 shrink-0" data-icon="play_sm" width="14" height="14"></canvas>
-                        <span id="btnModeResumeSaveText" class="truncate">继续存档</span>
+                        <span id="btnModeResumeSaveText" class="leading-tight text-center">继续存档</span>
                     </button>
-                    <button id="btnConfirmMode" onclick="window.confirmModeAndOpenHeroSelect()" class="pixel-btn flex-1 min-w-0 py-2 sm:py-2.5 px-2.5 sm:px-4 text-white font-bold text-xs sm:text-base tracking-wide sm:tracking-widest flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
+                    <button id="btnModeOpenSL" onclick="window.openSaveLoadModal && window.openSaveLoadModal('menu')" class="pixel-box px-2.5 sm:px-3.5 py-2 sm:py-2.5 border-2 border-cyan-400/80 bg-[#0d1926] hover:bg-[#13263a] active:translate-y-0.5 text-cyan-200 font-bold text-xs sm:text-sm whitespace-nowrap shrink-0 flex items-center justify-center gap-1 cursor-pointer transition">
+                        <span>存档位</span>
+                    </button>
+                    <button id="btnConfirmMode" onclick="window.confirmModeAndOpenHeroSelect()" class="pixel-btn flex-1 min-w-[140px] py-2 sm:py-2.5 px-2.5 sm:px-4 text-white font-bold text-xs sm:text-base tracking-wide sm:tracking-widest flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
                         <canvas class="ui-px-icon w-4 h-4 shrink-0" data-icon="play_sm" width="16" height="16"></canvas>
-                        <span id="btnConfirmModeText" class="truncate">下一步 · 选择特工</span>
+                        <span id="btnConfirmModeText" class="leading-tight text-center">下一步 · 选择特工</span>
                     </button>
                 </div>
             </div>
@@ -2676,18 +2761,21 @@
                     <div id="pauseShopItemsScrollBox" class="grid grid-cols-5 sm:grid-cols-6 gap-2 py-1"></div>
                 </div>
             </div>
-            <div class="flex flex-row gap-2 shrink-0 pt-2.5 border-t border-slate-800">
-                <button onclick="window.togglePauseGame && window.togglePauseGame()" class="pixel-btn flex-1 py-2 font-bold text-white cursor-pointer flex items-center justify-center gap-1 text-xs sm:text-sm">
-                    <canvas class="ui-px-icon w-3.5 h-3.5" data-icon="play_sm" width="14" height="14"></canvas><span>继续</span>
+            <div class="flex flex-wrap sm:flex-nowrap gap-1.5 sm:gap-2 shrink-0 pt-2.5 border-t border-slate-800">
+                <button onclick="window.togglePauseGame && window.togglePauseGame()" class="pixel-btn flex-1 min-w-[72px] py-2 px-2 font-bold text-white cursor-pointer flex items-center justify-center gap-1 text-xs sm:text-sm whitespace-nowrap">
+                    <canvas class="ui-px-icon w-3.5 h-3.5 shrink-0" data-icon="play_sm" width="14" height="14"></canvas><span>继续</span>
                 </button>
-                <button onclick="window.openSettingsModal && window.openSettingsModal()" class="pixel-box px-3 py-2 font-bold text-sky-300 border-sky-500/60 hover:bg-sky-950/50 transition cursor-pointer flex items-center justify-center gap-1 text-xs sm:text-sm">
-                    <canvas class="ui-px-icon w-3.5 h-3.5" data-icon="gear" width="14" height="14"></canvas><span>设置</span>
+                <button id="btnPauseOpenSL" onclick="window.openSaveLoadModal && window.openSaveLoadModal('pause')" class="pixel-box px-2.5 py-2 font-bold text-cyan-300 border-cyan-400/70 hover:bg-cyan-950/50 transition cursor-pointer flex items-center justify-center gap-1 text-xs sm:text-sm whitespace-nowrap shrink-0">
+                    <span>存取档</span>
                 </button>
-                <button onclick="window.requestInGameConfirm && window.requestInGameConfirm('restart')" class="pixel-box flex-1 py-2 font-bold text-rose-300 border-rose-500/60 hover:bg-rose-950/50 transition cursor-pointer flex items-center justify-center gap-1 text-xs sm:text-sm">
-                    <canvas class="ui-px-icon w-3.5 h-3.5" data-icon="reset" width="14" height="14"></canvas><span>重来</span>
+                <button onclick="window.openSettingsModal && window.openSettingsModal()" class="pixel-box px-2.5 py-2 font-bold text-sky-300 border-sky-500/60 hover:bg-sky-950/50 transition cursor-pointer flex items-center justify-center gap-1 text-xs sm:text-sm whitespace-nowrap shrink-0">
+                    <canvas class="ui-px-icon w-3.5 h-3.5 shrink-0" data-icon="gear" width="14" height="14"></canvas><span>设置</span>
                 </button>
-                <button onclick="window.requestInGameConfirm && window.requestInGameConfirm('menu')" class="pixel-box px-3 py-2 font-bold text-slate-300 border-slate-600 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1 text-xs sm:text-sm">
-                    <canvas class="ui-px-icon w-3.5 h-3.5" data-icon="home" width="14" height="14"></canvas><span>菜单</span>
+                <button onclick="window.requestInGameConfirm && window.requestInGameConfirm('restart')" class="pixel-box flex-1 min-w-[72px] py-2 px-2 font-bold text-rose-300 border-rose-500/60 hover:bg-rose-950/50 transition cursor-pointer flex items-center justify-center gap-1 text-xs sm:text-sm whitespace-nowrap">
+                    <canvas class="ui-px-icon w-3.5 h-3.5 shrink-0" data-icon="reset" width="14" height="14"></canvas><span>重来</span>
+                </button>
+                <button onclick="window.requestInGameConfirm && window.requestInGameConfirm('menu')" class="pixel-box px-2.5 py-2 font-bold text-slate-300 border-slate-600 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1 text-xs sm:text-sm whitespace-nowrap shrink-0">
+                    <canvas class="ui-px-icon w-3.5 h-3.5 shrink-0" data-icon="home" width="14" height="14"></canvas><span>菜单</span>
                 </button>
             </div>
         </div>
@@ -2704,6 +2792,25 @@
             <div class="flex items-center gap-2.5 pt-1">
                 <button onclick="window.cancelInGameConfirm && window.cancelInGameConfirm()" class="pixel-icon-btn flex-1 py-2 text-xs sm:text-sm font-bold text-slate-200 border-slate-600 cursor-pointer">取消</button>
                 <button id="btnInGameConfirmExec" onclick="window.executeInGameConfirm && window.executeInGameConfirm()" class="pixel-btn flex-1 py-2 text-xs sm:text-sm font-bold text-white cursor-pointer">确认重来</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- S/L 10槽位存档管理弹窗（自适应手机竖屏与横屏小屏，所有文字不截断） -->
+    <div id="saveLoadModal" class="hidden fixed inset-0 z-[85] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 pointer-events-auto select-none" onclick="window.closeSaveLoadModal && window.closeSaveLoadModal()">
+        <div id="saveLoadModalBox" class="pixel-box w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden border-2 border-cyan-400 bg-[#0d111c] shadow-[0_0_32px_rgba(0,0,0,0.92)]" onclick="event.stopPropagation()">
+            <div id="saveLoadHeader" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-800 shrink-0 bg-[#101626]">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span class="bg-cyan-400 text-slate-950 font-pixel-en text-[9px] px-1.5 py-0.5 font-bold whitespace-nowrap">S/L</span>
+                    <h3 class="text-sm sm:text-base font-bold text-cyan-200 whitespace-nowrap">存档管理（10 槽位）</h3>
+                    <span id="saveLoadContextBadge" class="text-[10px] sm:text-xs px-1.5 py-0.5 bg-slate-900 border border-cyan-500/60 text-cyan-300 font-bold whitespace-nowrap">读取存档</span>
+                </div>
+                <button onclick="window.closeSaveLoadModal && window.closeSaveLoadModal()" class="pixel-icon-btn px-2.5 py-1 text-xs font-bold text-slate-200 border-slate-600 whitespace-nowrap shrink-0 cursor-pointer">关闭</button>
+            </div>
+            <div id="saveLoadToast" class="hidden px-3 py-1.5 text-xs font-bold border-b border-slate-800 shrink-0"></div>
+            <div id="saveLoadList" class="flex-1 min-h-0 overflow-y-auto p-2 sm:p-3 flex flex-col gap-2"></div>
+            <div id="saveLoadFooter" class="px-3 py-1.5 border-t border-slate-800 bg-[#090d16] text-[10px] sm:text-[11px] text-slate-400 leading-snug shrink-0">
+                黑市存档保存当前商品与金币；战斗暂停存档记录本波开局状态。覆盖、读档或删除需二次点击确认。
             </div>
         </div>
     </div>
@@ -2763,6 +2870,8 @@
     const STORAGE_KEY_KEYBINDS = 'pixel_story_v037_keybinds';
     const STORAGE_KEY_RUN_SAVE = 'pixel_story_run_save_v1';
     const STORAGE_KEY_BOSS_RUSH_SAVE = 'pixel_story_boss_rush_save_v1';
+    const STORAGE_KEY_SL_SLOTS = 'pixel_story_sl_slots_v1';
+    const SL_MANUAL_SLOT_COUNT = 10;
     const STORAGE_KEY_CAREER_STATS = 'pixel_story_career_stats_v1';
 
     const DIFFICULTY_ORDER = ['normal', 'hard', 'nightmare'];
@@ -3336,6 +3445,7 @@
         const activeMode = modeId || (typeof selectedGameMode !== 'undefined' ? selectedGameMode : 'endless');
         const btnResume = document.getElementById('btnModeResumeSave');
         const txtResume = document.getElementById('btnModeResumeSaveText');
+        const btnOpenSL = document.getElementById('btnModeOpenSL');
         const btnConfirmText = document.getElementById('btnConfirmModeText');
         const curTh = (typeof MODE_ACTIVE_THEMES !== 'undefined' && MODE_ACTIVE_THEMES[activeMode])
             ? MODE_ACTIVE_THEMES[activeMode]
@@ -3351,6 +3461,11 @@
                 btnResume.classList.add('hidden');
             }
         }
+        if (btnOpenSL) {
+            const slCount = loadAllManualSLSlots().filter(Boolean).length;
+            btnOpenSL.classList.toggle('hidden', activeMode === 'training');
+            btnOpenSL.innerHTML = slCount > 0 ? `<span>存档位(${slCount})</span>` : `<span>存档位</span>`;
+        }
         if (btnConfirmText) {
             if (activeMode === 'endless' || activeMode === 'boss_rush') {
                 btnConfirmText.textContent = saved
@@ -3361,6 +3476,315 @@
             }
         }
     }
+
+    // ==================== 10 槽位 S/L 手动存档管理 ====================
+    let slModalState = { context: 'menu', confirmKey: null, confirmTimer: null, toastTimer: null };
+
+    function loadAllManualSLSlots() {
+        const raw = loadLocalJson(STORAGE_KEY_SL_SLOTS);
+        const slots = new Array(SL_MANUAL_SLOT_COUNT).fill(null);
+        if (Array.isArray(raw)) {
+            for (let i = 0; i < SL_MANUAL_SLOT_COUNT; i++) {
+                if (isValidRunSavePayload(raw[i])) slots[i] = raw[i];
+            }
+        }
+        return slots;
+    }
+
+    function persistAllManualSLSlots(slots) {
+        const clean = new Array(SL_MANUAL_SLOT_COUNT).fill(null);
+        for (let i = 0; i < SL_MANUAL_SLOT_COUNT; i++) {
+            clean[i] = (slots && isValidRunSavePayload(slots[i])) ? slots[i] : null;
+        }
+        saveLocalJson(STORAGE_KEY_SL_SLOTS, clean);
+        updateModeSelectSaveRow();
+    }
+
+    function formatSLTimestamp(ts) {
+        const d = new Date(Number(ts) || Date.now());
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${mm}-${dd} ${hh}:${mi}`;
+    }
+
+    function buildCurrentSavePayloadForSL(context) {
+        if (!player || !waveState || (waveState.mode !== 'endless' && waveState.mode !== 'boss_rush')) return null;
+        if (context === 'shop' && gameState === 'SHOP') {
+            const wsSnap = deepCloneSnapshotData(waveState);
+            wsSnap.resumeIntoLiveShop = true;
+            const liveSnap = {
+                player: clonePlayerForWaveSnapshot(player),
+                zombies: [],
+                waveState: wsSnap
+            };
+            const payload = serializeRunSaveSnapshot(liveSnap);
+            if (!payload) return null;
+            payload.saveContext = 'shop';
+            payload.gold = Math.max(0, Math.floor(player.gold || 0));
+            return payload;
+        }
+        if (typeof waveStartSnapshot !== 'undefined' && waveStartSnapshot) {
+            const snapCopy = {
+                player: waveStartSnapshot.player,
+                zombies: waveStartSnapshot.zombies,
+                waveState: deepCloneSnapshotData(waveStartSnapshot.waveState)
+            };
+            if (snapCopy.waveState) {
+                snapCopy.waveState.totalTime = Math.max(Number(snapCopy.waveState.totalTime) || 0, Number(waveState.totalTime) || 0);
+                snapCopy.waveState.reviveCount = Math.max(0, Math.floor(waveState.reviveCount || 0));
+                snapCopy.waveState.careerReportedKills = Math.max(Math.floor(snapCopy.waveState.careerReportedKills || 0), Math.floor(waveState.careerReportedKills || 0));
+                snapCopy.waveState.careerReportedBossKills = Math.max(Math.floor(snapCopy.waveState.careerReportedBossKills || 0), Math.floor(waveState.careerReportedBossKills || 0));
+                snapCopy.waveState.careerReportedTime = Math.max(Math.floor(snapCopy.waveState.careerReportedTime || 0), Math.floor(waveState.careerReportedTime || 0));
+                snapCopy.waveState.careerBossKillsThisRun = Math.max(Math.floor(snapCopy.waveState.careerBossKillsThisRun || 0), Math.floor(waveState.careerBossKillsThisRun || 0));
+                snapCopy.waveState.careerW20Recorded = Boolean(snapCopy.waveState.careerW20Recorded || waveState.careerW20Recorded);
+                snapCopy.waveState.careerBossRushClearedRecorded = Boolean(snapCopy.waveState.careerBossRushClearedRecorded || waveState.careerBossRushClearedRecorded);
+                snapCopy.waveState.resumeIntoLiveShop = false;
+            }
+            const payload = serializeRunSaveSnapshot(snapCopy);
+            if (!payload) return null;
+            payload.saveContext = 'wave_start';
+            payload.gold = Math.max(0, Math.floor((snapCopy.player && snapCopy.player.gold) || 0));
+            return payload;
+        }
+        return null;
+    }
+
+    function showSaveLoadToast(msg, tone = 'success') {
+        const el = document.getElementById('saveLoadToast');
+        if (!el) return;
+        const toneCls = tone === 'warn'
+            ? 'bg-amber-950/90 text-amber-200 border-amber-500/60'
+            : (tone === 'danger'
+                ? 'bg-rose-950/90 text-rose-200 border-rose-500/60'
+                : 'bg-emerald-950/90 text-emerald-200 border-emerald-500/60');
+        el.className = `px-3 py-1.5 text-xs font-bold border-b shrink-0 leading-snug ${toneCls}`;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (slModalState.toastTimer) clearTimeout(slModalState.toastTimer);
+        slModalState.toastTimer = setTimeout(() => {
+            el.classList.add('hidden');
+            slModalState.toastTimer = null;
+        }, 2600);
+    }
+
+    function clearSLPendingConfirm() {
+        slModalState.confirmKey = null;
+        if (slModalState.confirmTimer) {
+            clearTimeout(slModalState.confirmTimer);
+            slModalState.confirmTimer = null;
+        }
+    }
+
+    function setSLPendingConfirm(key) {
+        clearSLPendingConfirm();
+        slModalState.confirmKey = key;
+        slModalState.confirmTimer = setTimeout(() => {
+            slModalState.confirmKey = null;
+            slModalState.confirmTimer = null;
+            renderSaveLoadModal();
+        }, 3200);
+        renderSaveLoadModal();
+    }
+
+    function renderSaveLoadModal() {
+        const listEl = document.getElementById('saveLoadList');
+        const badgeEl = document.getElementById('saveLoadContextBadge');
+        if (!listEl) return;
+        const ctxMode = slModalState.context || 'menu';
+        const canSaveHere = (ctxMode === 'shop' || ctxMode === 'pause') && player && waveState && (waveState.mode === 'endless' || waveState.mode === 'boss_rush');
+        if (badgeEl) {
+            badgeEl.textContent = ctxMode === 'shop' ? '黑市实时存档' : (ctxMode === 'pause' ? '本波开局快照' : '选择存档读取');
+        }
+
+        const cardsHtml = [];
+        const activeModeFilter = (ctxMode === 'menu' && (selectedGameMode === 'endless' || selectedGameMode === 'boss_rush'))
+            ? selectedGameMode
+            : ((waveState && (waveState.mode === 'endless' || waveState.mode === 'boss_rush')) ? waveState.mode : null);
+
+        // 顶部展示当前模式自动存档（只读/可加载）
+        const autoModes = ctxMode === 'menu'
+            ? (activeModeFilter ? [activeModeFilter] : ['endless', 'boss_rush'])
+            : (activeModeFilter ? [activeModeFilter] : []);
+        autoModes.forEach(m => {
+            const autoSave = loadRunResumeSnapshot(m);
+            if (!autoSave) return;
+            const hName = getHeroShortName(autoSave.heroId);
+            const diffCfg = DIFFICULTY_CONFIGS[normalizeDifficultyId(autoSave.difficulty, autoSave.mode)] || DIFFICULTY_CONFIGS.normal;
+            const modeWaveText = autoSave.mode === 'boss_rush'
+                ? `首领 B${autoSave.wave}/${BOSS_RUSH_TOTAL_BOSSES}`
+                : `无尽 W${autoSave.wave}`;
+            const ctxTag = autoSave.saveContext === 'shop' ? '黑市' : '波次开局';
+            const goldVal = Math.max(0, Math.floor(typeof autoSave.gold === 'number' ? autoSave.gold : ((autoSave.snapshot && autoSave.snapshot.player && autoSave.snapshot.player.gold) || 0)));
+            const loadKey = `load_auto_${m}`;
+            const isConfirmLoad = slModalState.confirmKey === loadKey;
+            cardsHtml.push(`
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 sm:p-2.5 bg-[#0f1d1b] border-2 border-emerald-500/70">
+                    <div class="flex-1 min-w-0 flex flex-col gap-1">
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs leading-tight">
+                            <span class="px-1.5 py-0.5 bg-emerald-400 text-slate-950 font-bold text-[10px] whitespace-nowrap">自动档</span>
+                            <span class="text-white font-bold whitespace-nowrap">${hName}</span>
+                            <span class="text-amber-300 font-bold whitespace-nowrap">${modeWaveText}</span>
+                            <span class="px-1 py-0.5 text-[10px] bg-slate-900 border border-slate-600 text-slate-200 whitespace-nowrap">${diffCfg.name}</span>
+                            <span class="px-1 py-0.5 text-[10px] bg-cyan-950 border border-cyan-500/60 text-cyan-200 whitespace-nowrap">${ctxTag}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-emerald-200/85 font-mono leading-tight">
+                            <span class="whitespace-nowrap">LV.${autoSave.level || 1}</span>
+                            <span class="whitespace-nowrap text-yellow-300">${goldVal}G</span>
+                            <span class="whitespace-nowrap text-slate-400">${formatSLTimestamp(autoSave.savedAt)}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                        <button onclick="window.loadAutoSlotFromSL('${m}')" class="${isConfirmLoad ? 'bg-amber-500 text-slate-950 border-amber-200' : 'pixel-btn text-white'} px-2.5 py-1 text-xs font-bold whitespace-nowrap cursor-pointer">${isConfirmLoad ? '确认读取?' : '读取'}</button>
+                    </div>
+                </div>`);
+        });
+
+        // 10 个手动 S/L 槽位
+        const slots = loadAllManualSLSlots();
+        for (let i = 0; i < SL_MANUAL_SLOT_COUNT; i++) {
+            const slot = slots[i];
+            const slotNo = String(i + 1).padStart(2, '0');
+            if (!slot) {
+                cardsHtml.push(`
+                    <div class="flex flex-row items-center justify-between gap-2 px-2.5 py-2 bg-[#0b101c] border border-slate-800">
+                        <div class="flex flex-wrap items-center gap-2 text-xs leading-tight">
+                            <span class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 text-slate-400 font-mono font-bold text-[10px] whitespace-nowrap">槽 ${slotNo}</span>
+                            <span class="text-slate-500 whitespace-nowrap">空存档位</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${canSaveHere
+                                ? `<button onclick="window.saveManualSLSlot(${i})" class="pixel-btn px-2.5 py-1 text-xs font-bold text-white whitespace-nowrap cursor-pointer">存入</button>`
+                                : `<span class="text-[11px] text-slate-600 whitespace-nowrap px-1">无数据</span>`}
+                        </div>
+                    </div>`);
+                continue;
+            }
+            const hName = getHeroShortName(slot.heroId);
+            const diffCfg = DIFFICULTY_CONFIGS[normalizeDifficultyId(slot.difficulty, slot.mode)] || DIFFICULTY_CONFIGS.normal;
+            const modeWaveText = slot.mode === 'boss_rush'
+                ? `首领 B${slot.wave}/${BOSS_RUSH_TOTAL_BOSSES}`
+                : `无尽 W${slot.wave}`;
+            const ctxTag = slot.saveContext === 'shop' ? '黑市' : '波次开局';
+            const goldVal = Math.max(0, Math.floor(typeof slot.gold === 'number' ? slot.gold : ((slot.snapshot && slot.snapshot.player && slot.snapshot.player.gold) || 0)));
+            const saveKey = `save_${i}`, loadKey = `load_${i}`, delKey = `del_${i}`;
+            const isConfirmSave = slModalState.confirmKey === saveKey;
+            const isConfirmLoad = slModalState.confirmKey === loadKey;
+            const isConfirmDel = slModalState.confirmKey === delKey;
+
+            cardsHtml.push(`
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 sm:p-2.5 bg-[#121829] border border-slate-700 hover:border-cyan-400/70 transition">
+                    <div class="flex-1 min-w-0 flex flex-col gap-1">
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs leading-tight">
+                            <span class="px-1.5 py-0.5 bg-slate-900 border border-cyan-500/50 text-cyan-300 font-mono font-bold text-[10px] whitespace-nowrap">槽 ${slotNo}</span>
+                            <span class="text-white font-bold whitespace-nowrap">${hName}</span>
+                            <span class="text-amber-300 font-bold whitespace-nowrap">${modeWaveText}</span>
+                            <span class="px-1 py-0.5 text-[10px] bg-slate-900 border border-slate-600 text-slate-200 whitespace-nowrap">${diffCfg.name}</span>
+                            <span class="px-1 py-0.5 text-[10px] bg-indigo-950 border border-indigo-400/60 text-indigo-200 whitespace-nowrap">${ctxTag}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-slate-300 font-mono leading-tight">
+                            <span class="whitespace-nowrap">LV.${slot.level || 1}</span>
+                            <span class="whitespace-nowrap text-yellow-300">${goldVal}G</span>
+                            <span class="whitespace-nowrap text-slate-400">${formatSLTimestamp(slot.savedAt)}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                        ${canSaveHere
+                            ? `<button onclick="window.saveManualSLSlot(${i})" class="${isConfirmSave ? 'bg-amber-400 text-slate-950 border border-amber-200' : 'pixel-icon-btn text-amber-200 border-amber-400/70'} px-2.5 py-1 text-xs font-bold whitespace-nowrap cursor-pointer">${isConfirmSave ? '确认覆盖?' : '覆盖'}</button>`
+                            : ''}
+                        <button onclick="window.loadManualSLSlot(${i})" class="${isConfirmLoad ? 'bg-emerald-400 text-slate-950 border border-emerald-200' : 'pixel-btn text-white'} px-2.5 py-1 text-xs font-bold whitespace-nowrap cursor-pointer">${isConfirmLoad ? '确认读取?' : '读取'}</button>
+                        <button onclick="window.deleteManualSLSlot(${i})" class="${isConfirmDel ? 'bg-rose-500 text-white border border-rose-200' : 'pixel-icon-btn text-rose-300 border-rose-500/60'} px-2 py-1 text-xs font-bold whitespace-nowrap cursor-pointer">${isConfirmDel ? '确认删除?' : '删除'}</button>
+                    </div>
+                </div>`);
+        }
+
+        listEl.innerHTML = cardsHtml.join('');
+    }
+
+    window.openSaveLoadModal = function (context = 'menu') {
+        const modal = document.getElementById('saveLoadModal');
+        if (!modal) return;
+        slModalState.context = context;
+        clearSLPendingConfirm();
+        const toastEl = document.getElementById('saveLoadToast');
+        if (toastEl) toastEl.classList.add('hidden');
+        renderSaveLoadModal();
+        modal.classList.remove('hidden');
+        resetScrollbarsIn('saveLoadModal');
+    };
+
+    window.closeSaveLoadModal = function () {
+        clearSLPendingConfirm();
+        const modal = document.getElementById('saveLoadModal');
+        if (modal) modal.classList.add('hidden');
+    };
+
+    window.saveManualSLSlot = function (slotIdx) {
+        if (slotIdx < 0 || slotIdx >= SL_MANUAL_SLOT_COUNT) return;
+        const slots = loadAllManualSLSlots();
+        if (slots[slotIdx] && slModalState.confirmKey !== `save_${slotIdx}`) {
+            setSLPendingConfirm(`save_${slotIdx}`);
+            return;
+        }
+        clearSLPendingConfirm();
+        const payload = buildCurrentSavePayloadForSL(slModalState.context);
+        if (!payload) {
+            showSaveLoadToast('当前状态无法存档（仅无尽/首领模式的黑市与战斗暂停可存）', 'danger');
+            return;
+        }
+        slots[slotIdx] = payload;
+        persistAllManualSLSlots(slots);
+        sfx.pickupXp();
+        const slotNo = String(slotIdx + 1).padStart(2, '0');
+        showSaveLoadToast(`✓ 已保存至 槽 ${slotNo}（${formatRunSaveLabel(payload, true)}）`, 'success');
+        renderSaveLoadModal();
+    };
+
+    window.loadManualSLSlot = function (slotIdx) {
+        if (slotIdx < 0 || slotIdx >= SL_MANUAL_SLOT_COUNT) return;
+        const slots = loadAllManualSLSlots();
+        const target = slots[slotIdx];
+        if (!target) return;
+        const inActiveRun = slModalState.context !== 'menu';
+        if (inActiveRun && slModalState.confirmKey !== `load_${slotIdx}`) {
+            setSLPendingConfirm(`load_${slotIdx}`);
+            return;
+        }
+        clearSLPendingConfirm();
+        window.closeSaveLoadModal();
+        restoreRunFromSavePayload(target, `已读取 槽 ${String(slotIdx + 1).padStart(2, '0')}`);
+    };
+
+    window.loadAutoSlotFromSL = function (modeKey) {
+        const target = loadRunResumeSnapshot(modeKey);
+        if (!target) return;
+        const inActiveRun = slModalState.context !== 'menu';
+        const key = `load_auto_${modeKey}`;
+        if (inActiveRun && slModalState.confirmKey !== key) {
+            setSLPendingConfirm(key);
+            return;
+        }
+        clearSLPendingConfirm();
+        window.closeSaveLoadModal();
+        restoreRunFromSavePayload(target, '已读取自动存档');
+    };
+
+    window.deleteManualSLSlot = function (slotIdx) {
+        if (slotIdx < 0 || slotIdx >= SL_MANUAL_SLOT_COUNT) return;
+        const slots = loadAllManualSLSlots();
+        if (!slots[slotIdx]) return;
+        if (slModalState.confirmKey !== `del_${slotIdx}`) {
+            setSLPendingConfirm(`del_${slotIdx}`);
+            return;
+        }
+        clearSLPendingConfirm();
+        slots[slotIdx] = null;
+        persistAllManualSLSlots(slots);
+        sfx.pickupXp();
+        showSaveLoadToast(`已清空 槽 ${String(slotIdx + 1).padStart(2, '0')}`, 'warn');
+        renderSaveLoadModal();
+    };
 
     function rehydrateRelicFromRunSave(rel) {
         if (!rel || !rel.id) return null;
@@ -3387,6 +3811,10 @@
         merged.statBonuses = Object.assign({}, base.statBonuses, (savedPlayer && savedPlayer.statBonuses) || {});
         merged.skills = Object.assign({}, base.skills, (savedPlayer && savedPlayer.skills) || {});
         merged.trinkets = Object.assign({}, base.trinkets, (savedPlayer && savedPlayer.trinkets) || {});
+        if (merged.trinkets.trinket_bailout_policy) {
+            merged.trinkets.trinket_chrono_watch = Math.max(merged.trinkets.trinket_chrono_watch || 0, merged.trinkets.trinket_bailout_policy);
+            delete merged.trinkets.trinket_bailout_policy;
+        }
         if (base.kohakuWolf) {
             merged.kohakuWolf = Object.assign({}, base.kohakuWolf, (savedPlayer && savedPlayer.kohakuWolf) || {});
         }
@@ -4044,10 +4472,8 @@
         }
     };
 
-    window.resumeSavedRun = function (targetMode = null) {
-        const resolvedMode = targetMode || ((selectedGameMode === 'endless' || selectedGameMode === 'boss_rush') ? selectedGameMode : null);
-        const saved = loadRunResumeSnapshot(resolvedMode);
-        if (!saved) {
+    function restoreRunFromSavePayload(saved, toastPrefix = '已继续存档') {
+        if (!saved || !isValidRunSavePayload(saved)) {
             updateModeSelectSaveRow();
             return;
         }
@@ -4062,8 +4488,10 @@
             ? saved.snapshot.zombies.map(z => deepCloneSnapshotData(z))
             : [];
         const restoredWaveState = deepCloneSnapshotData(saved.snapshot.waveState);
+        const shouldOpenLiveShop = Boolean(saved.saveContext === 'shop' || restoredWaveState.resumeIntoLiveShop);
         const shouldOpenPostVictoryShop = Boolean(restoredWaveState.resumeIntoPostVictoryShop);
         const savedPendingLv = Math.max(0, Math.floor(restoredWaveState.savedPendingLevels || 0));
+        restoredWaveState.resumeIntoLiveShop = false;
         restoredWaveState.resumeIntoPostVictoryShop = false;
         restoredWaveState.savedPendingLevels = 0;
         restoredWaveState.mode = saved.mode === 'boss_rush' ? 'boss_rush' : 'endless';
@@ -4097,9 +4525,9 @@
         getPlayerStats(player);
         player.invulnTimer = Math.max(player.invulnTimer || 0, 0.8);
         player.upgradeInvulnTimer = 0.45;
-        zombies = restoredZombies;
+        zombies = shouldOpenLiveShop ? [] : restoredZombies;
         waveState = restoredWaveState;
-        if (waveState.mode === 'boss_rush' && !waveState.pendingWaveShop && !waveState.bossKilled) {
+        if (!shouldOpenLiveShop && waveState.mode === 'boss_rush' && !waveState.pendingWaveShop && !waveState.bossKilled) {
             if (!zombies.some(z => z && z.hp > 0 && z.isBoss)) {
                 waveState.bossSpawned = false;
                 waveState.bossEnraged = false;
@@ -4114,10 +4542,12 @@
         bullets = []; enemyProjectiles = []; thrownOrdance = []; pendingRadialWaves = []; pendingAirdropRewards = []; shopRevealQueue = []; currentShopRevealMode = 'default'; activeAirdropRevealItem = null; pendingShopContinuation = null;
         hazardZones = []; xpGems = []; goldCoins = []; medkits = []; shellCasings = [];
         particles = []; floatingTexts = []; lightningBolts = []; dodgeAfterimages = [];
+        if (typeof clearFloatingTextDomPool === 'function') clearFloatingTextDomPool();
         swordSlashEffects = []; sentryTurrets = []; suicideDrones = []; starlightSquirrels = [];
+        if (typeof resetChronoRewindState === 'function') resetChronoRewindState();
         groundDecals = []; hitStopTimer = 0; hitStopCooldown = 0; camPunchX = 0; camPunchY = 0; hitVignetteTimer = 0;
         if (typeof clearSeraphimArena === 'function') clearSeraphimArena(false);
-        const isResumedSeraphimP2 = Boolean(waveState.seraphimPhase2Checkpoint || zombies.some(z => z && z.hp > 0 && z.isSeraphimBoss && z.seraphimPhase2));
+        const isResumedSeraphimP2 = !shouldOpenLiveShop && Boolean(waveState.seraphimPhase2Checkpoint || zombies.some(z => z && z.hp > 0 && z.isSeraphimBoss && z.seraphimPhase2));
         if (isResumedSeraphimP2 && typeof activateSeraphimArena === 'function') {
             activateSeraphimArena(0, 0, 480);
             seraphimArena.expandProg = 1;
@@ -4132,14 +4562,14 @@
         screenShake = 0;
         if (typeof resetMysteryTavernState === 'function') resetMysteryTavernState();
 
-        waveStartSnapshot = {
+        waveStartSnapshot = shouldOpenLiveShop ? null : {
             player: clonePlayerForWaveSnapshot(player),
             zombies: zombies.map(z => deepCloneSnapshotData(z)),
             waveState: deepCloneSnapshotData(waveState)
         };
 
         if (typeof geneAwakenBannerTimeout !== 'undefined' && geneAwakenBannerTimeout) { clearTimeout(geneAwakenBannerTimeout); geneAwakenBannerTimeout = null; }
-        ['mainMenuModal', 'modeSelectModal', 'difficultySelectModal', 'startModal', 'careerModal', 'careerBadgeDetailModal', 'codexModal', 'settingsModal', 'levelUpModal', 'waveShopModal', 'shopRevealModal', 'pauseModal', 'inGameConfirmModal', 'gameOverModal', 'bossAlertBanner', 'waveClearBanner', 'geneAwakenBanner', 'tavernDialogueModal', 'tavernStageModal', 'tavernRulesModal', 'trainingTopBar', 'trainingSkillsModal', 'trainingShopModal', 'skillAimCancelZone', 'skillDragCancelHint'].forEach(id => {
+        ['mainMenuModal', 'modeSelectModal', 'difficultySelectModal', 'startModal', 'careerModal', 'careerBadgeDetailModal', 'codexModal', 'settingsModal', 'levelUpModal', 'waveShopModal', 'shopRevealModal', 'pauseModal', 'inGameConfirmModal', 'saveLoadModal', 'gameOverModal', 'bossAlertBanner', 'waveClearBanner', 'geneAwakenBanner', 'tavernDialogueModal', 'tavernStageModal', 'tavernRulesModal', 'trainingTopBar', 'trainingSkillsModal', 'trainingShopModal', 'skillAimCancelZone', 'skillDragCancelHint'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
         });
@@ -4151,6 +4581,21 @@
         applyCustomKeybindsToDOM();
         updateHeroSpecificUIButtons(player.heroId);
         updateGlobalFlowField(player.x, player.y, true);
+
+        if (shouldOpenLiveShop) {
+            gameState = 'SHOP';
+            lastFrameTime = performance.now();
+            renderOrderedSkillsHUD();
+            updateHUD(true);
+            if (!Array.isArray(waveState.shopOffers) || waveState.shopOffers.length === 0) {
+                rollWaveShopOffers();
+            }
+            renderWaveShopModal();
+            const shopEl = document.getElementById('waveShopModal');
+            if (shopEl) shopEl.classList.remove('hidden');
+            resetScrollbarsIn('waveShopModal');
+            return;
+        }
 
         postUpgradeFreezeTimer = 0.45;
         gameState = 'PLAYING';
@@ -4171,7 +4616,17 @@
             ? `BOSS ${waveState.wave}/${BOSS_RUSH_TOTAL_BOSSES} · ${getActiveDifficultyConfig().name}`
             : `WAVE ${waveState.wave} · ${getActiveDifficultyConfig().name}`;
         spawnPixelParticles(player.x, player.y, '#34d399', 22, 175, 4, 0.42);
-        spawnFloatingText(player.x, player.y - 52, `已继续存档 · ${resumeTag}`, '#34d399', 15, -42);
+        spawnFloatingText(player.x, player.y - 52, `${toastPrefix} · ${resumeTag}`, '#34d399', 15, -42);
+    }
+
+    window.resumeSavedRun = function (targetMode = null) {
+        const resolvedMode = targetMode || ((selectedGameMode === 'endless' || selectedGameMode === 'boss_rush') ? selectedGameMode : null);
+        const saved = loadRunResumeSnapshot(resolvedMode);
+        if (!saved) {
+            updateModeSelectSaveRow();
+            return;
+        }
+        restoreRunFromSavePayload(saved, '已继续存档');
     };
 
     function savePersistentData(key, dataObj) {
@@ -9672,7 +10127,7 @@
                     name: '炽球巡猎（小技能）',
                     badge: '主动技能 · 冷却16秒',
                     iconSkillId: 'hm_skill_upgrade',
-                    desc: '召唤3枚炽热火球环绕身侧，短暂锁定后自动追踪并轰击周围敌人，每枚造成105%攻击力火焰伤害并附加1层火星印记。多枚火球命中同一目标时，后续伤害依次降低20%（最低保留40%）。\n【升级效果】：每级火球数量+1（满级8枚）、单枚伤害+15%攻击力（满级180%）、冷却-5%（满级12.0秒）。'
+                    desc: '召唤3枚炽热火球环绕身侧，自动追踪并轰击自身400范围内敌人，每枚造成105%攻击力火焰伤害并附加1层火星印记；范围内无敌人时火球会留存环绕待命（至多4.5秒后自动消散）。多枚火球命中同一目标时，后续伤害依次降低20%（最低保留40%）。\n【升级效果】：每级火球数量+1（满级8枚）、单枚伤害+15%攻击力（满级180%）、冷却-5%（满级12.0秒）。'
                 },
                 {
                     name: '双凰焚天（大招）',
@@ -9693,7 +10148,7 @@
                     name: '圣盾律令（被动）',
                     badge: '被动技能 · 防御转生命 / 双态强击',
                     iconSkillId: 'au_passive_upgrade',
-                    desc: '每1点基础与装备防御提供+1最大生命；普攻额外造成6%最大生命伤害（不可暴击）。释放主动技能（含主动遗物）或收回巨盾后强化下一次普攻：\n· 盾牌在手【盾牌重击】：额外造成24%最大生命伤害、眩晕1.0秒（同目标6秒内不重复触发）并回复2.0%最大生命；\n· 盾牌展开中【重剑强击】：扩大挥斩范围并额外造成38%最大生命伤害（无眩晕）。\n【升级效果】：每级普攻生命附伤+2%（满级16%）、盾牌重击+4%（满级44%）、重剑强击+6%（满级68%）、盾击回血+0.4%（满级4.0%）。'
+                    desc: '每1点基础与装备防御提供+1最大生命；普攻额外造成6%最大生命伤害（不可暴击）。释放主动技能（含主动遗物）或收回巨盾后获得1次强化普攻（最多可存储2次，持续5秒）：\n· 盾牌在手【盾牌重击】：额外造成24%最大生命伤害、眩晕1.0秒（同目标6秒内不重复触发）并回复2.0%最大生命；\n· 盾牌展开中【重剑强击】：扩大挥斩范围并额外造成38%最大生命伤害（无眩晕）。\n【升级效果】：每级普攻生命附伤+2%（满级16%）、盾牌重击+4%（满级44%）、重剑强击+6%（满级68%）、盾击回血+0.4%（满级4.0%）。'
                 },
                 {
                     name: '光晕巨盾（小技能）',
@@ -11243,8 +11698,10 @@
         pendingInGameConfirmAction = null;
         gameState = 'START';
         if (typeof clearSeraphimArena === 'function') clearSeraphimArena(false);
+        if (typeof resetChronoRewindState === 'function') resetChronoRewindState();
+        if (typeof clearFloatingTextDomPool === 'function') clearFloatingTextDomPool();
         if (typeof levelUpState !== 'undefined' && levelUpState) levelUpState.delayTimer = 0;
-        ['modeSelectModal', 'difficultySelectModal', 'startModal', 'careerModal', 'careerBadgeDetailModal', 'codexModal', 'settingsModal', 'keybindEditorModal', 'pauseModal', 'inGameConfirmModal', 'gameOverModal', 'levelUpModal', 'waveShopModal', 'trainingTopBar', 'trainingSkillsModal', 'trainingShopModal', 'announcementModal', 'skillAimCancelZone', 'skillDragCancelHint'].forEach(id => {
+        ['modeSelectModal', 'difficultySelectModal', 'startModal', 'careerModal', 'careerBadgeDetailModal', 'codexModal', 'settingsModal', 'keybindEditorModal', 'pauseModal', 'inGameConfirmModal', 'saveLoadModal', 'gameOverModal', 'levelUpModal', 'waveShopModal', 'trainingTopBar', 'trainingSkillsModal', 'trainingShopModal', 'announcementModal', 'skillAimCancelZone', 'skillDragCancelHint'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
         });
@@ -16029,7 +16486,7 @@
             "..oswssssaso..",
             "...ooaaaaoo...",
             "....oooooo...."
-        ], desc: '【唯一】每次至少玩过1次酒馆游戏并离开时，永久+1攻击力、+1.5%暴击率（未游玩直接离开不触发）。', onBuy(p) {} },
+        ], desc: '【唯一】每次离开神秘酒馆时，永久+1攻击力、+1.5%暴击率。', onBuy(p) {} },
         { id: 'trinket_starlight_squirrel', name: '星露松鼠', rarity: 1, baseCost: 32, maxStacks: 2, iconMatrix: [
             "....ooo...oo..",
             "...oFyyo.oFFo.",
@@ -16690,22 +17147,22 @@
             "..ooooo.......",
             ".............."
         ], desc: '收获+15。【唯一】每持有16金币，攻击力+1（最高+16）。', onBuy(p) { p.statBonuses.harvest = round1((p.statBonuses.harvest || 0) + 15); } },
-        { id: 'trinket_bailout_policy', name: '财阀免死保单', rarity: 3, baseCost: 98, maxStacks: 1, iconMatrix: [
-            "..oooooooooo..",
-            ".oYYYYYYYYYYo.",
-            ".oYwwwwwwwwYo.",
-            ".oYwYyyyyYwYo.",
-            ".oYwwwwwwwwYo.",
-            ".oYwwrrrrwwYo.",
-            ".oYwrRwwRrwYo.",
-            ".oYwrRwwRrwYo.",
-            ".oYwwrRRrwwYo.",
-            ".oYwwwrrwwwYo.",
-            ".oYwswwwwswYo.",
-            ".oYYYYYYYYYYo.",
-            "..oooooooooo..",
-            ".............."
-        ], desc: '立即获得60金币。【唯一】受到致命伤害时，若持有至少60金币，则消耗60金币抵消本次死亡，恢复50%最大生命并震退周围敌人（每波限触发1次）。', onBuy(p, isRebuild) { if (!isRebuild) { p.gold = Math.floor((p.gold || 0) + 60); spawnFloatingText(p.x, p.y - 54, '免死保单返现 +60G', '#fde047', 13, -42); } } },
+        { id: 'trinket_chrono_watch', name: '蜃影幻镜', rarity: 3, baseCost: 112, maxStacks: 1, iconMatrix: [
+            ".....oooo.....",
+            "...ooYyyYoo...",
+            "..oYyPPPPyYo..",
+            ".oYpPccwwPpYo.",
+            ".oYpcwPPwcPYo.",
+            "oYypcPwwPcpYYo",
+            "oYypcwccwcpYYo",
+            "oYypcPwwPcpYYo",
+            ".oYpcwPPwcPYo.",
+            ".oYpPwwccPpYo.",
+            "..oYyPPPPyYo..",
+            "...ooYyyYoo...",
+            ".....oYYo.....",
+            "......oo......"
+        ], desc: '伤害加成+8%。【唯一】每波限1次：受到致命伤害时发动幻术时停并扭曲空间，回溯至3秒前的位置与生命护盾状态，清除落点附近弹幕、震退周围敌人并获得1秒无敌。', onBuy(p) { p.statBonuses.dmgBonusPct = round1((p.statBonuses.dmgBonusPct || 0) + 8); } },
         { id: 'trinket_titan_heart', name: '泰坦之心', rarity: 3, baseCost: 114, maxStacks: 1, iconMatrix: [
             "..............",
             "..oooo..oooo..",
@@ -19448,6 +19905,201 @@
     let player = null, zombies = [], bullets = [], enemyProjectiles = [], thrownOrdance = [], pendingRadialWaves = [];
     let hazardZones = [], groundDecals = [], xpGems = [], goldCoins = [], medkits = [], shellCasings = [];
     let particles = [], floatingTexts = [], lightningBolts = [], dodgeAfterimages = [], swordSlashEffects = [], sentryTurrets = [], suicideDrones = [], starlightSquirrels = [];
+    let chronoRewindHistory = [];
+    let chronoRewindSampleTimer = 0;
+    let chronoRewindFx = null;
+
+    function resetChronoRewindState() {
+        chronoRewindHistory = [];
+        chronoRewindSampleTimer = 0;
+        chronoRewindFx = null;
+    }
+
+    // Boss 5 进二阶段强制传送至中心结界时，保留血量/护盾记忆，将历史坐标统一重置到圈内安全点
+    function rebaseChronoHistoryPosition(nx, ny) {
+        if (!Array.isArray(chronoRewindHistory) || chronoRewindHistory.length === 0) return;
+        for (let i = 0; i < chronoRewindHistory.length; i++) {
+            chronoRewindHistory[i].x = nx;
+            chronoRewindHistory[i].y = ny;
+        }
+    }
+
+    function recordChronoRewindSample(dt) {
+        if (!player || player.hp <= 0) return;
+        if (!(player.trinkets && player.trinkets.trinket_chrono_watch)) {
+            if (chronoRewindHistory.length > 0) chronoRewindHistory = [];
+            return;
+        }
+        chronoRewindSampleTimer -= dt;
+        if (chronoRewindSampleTimer <= 0 || chronoRewindHistory.length === 0) {
+            chronoRewindSampleTimer = 0.15;
+            chronoRewindHistory.push({
+                t: globalTime,
+                x: player.x,
+                y: player.y,
+                hp: player.hp,
+                shield: player.shield || 0
+            });
+            const cutoff = globalTime - 3.6;
+            while (chronoRewindHistory.length > 2 && chronoRewindHistory[1].t < cutoff) {
+                chronoRewindHistory.shift();
+            }
+        }
+    }
+
+    function clampPointToCurrentPlayBounds(px, py) {
+        const tmp = {
+            x: clampVal(px, -HALF_MAP + 22, HALF_MAP - 22),
+            y: clampVal(py, -HALF_MAP + 22, HALF_MAP - 22),
+            radius: (player && player.radius) || 14
+        };
+        if (seraphimArena && seraphimArena.active) {
+            enforceSeraphimArenaBoundary(tmp, false);
+        }
+        return { x: tmp.x, y: tmp.y };
+    }
+
+    function triggerChronoRewindSequence() {
+        if (!player) return false;
+        player.chronoRewindUsedThisWave = true;
+        const targetTime = globalTime - 3.0;
+        let snap = null;
+        if (chronoRewindHistory.length > 0) {
+            snap = chronoRewindHistory[0];
+            let bestDiff = Math.abs(snap.t - targetTime);
+            for (let i = 1; i < chronoRewindHistory.length; i++) {
+                const diff = Math.abs(chronoRewindHistory[i].t - targetTime);
+                if (diff < bestDiff) {
+                    bestDiff = diff;
+                    snap = chronoRewindHistory[i];
+                }
+            }
+        }
+        const rawTargetX = snap ? snap.x : player.x;
+        const rawTargetY = snap ? snap.y : player.y;
+        const safeDest = clampPointToCurrentPlayBounds(rawTargetX, rawTargetY);
+        const snapHp = snap ? Math.max(0, Number(snap.hp) || 0) : 0;
+        const snapShield = snap ? Math.max(0, Number(snap.shield) || 0) : 0;
+        const targetHp = Math.min(player.maxHp || 100, Math.max(1, round1(snapHp)));
+        const targetShield = Math.max(0, round1(snapShield));
+
+        // 构造由死亡位置逆向回溯到 3 秒前落点的幻术轨迹点（全部钳制在当前有效边界/结界内）
+        const trailPoints = [{ x: player.x, y: player.y }];
+        if (chronoRewindHistory.length > 0) {
+            const snapIdx = snap ? chronoRewindHistory.indexOf(snap) : 0;
+            const startIdx = Math.max(0, snapIdx);
+            for (let i = chronoRewindHistory.length - 1; i >= startIdx; i--) {
+                const pt = clampPointToCurrentPlayBounds(chronoRewindHistory[i].x, chronoRewindHistory[i].y);
+                const prev = trailPoints[trailPoints.length - 1];
+                if (Math.hypot(pt.x - prev.x, pt.y - prev.y) >= 4) {
+                    trailPoints.push(pt);
+                }
+            }
+        }
+        const lastPt = trailPoints[trailPoints.length - 1];
+        if (Math.hypot(safeDest.x - lastPt.x, safeDest.y - lastPt.y) >= 1) {
+            trailPoints.push({ x: safeDest.x, y: safeDest.y });
+        }
+
+        // 先将生命置于有效值，防止时停动画期间被判定死亡
+        player.hp = targetHp;
+        player.shield = targetShield;
+        player.invulnTimer = Math.max(player.invulnTimer || 0, 1.0);
+        player.knockVx = 0;
+        player.knockVy = 0;
+        if (player.sakuraVanishState && player.sakuraVanishState.active) {
+            player.sakuraVanishState.decoyX = safeDest.x;
+            player.sakuraVanishState.decoyY = safeDest.y;
+        }
+
+        chronoRewindFx = {
+            timer: 0,
+            duration: 0.50,
+            freezeEnd: 0.15,
+            startX: player.x,
+            startY: player.y,
+            targetX: safeDest.x,
+            targetY: safeDest.y,
+            trailPoints,
+            ghostTrail: [],
+            seed: Math.random() * 100
+        };
+
+        screenShake = Math.max(screenShake, 7);
+        if (sfx && typeof sfx.playTone === 'function') {
+            sfx.playTone({ type: 'sine', freq: 1046, endFreq: 392, duration: 0.16, gain: 0.08 });
+            sfx.playTone({ type: 'triangle', freq: 523, endFreq: 1318, duration: 0.30, gain: 0.075, delay: 0.11 });
+            sfx.playTone({ type: 'sine', freq: 1568, endFreq: 784, duration: 0.12, gain: 0.05, delay: 0.05 });
+            sfx.playTone({ type: 'triangle', freq: 1760, endFreq: 880, duration: 0.14, gain: 0.055, delay: 0.36 });
+        }
+        updateHUD(true);
+        return true;
+    }
+
+    function updateChronoRewindSequence(dt) {
+        if (!chronoRewindFx || !player) return;
+        const fx = chronoRewindFx;
+        fx.timer += dt;
+        const freezeEnd = fx.freezeEnd || 0.15;
+        const moveSpan = Math.max(0.05, fx.duration - freezeEnd);
+        if (fx.timer > freezeEnd) {
+            const rawU = clampVal((fx.timer - freezeEnd) / moveSpan, 0, 1);
+            const u = rawU < 0.5 ? 4 * rawU * rawU * rawU : 1 - Math.pow(-2 * rawU + 2, 3) / 2;
+            const pts = fx.trailPoints;
+            if (pts && pts.length >= 2) {
+                const fIdx = u * (pts.length - 1);
+                const i0 = Math.min(pts.length - 2, Math.floor(fIdx));
+                const frac = fIdx - i0;
+                player.x = pts[i0].x + (pts[i0 + 1].x - pts[i0].x) * frac;
+                player.y = pts[i0].y + (pts[i0 + 1].y - pts[i0].y) * frac;
+            } else {
+                player.x = fx.startX + (fx.targetX - fx.startX) * u;
+                player.y = fx.startY + (fx.targetY - fx.startY) * u;
+            }
+            if (fx.ghostTrail.length < 12) {
+                const lastG = fx.ghostTrail[fx.ghostTrail.length - 1];
+                if (!lastG || Math.hypot(player.x - lastG.x, player.y - lastG.y) >= 13) {
+                    fx.ghostTrail.push({ x: player.x, y: player.y, alpha: 0.78 });
+                }
+            }
+        }
+        if (fx.timer >= fx.duration) {
+            const finalDest = clampPointToCurrentPlayBounds(fx.targetX, fx.targetY);
+            player.x = finalDest.x;
+            player.y = finalDest.y;
+            player.invulnTimer = Math.max(player.invulnTimer || 0, 1.0);
+            player.knockVx = 0;
+            player.knockVy = 0;
+            // 清除落点附近敌方弹幕并震退周围敌人，确保幻术回溯落地安全
+            for (let ei = enemyProjectiles.length - 1; ei >= 0; ei--) {
+                const ep = enemyProjectiles[ei];
+                if (ep && Math.hypot(ep.x - player.x, ep.y - player.y) <= 220) {
+                    enemyProjectiles.splice(ei, 1);
+                }
+            }
+            for (let k = 0; k < zombies.length; k++) {
+                const z = zombies[k];
+                if (z && z.hp > 0 && !z.isHidden) {
+                    const dist = Math.hypot(z.x - player.x, z.y - player.y);
+                    if (dist <= 210 + (z.radius || 14)) {
+                        const ang = dist > 0.01 ? Math.atan2(z.y - player.y, z.x - player.x) : Math.random() * Math.PI * 2;
+                        const kb = z.isBoss ? 120 : 380;
+                        z.knockVx = (z.knockVx || 0) + Math.cos(ang) * kb;
+                        z.knockVy = (z.knockVy || 0) + Math.sin(ang) * kb;
+                    }
+                }
+            }
+            hazardZones.push({ type: 'explosion_ring_fx', x: player.x, y: player.y, radius: 210, timer: 0, duration: 0.38, color: '#c084fc' });
+            spawnPixelParticles(player.x, player.y, '#c084fc', 22, 215, 4.4, 0.42);
+            spawnPixelParticles(player.x, player.y, '#f472b6', 14, 185, 3.6, 0.36);
+            spawnPixelParticles(player.x, player.y, '#38bdf8', 10, 160, 3.0, 0.34);
+            spawnFloatingText(player.x, player.y - 50, '蜃影幻镜! 幻术回溯3秒前 · 1秒无敌', '#e879f9', 14, -46);
+            chronoRewindHistory = [{ t: globalTime, x: player.x, y: player.y, hp: player.hp, shield: player.shield || 0 }];
+            chronoRewindSampleTimer = 0.15;
+            chronoRewindFx = null;
+            updateHUD(true);
+        }
+    }
 
     let waveState = {
         mode: 'endless', wave: 1, waveTimer: 0, spawnTimer: 0.5, bossSpawned: false, bossKilled: false,
@@ -19680,7 +20332,7 @@
             grenadeCdTimer: 0, grenadeBaseCd: isAurelia ? 18.0 : (isHomura ? 16.0 : (isKohaku ? 20.0 : (isKuroha ? 20.0 : (isLingxi ? 20.0 : (isXinglan ? 18.0 : (isYomi ? 16.0 : (isChinatsu ? 15.0 : 20.0))))))),
             ultCdTimer: 0, ultBaseCd: isAurelia ? 40.0 : (isHomura ? 35.0 : (isKuroha ? 25.0 : (isLingxi ? 15.0 : 45.0))), ultActiveTimer: 0, ultDuration: isAurelia ? 3.0 : (isKohaku ? 7.0 : ((isLingxi || isXinglan) ? 8.0 : 6.0)),
             aureliaSwingDir: 1, aureliaAttackVisualTimer: 0, aureliaAttackVisualType: 'normal',
-            aureliaEmpoweredReady: false, aureliaEmpoweredTimer: 0,
+            aureliaEmpoweredReady: false, aureliaEmpoweredCharges: 0, aureliaEmpoweredTimer: 0,
             aureliaShieldWall: null, aureliaUltLeap: null, aureliaUltRecoverTimer: 0, aureliaJumpHeight: 0, aureliaRadianceTickTimer: 0, appliedAureliaDefHpBonus: 0,
             tankDodgeStrikeReady: false, tankDodgeStrikeTimer: 0, tankDodgeStrikeCdTimer: 0,
             tankIntactAegisTimer: 0, tankMomentumStacks: 0, tankMomentumAccum: 0, tankMomentumGraceTimer: 0, tankMomentumKeepTimer: 0,
@@ -19714,7 +20366,7 @@
             summonSalvoTimer: 2.5, summonRicochetCdTimer: 0, summonResonanceCdTimer: 0,
             noAttackTimer: 0, battleSpiritStacks: 0, battleSpiritTimer: 0, phantomAfterglowTimer: 0,
             swordWaveTimer: 0, swordWaveReady: false,
-            droneFireTimer: 0.8, execMarkCdTimer: 0, holoDecoyTimer: 2.0, bailoutUsedThisWave: false,
+            droneFireTimer: 0.8, execMarkCdTimer: 0, holoDecoyTimer: 2.0, chronoRewindUsedThisWave: false,
             mirrorPrinterPending: false, mirrorPrinterCharges: 0, pendingGeneCapsuleWaves: [], airdropForceNextWave: false, airdropWaveCounter: 0,
             harvestKillProgress: 0, nightCatCritReady: false, nightCatBuffTimer: 0, nightCatCdTimer: 0, relicGreedTimer: 0, relicGreedGoldThisWave: 0,
             galeRotorTimer: 0, phantomHuskCdTimer: 0, myceliumTickTimer: 0,
@@ -20342,8 +20994,206 @@
         }
     }
 
+    // 方案 B：独立原生高清晰 DOM 对象池飘字与局内铭牌层（不受 Canvas 分辨率/性能模式缩放影响）
+    const FT_DOM_POOL_MAX = 48;
+    const WL_DOM_POOL_MAX = 72;
+    let _ftDomLayerEl = null;
+    let _ftDomPool = [];
+    let _wlDomPool = [];
+    let _worldDomLabels = [];
+    let _renderViewCtx = { camX: 0, camY: 0, zoom: 1, rawW: 1, rawH: 1 };
+
+    function ensureFloatingTextDomPool() {
+        if (_ftDomPool.length > 0 && _wlDomPool.length > 0 && _ftDomLayerEl && document.body.contains(_ftDomLayerEl)) return true;
+        _ftDomLayerEl = document.getElementById('floatingTextLayer');
+        if (!_ftDomLayerEl) return false;
+        _ftDomLayerEl.innerHTML = '';
+        _ftDomPool = [];
+        _wlDomPool = [];
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < WL_DOM_POOL_MAX; i++) {
+            const span = document.createElement('span');
+            span.className = 'wl-dom-item';
+            frag.appendChild(span);
+            _wlDomPool.push({ el: span, active: false, text: '', color: '', size: 0, alpha: '', badge: '', align: 'center' });
+        }
+        for (let i = 0; i < FT_DOM_POOL_MAX; i++) {
+            const span = document.createElement('span');
+            span.className = 'ft-dom-item';
+            frag.appendChild(span);
+            _ftDomPool.push({ el: span, active: false, text: '', color: '', size: 0, alpha: '' });
+        }
+        _ftDomLayerEl.appendChild(frag);
+        return true;
+    }
+
+    function clearWorldDomLabelPool() {
+        _worldDomLabels.length = 0;
+        for (let i = 0; i < _wlDomPool.length; i++) {
+            const slot = _wlDomPool[i];
+            if (slot.active) {
+                slot.active = false;
+                slot.el.style.display = 'none';
+            }
+        }
+    }
+
+    function clearFloatingTextDomPool() {
+        for (let i = 0; i < _ftDomPool.length; i++) {
+            const slot = _ftDomPool[i];
+            if (slot.active) {
+                slot.active = false;
+                slot.el.style.display = 'none';
+            }
+        }
+        clearWorldDomLabelPool();
+    }
+
+    function queueWorldDomLabel(wx, wy, text, opts) {
+        if (!text || _worldDomLabels.length >= WL_DOM_POOL_MAX) return;
+        const v = _renderViewCtx;
+        const sx = Math.round((wx - v.camX) * v.zoom);
+        const sy = Math.round((wy - v.camY) * v.zoom);
+        if (sx < -220 || sx > v.rawW + 220 || sy < -80 || sy > v.rawH + 80) return;
+        const o = opts || {};
+        const baseSz = o.size || 10;
+        const targetPx = o.fixedSize ? baseSz : Math.max(o.minSize || 5.5, baseSz * v.zoom);
+        _worldDomLabels.push({
+            sx,
+            sy,
+            text: String(text),
+            color: o.color || '#ffffff',
+            size: targetPx,
+            alpha: typeof o.alpha === 'number' ? clampVal(o.alpha, 0, 1) : 1,
+            badge: o.badge || '',
+            align: o.align || 'center'
+        });
+    }
+
+    function queueScreenDomLabel(sx, sy, text, opts) {
+        if (!text || _worldDomLabels.length >= WL_DOM_POOL_MAX) return;
+        const o = opts || {};
+        _worldDomLabels.push({
+            sx: Math.round(sx),
+            sy: Math.round(sy),
+            text: String(text),
+            color: o.color || '#ffffff',
+            size: Math.max(7, o.size || 11),
+            alpha: typeof o.alpha === 'number' ? clampVal(o.alpha, 0, 1) : 1,
+            badge: o.badge || '',
+            align: o.align || 'center'
+        });
+    }
+
+    function flushWorldDomLabels(hideAll) {
+        if (!ensureFloatingTextDomPool()) return;
+        if (hideAll || _worldDomLabels.length === 0) {
+            for (let i = 0; i < _wlDomPool.length; i++) {
+                const slot = _wlDomPool[i];
+                if (slot.active) {
+                    slot.active = false;
+                    slot.el.style.display = 'none';
+                }
+            }
+            return;
+        }
+        const count = Math.min(_worldDomLabels.length, WL_DOM_POOL_MAX);
+        for (let i = 0; i < count; i++) {
+            const item = _worldDomLabels[i];
+            const slot = _wlDomPool[i];
+            const el = slot.el;
+            if (!slot.active) {
+                slot.active = true;
+                el.style.display = 'block';
+            }
+            if (slot.badge !== item.badge) {
+                slot.badge = item.badge;
+                el.className = item.badge ? ('wl-dom-item ' + item.badge) : 'wl-dom-item';
+            }
+            if (slot.text !== item.text) {
+                slot.text = item.text;
+                el.textContent = item.text;
+            }
+            if (slot.color !== item.color) {
+                slot.color = item.color;
+                el.style.color = item.color;
+            }
+            const alphaStr = item.alpha >= 0.99 ? '1' : item.alpha.toFixed(2);
+            if (slot.alpha !== alphaStr) {
+                slot.alpha = alphaStr;
+                el.style.opacity = alphaStr;
+            }
+            // 基于固定 16px 字号做 GPU 缩放，彻底绕过 Chrome/WebView 的 12px 最小字号限制
+            const sc = (item.size / 16).toFixed(3);
+            const tx = item.align === 'left' ? 'translate(0, -50%)' : 'translate(-50%, -50%)';
+            el.style.transform = `translate3d(${item.sx}px, ${item.sy}px, 0) scale(${sc}) ${tx}`;
+        }
+        for (let i = count; i < _wlDomPool.length; i++) {
+            const slot = _wlDomPool[i];
+            if (slot.active) {
+                slot.active = false;
+                slot.el.style.display = 'none';
+            }
+        }
+    }
+
+    function syncFloatingTextDomLayer(camX, camY, zoom, rawW, rawH, hideAll) {
+        if (!ensureFloatingTextDomPool()) return;
+        if (hideAll || !floatingTexts || floatingTexts.length === 0) {
+            for (let i = 0; i < _ftDomPool.length; i++) {
+                const slot = _ftDomPool[i];
+                if (slot.active) {
+                    slot.active = false;
+                    slot.el.style.display = 'none';
+                }
+            }
+            return;
+        }
+        const fontScale = clampVal(zoom, 0.65, 1.0);
+        let used = 0;
+        for (let i = 0; i < floatingTexts.length && used < FT_DOM_POOL_MAX; i++) {
+            const ft = floatingTexts[i];
+            const sx = Math.round((ft.x - camX) * zoom);
+            const sy = Math.round((ft.y - camY) * zoom);
+            if (sx < -160 || sx > rawW + 160 || sy < -60 || sy > rawH + 60) continue;
+            const slot = _ftDomPool[used++];
+            const el = slot.el;
+            if (!slot.active) {
+                slot.active = true;
+                el.style.display = 'block';
+            }
+            const txt = String(ft.text == null ? '' : ft.text);
+            if (slot.text !== txt) {
+                slot.text = txt;
+                el.textContent = txt;
+            }
+            const col = ft.color || '#ffffff';
+            if (slot.color !== col) {
+                slot.color = col;
+                el.style.color = col;
+            }
+            const targetPx = Math.max(8, (ft.size || 13) * fontScale);
+            const lifeRatio = ft.maxLife > 0 ? clampVal(ft.life / ft.maxLife, 0, 1) : 1;
+            const alphaNum = lifeRatio < 0.25 ? (lifeRatio / 0.25) : 1;
+            const alphaStr = alphaNum >= 0.99 ? '1' : alphaNum.toFixed(2);
+            if (slot.alpha !== alphaStr) {
+                slot.alpha = alphaStr;
+                el.style.opacity = alphaStr;
+            }
+            const sc = (targetPx / 16).toFixed(3);
+            el.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(${sc}) translate(-50%, -50%)`;
+        }
+        for (let i = used; i < _ftDomPool.length; i++) {
+            const slot = _ftDomPool[i];
+            if (slot.active) {
+                slot.active = false;
+                slot.el.style.display = 'none';
+            }
+        }
+    }
+
     function spawnFloatingText(x, y, text, color = '#ffffff', size = 13, vy = -42) {
-        if (floatingTexts.length > 45) floatingTexts.shift();
+        if (floatingTexts.length >= FT_DOM_POOL_MAX) floatingTexts.shift();
         const ftObj = { x, y, text, color, size, vy, life: 0.75, maxLife: 0.75 };
         floatingTexts.push(ftObj);
         return ftObj;
@@ -21647,17 +22497,36 @@
         return salvoState;
     }
 
-    // 晨曦 · Aurelia 近战攻击（常态圣剑横斩 / 持盾强化【盾牌重击】 / 展开巨盾强化【重剑强击】 + 坦克战技联动）
+    function getAureliaEmpoweredCharges(p) {
+        if (!p || (p.aureliaEmpoweredTimer || 0) <= 0) return 0;
+        if (typeof p.aureliaEmpoweredCharges === 'number') return Math.max(0, Math.min(2, Math.floor(p.aureliaEmpoweredCharges)));
+        return p.aureliaEmpoweredReady ? 1 : 0;
+    }
+
+    function grantAureliaEmpoweredCharge(p, amount = 1) {
+        if (!p || p.heroId !== 'aurelia') return 0;
+        const cur = getAureliaEmpoweredCharges(p);
+        const next = Math.min(2, cur + Math.max(1, amount));
+        p.aureliaEmpoweredCharges = next;
+        p.aureliaEmpoweredReady = next > 0;
+        p.aureliaEmpoweredTimer = 5.0;
+        return next;
+    }
+
+    // 晨曦 · Aurelia 近战攻击（常态圣剑横斩 / 持盾强化【盾牌重击】 / 展开巨盾强化【重剑强击】 + 坦克战技联动；强化普攻最多存储 2 次）
     function performAureliaMeleeAttack(baseAngle) {
         if (!player) return;
         const stats = getPlayerStats(player);
         const shieldPlanted = Boolean(player.aureliaShieldWall && player.aureliaShieldWall.state === 'planted');
-        const isEmpowered = Boolean(player.aureliaEmpoweredReady && (player.aureliaEmpoweredTimer || 0) > 0);
+        const empCharges = getAureliaEmpoweredCharges(player);
+        const isEmpowered = empCharges > 0;
         const attackMode = isEmpowered ? (shieldPlanted ? 'greatsword_cleave' : 'shield_bash') : 'normal';
 
         if (isEmpowered) {
-            player.aureliaEmpoweredReady = false;
-            player.aureliaEmpoweredTimer = 0;
+            const remCharges = Math.max(0, empCharges - 1);
+            player.aureliaEmpoweredCharges = remCharges;
+            player.aureliaEmpoweredReady = remCharges > 0;
+            if (remCharges <= 0) player.aureliaEmpoweredTimer = 0;
         }
 
         let consumeNightCatCrit = false;
@@ -22781,8 +23650,10 @@
 
         // 夜牙与狂暴狼人普攻不附带击退效果，避免打散目标
         const dealt = damageZombie(tgt, finalDmg, 0, 0, isBerserk ? '#fb7185' : '#34d399', isCrit);
-        // 本体与夜牙普攻共用 0.50s 吸血窗口、每次扑咬均触发全部法球（电弧共计数）且附带夜牙强化流血（+50%）
-        applyKohakuWindowLifesteal(dealt || finalDmg, isCrit, stats);
+        // 本体与夜牙普攻共用 0.50s 吸血窗口；夜牙仅按 60% 攻击力对应的伤害部分计入吸血（本体40%+夜牙60%=100%基准）
+        const wolfDmgMult = stats.khWolfBiteDmgMult || 0.75;
+        const wolfVampDealt = round1((dealt || finalDmg) * Math.min(1, 0.60 / wolfDmgMult));
+        applyKohakuWindowLifesteal(wolfVampDealt, isCrit, stats);
         applyNormalBulletOnHitEffects(tgt, true, 1, null);
         if (tgt.hp > 0) {
             tgt.bleedStacks = Math.min(10, Math.max(1, tgt.bleedStacks || 0));
@@ -24033,11 +24904,11 @@
                 if ((player.aureliaShieldWall.elapsed || 0) < 0.4) return;
                 player.aureliaShieldWall.state = 'returning';
                 player.aureliaShieldWall.hitIds = new Set();
-                player.aureliaEmpoweredReady = true;
-                player.aureliaEmpoweredTimer = 5.0;
+                player.aureliaShieldWall.recallEmpoweredGranted = true;
+                const empStk = grantAureliaEmpoweredCharge(player, 1);
                 if (sfx && typeof sfx.aureliaShieldRecall === 'function') sfx.aureliaShieldRecall();
                 spawnPixelParticles(player.aureliaShieldWall.x, player.aureliaShieldWall.y, '#fde047', 12, 165, 3.4, 0.28);
-                spawnFloatingText(player.x, player.y - 44, '圣盾召回! 强化盾击就绪', '#fde047', 12, -42);
+                spawnFloatingText(player.x, player.y - 44, empStk > 1 ? `圣盾召回! 强化盾击就绪 (${empStk}/2)` : '圣盾召回! 强化盾击就绪', '#fde047', 12, -42);
                 updateHeroSpecificUIButtons('aurelia');
                 updateHUD(true);
                 return;
@@ -24083,8 +24954,7 @@
             spawnPixelParticles(wallX, wallY, '#60a5fa', 12, 165, 3.4, 0.30);
 
             player.grenadeCdTimer = stats.grenadeMaxCd;
-            player.aureliaEmpoweredReady = true;
-            player.aureliaEmpoweredTimer = 5.0;
+            const deployEmpStk = grantAureliaEmpoweredCharge(player, 1);
             player.aureliaShieldWall = {
                 state: 'planted',
                 x: wallX, y: wallY,
@@ -24113,22 +24983,23 @@
                     damageZombie(z, critRes.damage, 0, 0, '#fde047', critRes.isCrit);
                 }
             }
-            spawnFloatingText(wallX, wallY - 38, '光晕巨盾展开! 重剑强击就绪', '#fde047', 13, -44);
+            spawnFloatingText(wallX, wallY - 38, deployEmpStk > 1 ? `光晕巨盾展开! 重剑强击就绪 (${deployEmpStk}/2)` : '光晕巨盾展开! 重剑强击就绪', '#fde047', 13, -44);
             applyQuantumWatchSkillCast();
             updateHeroSpecificUIButtons('aurelia');
             updateHUD(true);
             return;
         }
-        // 绯焰小技能【炽球巡猎】：召唤多枚环绕火球，短暂锁定后自动追踪周围敌人，多枚命中同一目标每次衰减20%（最低40%）
+        // 绯焰小技能【炽球巡猎】：召唤多枚环绕火球，限定 400 范围内自动追踪敌人；范围内无敌人时环绕留存待命，4.5 秒后自动消散
         if (player.heroId === 'homura') {
             if ((player.grenadeCdTimer || 0) > 0) return;
             player.grenadeCdTimer = stats.grenadeMaxCd;
             player.homuraStaffCastTimer = 0.28;
             const orbCount = stats.hmOrbCount || 3;
             const orbRawDmg = round1(stats.damage * (stats.hmOrbDmgMult || 1.05));
+            const detectRange = 400;
             const sharedHitCounts = {};
             const nearbyTargets = zombies
-                .filter(z => isEnemyTargetable(z) && Math.hypot(z.x - player.x, z.y - player.y) <= 520)
+                .filter(z => isEnemyTargetable(z) && Math.hypot(z.x - player.x, z.y - player.y) <= detectRange)
                 .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
 
             if (sfx && typeof sfx.homuraOrbCast === 'function') sfx.homuraOrbCast();
@@ -24142,8 +25013,11 @@
                 const initTgt = nearbyTargets.length > 0 ? nearbyTargets[k % nearbyTargets.length] : null;
                 bullets.push({
                     type: 'homura_fireball',
-                    x: player.x + Math.cos(startAng) * 38,
-                    y: (player.y - 6) + Math.sin(startAng) * 38,
+                    homuraState: 'orbit',
+                    orbIdx: k,
+                    detectRange,
+                    x: player.x + Math.cos(startAng) * 40,
+                    y: (player.y - 6) + Math.sin(startAng) * 40,
                     vx: Math.cos(startAng) * 180,
                     vy: Math.sin(startAng) * 180,
                     speed: 650,
@@ -24153,10 +25027,13 @@
                     pierce: 1,
                     knockback: 0,
                     hitIds: new Set(),
-                    life: 3.4,
+                    life: 2.2,
                     orbitTimer: 0.22 + k * 0.065,
+                    waitTimer: 4.5,
+                    waitMax: 4.5,
+                    staggerTimer: k * 0.055,
                     orbitAngle: startAng,
-                    orbitRadius: 38,
+                    orbitRadius: 40,
                     flameSeed: k * 1.93,
                     targetUid: initTgt ? initTgt.uid : null,
                     sharedHitCounts,
@@ -26324,6 +27201,7 @@
             player.x = safeX;
             player.y = safeY;
             player.knockVx = 0; player.knockVy = 0;
+            rebaseChronoHistoryPosition(safeX, safeY);
             if (player.sakuraVanishState && player.sakuraVanishState.active) {
                 player.sakuraVanishState.decoyX = safeX;
                 player.sakuraVanishState.decoyY = safeY;
@@ -28163,29 +29041,8 @@
             checkAndTriggerPacemaker(player);
         }
         if (player.hp <= 0) {
-            if (player.trinkets && player.trinkets.trinket_bailout_policy && !player.bailoutUsedThisWave && (player.gold || 0) >= 60) {
-                player.bailoutUsedThisWave = true;
-                player.gold = Math.max(0, Math.floor(player.gold - 60));
-                player.hp = round1(player.maxHp * 0.50);
-                player.invulnTimer = 1.5;
-                hazardZones.push({ type: 'explosion_ring_fx', x: player.x, y: player.y, radius: 220, timer: 0, duration: 0.36, color: '#facc15' });
-                for (let k = 0; k < zombies.length; k++) {
-                    const z = zombies[k];
-                    if (z && z.hp > 0 && !z.isHidden) {
-                        const dist = Math.hypot(z.x - player.x, z.y - player.y);
-                        if (dist <= 220 + z.radius) {
-                            const ang = Math.atan2(z.y - player.y, z.x - player.x);
-                            const kb = z.isBoss ? 140 : 420;
-                            z.knockVx = (z.knockVx || 0) + Math.cos(ang) * kb;
-                            z.knockVy = (z.knockVy || 0) + Math.sin(ang) * kb;
-                        }
-                    }
-                }
-                sfx.levelUp();
-                spawnPixelParticles(player.x, player.y, '#facc15', 28, 220, 5, 0.45);
-                spawnFloatingText(player.x, player.y - 48, `免死保单触发! -60G 恢复50%生命`, '#facc15', 15, -46);
-                updateHUD(true);
-                return;
+            if (player.trinkets && player.trinkets.trinket_chrono_watch && !player.chronoRewindUsedThisWave) {
+                if (triggerChronoRewindSequence()) return;
             }
             if (waveState && waveState.mode === 'training') {
                 player.hp = player.maxHp;
@@ -28737,6 +29594,7 @@
         starlightSquirrels = [];
         zombies = [];
         if (typeof clearSeraphimArena === 'function') clearSeraphimArena(false);
+        if (typeof resetChronoRewindState === 'function') resetChronoRewindState();
         if (!p) return;
         const stats = getPlayerStats(p);
         const rushRules = getActiveBossRushRules();
@@ -28794,6 +29652,7 @@
             p.aureliaUltRecoverTimer = 0;
             p.aureliaJumpHeight = 0;
             p.aureliaEmpoweredReady = false;
+            p.aureliaEmpoweredCharges = 0;
             p.aureliaEmpoweredTimer = 0;
             p.isReloading = false;
             p.reloadTimer = 0;
@@ -28849,7 +29708,8 @@
         const stageBountyTable = [270, 385, 505, 630];
         const stageBounty = stageBountyTable[Math.min(stageBountyTable.length - 1, completedStage - 1)] || 270;
         if (player) {
-            player.bailoutUsedThisWave = false;
+            player.chronoRewindUsedThisWave = false;
+            resetChronoRewindState();
             player.detectorHealThisWave = 0;
             player.pacemakerUsedThisWave = false;
             player.tavernPotionLockedThisWave = false;
@@ -28885,7 +29745,8 @@
         if (gameState === 'GAME_OVER') return;
         const completedWave = waveState.wave || 1;
         if (player) {
-            player.bailoutUsedThisWave = false;
+            player.chronoRewindUsedThisWave = false;
+            resetChronoRewindState();
             player.detectorHealThisWave = 0;
             player.pacemakerUsedThisWave = false;
             player.tavernPotionLockedThisWave = false;
@@ -29135,10 +29996,11 @@
             const curR = rel.rarity || 0;
             if (curR > prevR) ownedRelicRarityMap.set(rel.id, curR);
         });
-        // 允许刷出高于当前已装备品质的同款遗物（升阶替换），屏蔽同品质或更低品质重复
+        // 允许刷出高于当前已装备品质的同款遗物（升阶替换），或双方均为传说时的同款（更换词条）；屏蔽其余同阶/低阶重复
         const availableBases = SHOP_RELIC_BASES.filter(b => {
             if (!ownedRelicRarityMap.has(b.id)) return true;
-            return rarity > ownedRelicRarityMap.get(b.id);
+            const ownedR = ownedRelicRarityMap.get(b.id);
+            return rarity > ownedR || (rarity === 3 && ownedR === 3);
         });
         const basePool = availableBases.length > 0 ? availableBases : SHOP_RELIC_BASES;
         const lastRelicId = waveState ? waveState.shopLastRelicId : null;
@@ -29372,6 +30234,13 @@
         snapshotAutoCruiseBeforeModal();
         gameState = 'SHOP';
         rollWaveShopOffers();
+        if (waveState && (waveState.mode === 'endless' || waveState.mode === 'boss_rush')) {
+            const autoShopPayload = buildCurrentSavePayloadForSL('shop');
+            if (autoShopPayload) {
+                saveLocalJson(getRunSaveKeyForMode(autoShopPayload.mode), autoShopPayload);
+                updateModeSelectSaveRow();
+            }
+        }
         renderWaveShopModal();
         document.getElementById('waveShopModal').classList.remove('hidden');
         resetScrollbarsIn('waveShopModal');
@@ -29408,6 +30277,11 @@
         const nextWaveBtn = document.getElementById('btnWaveShopNext');
         const equippedBox = document.getElementById('shopEquippedRelicsBox');
         const ownedTrinketsBox = document.getElementById('shopOwnedTrinketsBox');
+        const shopSlBtn = document.getElementById('btnShopOpenSL');
+        if (shopSlBtn) {
+            const isPlayableRun = Boolean(waveState && (waveState.mode === 'endless' || waveState.mode === 'boss_rush'));
+            shopSlBtn.classList.toggle('hidden', !isPlayableRun);
+        }
         if (!container || !player) return;
 
         if (nextWaveBtn) {
@@ -29482,14 +30356,21 @@
                 existingSameRelic &&
                 (offer.rarity || 0) > (existingSameRelic.rarity || 0)
             );
-            const tradeInRefund = isRelicUpgradeReplace
+            const isRelicAffixReplace = Boolean(
+                offer.isRelic &&
+                existingSameRelic &&
+                (offer.rarity || 0) === 3 &&
+                (existingSameRelic.rarity || 0) === 3
+            );
+            const isRelicReplace = isRelicUpgradeReplace || isRelicAffixReplace;
+            const tradeInRefund = isRelicReplace
                 ? Math.max(1, Math.floor((existingSameRelic.cost || 40) * 0.40))
                 : 0;
-            const effectiveBuyCost = isRelicUpgradeReplace
+            const effectiveBuyCost = isRelicReplace
                 ? Math.max(1, offer.cost - tradeInRefund)
                 : offer.cost;
-            const blockedByFullRelic = offer.isRelic && relicSlotsFull && !isRelicUpgradeReplace && !offer.bought;
-            const blockedByDuplicateRelic = offer.isRelic && Boolean(existingSameRelic) && !isRelicUpgradeReplace && !offer.bought;
+            const blockedByFullRelic = offer.isRelic && relicSlotsFull && !isRelicReplace && !offer.bought;
+            const blockedByDuplicateRelic = offer.isRelic && Boolean(existingSameRelic) && !isRelicReplace && !offer.bought;
             const canAfford = !offer.bought && !blockedByFullRelic && !blockedByDuplicateRelic && curGold >= effectiveBuyCost;
             const card = document.createElement('div');
             card.className = `skill-card p-2 sm:p-2.5 flex flex-col justify-between text-left relative select-none border-2 ${offer.bought ? 'border-slate-700 opacity-50' : (offer.locked ? 'border-amber-400' : rMeta.borderCls)}`;
@@ -29501,9 +30382,12 @@
                 const affixHtml = offer.affixes.length > 0
                     ? offer.affixes.map(a => `<div class="text-[10px] text-amber-300 mt-0.5">★ [${a.name}]：${formatStatColoredHtml(a.desc)}</div>`).join('')
                     : `<div class="text-[10px] text-slate-500 mt-0.5">无附加词条</div>`;
+                const slotKeyLabel = sameRelicSlotIdx === 0 ? 'Q' : 'F';
                 const upgradeHintHtml = isRelicUpgradeReplace
-                    ? `<div class="text-[10px] text-emerald-300 font-bold mt-1">▲ 高阶替换[${sameRelicSlotIdx === 0 ? 'Q' : 'F'}]：旧遗物折抵 -${tradeInRefund}G</div>`
-                    : '';
+                    ? `<div class="text-[10px] text-emerald-300 font-bold mt-1">▲ 高阶替换[${slotKeyLabel}]：旧遗物折抵 -${tradeInRefund}G</div>`
+                    : (isRelicAffixReplace
+                        ? `<div class="text-[10px] text-amber-300 font-bold mt-1">⇄ 传说换词条[${slotKeyLabel}]：旧遗物折抵 -${tradeInRefund}G</div>`
+                        : '');
                 subInfoHtml = `<div class="text-[10px] text-purple-300 font-mono mt-1">冷却: ${offer.maxCd}s | 充能: ${offer.maxCharges}次</div>${upgradeHintHtml}<div class="mt-1 pt-1 border-t border-slate-800/90">${affixHtml}</div>`;
             } else {
                 const curStacks = (player.trinkets && player.trinkets[offer.id]) || 0;
@@ -29532,19 +30416,22 @@
                         ? '槽位已满'
                         : (isRelicUpgradeReplace
                             ? (canAfford ? `升阶替换 (${effectiveBuyCost}G)` : `不足 (${effectiveBuyCost}G)`)
-                            : (canAfford ? `购买 (${offer.cost}G)` : `不足 (${offer.cost}G)`))));
+                            : (isRelicAffixReplace
+                                ? (canAfford ? `更换词条 (${effectiveBuyCost}G)` : `不足 (${effectiveBuyCost}G)`)
+                                : (canAfford ? `购买 (${offer.cost}G)` : `不足 (${offer.cost}G)`)))));
 
             const depositDiscountStacks = (offer.lockedFromPrevWave && player && player.trinkets) ? (player.trinkets.trinket_prepaid_deposit || 0) : 0;
             const depositBadgeHtml = depositDiscountStacks > 0 ? `<span class="text-[9px] text-emerald-300 ml-1">定金-${depositDiscountStacks * 8}%</span>` : '';
-            const priceTextHtml = isRelicUpgradeReplace
+            const priceTextHtml = isRelicReplace
                 ? `<span class="text-emerald-300">${effectiveBuyCost}G</span> <span class="text-[9px] text-slate-400 line-through">${offer.cost}G</span>`
                 : `${offer.cost}G${depositBadgeHtml}`;
 
+            const relicTypeBadge = isRelicUpgradeReplace ? '高阶替换' : (isRelicAffixReplace ? '词条替换' : '主动遗物');
             card.innerHTML = `
                 <div>
                     <div class="flex items-center justify-between gap-1 mb-1">
                         <span class="text-[9px] px-1 py-0.5 border font-bold whitespace-nowrap shrink-0 ${rMeta.badgeCls}">${rMeta.name}</span>
-                        <span class="text-[9px] px-1 py-0.5 font-bold whitespace-nowrap shrink-0 ${offer.isRelic ? 'bg-purple-950 text-purple-300 border border-purple-400/60' : 'bg-slate-900 text-sky-300 border border-sky-500/50'}">${offer.isRelic ? (isRelicUpgradeReplace ? '高阶替换' : '主动遗物') : '被动饰品'}</span>
+                        <span class="text-[9px] px-1 py-0.5 font-bold whitespace-nowrap shrink-0 ${offer.isRelic ? 'bg-purple-950 text-purple-300 border border-purple-400/60' : 'bg-slate-900 text-sky-300 border border-sky-500/50'}">${offer.isRelic ? relicTypeBadge : '被动饰品'}</span>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 my-1">
                         <div class="w-8 h-8 sm:w-10 sm:h-10 bg-[#090d16] border-2 ${rMeta.borderCls} flex items-center justify-center shrink-0">
@@ -29664,11 +30551,13 @@
             const sameSlotIdx = player.activeRelics.findIndex(r => r && r.id === offer.id);
             const existingSame = sameSlotIdx >= 0 ? player.activeRelics[sameSlotIdx] : null;
             const isUpgradeReplace = Boolean(existingSame && (offer.rarity || 0) > (existingSame.rarity || 0));
-            if (existingSame && !isUpgradeReplace) {
+            const isAffixReplace = Boolean(existingSame && (offer.rarity || 0) === 3 && (existingSame.rarity || 0) === 3);
+            const isSameReplace = isUpgradeReplace || isAffixReplace;
+            if (existingSame && !isSameReplace) {
                 spawnFloatingText(player.x, player.y - 42, '已持有同阶或更高阶同名遗物!', '#f43f5e', 13, -40);
                 return;
             }
-            let targetSlot = isUpgradeReplace ? sameSlotIdx : -1;
+            let targetSlot = isSameReplace ? sameSlotIdx : -1;
             if (targetSlot === -1) {
                 if (!player.activeRelics[0]) targetSlot = 0;
                 else if (!player.activeRelics[1]) targetSlot = 1;
@@ -29677,8 +30566,8 @@
                 spawnFloatingText(player.x, player.y - 42, '遗物槽已满! 请先出售旧遗物', '#f43f5e', 13, -40);
                 return;
             }
-            const tradeInRefund = isUpgradeReplace ? Math.max(1, Math.floor((existingSame.cost || 40) * 0.40)) : 0;
-            const payCost = isUpgradeReplace ? Math.max(1, offer.cost - tradeInRefund) : offer.cost;
+            const tradeInRefund = isSameReplace ? Math.max(1, Math.floor((existingSame.cost || 40) * 0.40)) : 0;
+            const payCost = isSameReplace ? Math.max(1, offer.cost - tradeInRefund) : offer.cost;
             if ((player.gold || 0) < payCost) return;
             player.gold = Math.max(0, Math.floor(player.gold - payCost));
             offer.bought = true; offer.locked = false; offer.lockedFromPrevWave = false;
@@ -29690,13 +30579,16 @@
             player.activeRelics[targetSlot] = newRelicObj;
             player.activeRelic = player.activeRelics[0] || player.activeRelics[1] || null;
             const keyTag = targetSlot === 0 ? 'Q' : 'F';
+            const replaceLabel = isUpgradeReplace
+                ? `升阶替换[${keyTag}]: ${offer.name} (${offer.rarityMeta.name})!`
+                : (isAffixReplace
+                    ? `更换词条[${keyTag}]: ${offer.name} (传说)!`
+                    : `装备遗物[${keyTag}]: ${offer.name}!`);
             spawnFloatingText(
                 player.x,
                 player.y - 42,
-                isUpgradeReplace
-                    ? `升阶替换[${keyTag}]: ${offer.name} (${offer.rarityMeta.name})!`
-                    : `装备遗物[${keyTag}]: ${offer.name}!`,
-                isUpgradeReplace ? '#34d399' : '#c084fc',
+                replaceLabel,
+                isUpgradeReplace ? '#34d399' : (isAffixReplace ? '#fbbf24' : '#c084fc'),
                 13,
                 -42
             );
@@ -30332,8 +31224,7 @@
         // 执行主体主动遗物效果
         executeActiveRelicEffect(rel.id, r, { isEcho: false, powerMult: potentMult, wideMult, castX, castY, dirAng, targetX, targetY });
         if (player.heroId === 'aurelia') {
-            player.aureliaEmpoweredReady = true;
-            player.aureliaEmpoweredTimer = 5.0;
+            grantAureliaEmpoweredCharge(player, 1);
         }
 
         // 结算全部普通 / 传说词条（强效不增强其他词条）
@@ -31121,7 +32012,7 @@
                     iconUrl: getIcon(1, 'hm_skill_upgrade'),
                     title: `炽球巡猎${eLv > 0 ? ` (${toRoman(eLv)})` : ''}`,
                     badge: mkBadge('主动技能', eLv, `冷却 ${secStr(stats.grenadeMaxCd)}`),
-                    desc: `召唤 ${stats.hmOrbCount} 枚炽热火球环绕身侧并自动追踪轰击周围敌人，每枚造成 ${pctStr(stats.hmOrbDmgMult)} 攻击力伤害并附加 1 层火星印记。多枚火球命中同一目标时，后续伤害依次降低 20%（最低保留 40%）。\n当前冷却：${secStr(stats.grenadeMaxCd)}`
+                    desc: `召唤 ${stats.hmOrbCount} 枚炽热火球环绕身侧，自动追踪轰击 400 范围内敌人，每枚造成 ${pctStr(stats.hmOrbDmgMult)} 攻击力伤害并附加 1 层火星印记；范围内无敌人时火球会环绕待命，至多留存 4.5 秒后自动消散。多枚火球命中同一目标时，后续伤害依次降低 20%（最低保留 40%）。\n当前冷却：${secStr(stats.grenadeMaxCd)}`
                 },
                 {
                     slot: '大招', slotCls: 'text-rose-300 border-rose-500/60 bg-rose-950/70', lv: rLv,
@@ -31142,7 +32033,7 @@
                     iconUrl: getIcon(0, 'au_passive_upgrade'),
                     title: `圣盾律令${pLv > 0 ? ` (${toRoman(pLv)})` : ''}`,
                     badge: mkBadge('被动技能 · 重装近战', pLv, ''),
-                    desc: `每 1 点基础与装备防御提供 +1 最大生命；普攻额外附带 ${pctStr(stats.auBasicHpPct)} 最大生命伤害（额外生命伤害不暴击）。释放主动技能（含主动遗物）或召回巨盾后强化下次普攻：持盾触发【盾牌重击】，额外造成 ${pctStr(stats.auBashHpPct)} 最大生命伤害、1.0 秒眩晕（同目标 6 秒内置冷却）并回复 ${Math.round(stats.auBashHealPct * 1000) / 10}% 最大生命；巨盾展开时触发【重剑强击】，大幅扩大挥砍范围并额外造成 ${pctStr(stats.auHeavyHpPct)} 最大生命伤害。`
+                    desc: `每 1 点基础与装备防御提供 +1 最大生命；普攻额外附带 ${pctStr(stats.auBasicHpPct)} 最大生命伤害（额外生命伤害不暴击）。释放主动技能（含主动遗物）或召回巨盾后获得 1 次强化普攻（最多可存储 2 次，持续 5 秒）：持盾触发【盾牌重击】，额外造成 ${pctStr(stats.auBashHpPct)} 最大生命伤害、1.0 秒眩晕（同目标 6 秒内置冷却）并回复 ${Math.round(stats.auBashHealPct * 1000) / 10}% 最大生命；巨盾展开时触发【重剑强击】，大幅扩大挥砍范围并额外造成 ${pctStr(stats.auHeavyHpPct)} 最大生命伤害。`
                 },
                 {
                     slot: '小技能', slotCls: 'text-sky-300 border-sky-400/70 bg-sky-950/70', lv: eLv,
@@ -32612,7 +33503,7 @@
         const ammoKey = `${player.heroId}-` + (isSakura
             ? `sakura-${player.sakuraSwingCount || 0}-${(player.ultActiveTimer || 0) > 0 ? 1 : 0}`
             : (player.heroId === 'aurelia'
-                ? `aurelia-${(player.ultActiveTimer || 0) > 0.05 ? Math.ceil((player.ultActiveTimer || 0) * 10) : 0}-${(player.aureliaEmpoweredReady && (player.aureliaEmpoweredTimer || 0) > 0) ? 1 : 0}-${player.aureliaShieldWall ? `${player.aureliaShieldWall.state}-${Math.ceil((player.aureliaShieldWall.timer || 0) * 10)}` : 'hand'}`
+                ? `aurelia-${(player.ultActiveTimer || 0) > 0.05 ? Math.ceil((player.ultActiveTimer || 0) * 10) : 0}-${getAureliaEmpoweredCharges(player)}-${player.aureliaShieldWall ? `${player.aureliaShieldWall.state}-${Math.ceil((player.aureliaShieldWall.timer || 0) * 10)}` : 'hand'}`
                 : (player.heroId === 'homura'
                     ? `homura-${(player.homuraAttackCount || 0) % 3}`
                     : (player.heroId === 'kohaku'
@@ -32635,7 +33526,8 @@
                 const shieldPlanted = Boolean(wall && wall.state === 'planted');
                 const shieldReturning = Boolean(wall && wall.state === 'returning');
                 const isRadiance = (player.ultActiveTimer || 0) > 0.05;
-                const isEmp = Boolean(player.aureliaEmpoweredReady && (player.aureliaEmpoweredTimer || 0) > 0);
+                const empCharges = getAureliaEmpoweredCharges(player);
+                const isEmp = empCharges > 0;
                 const segCount = 4;
                 const filledSegs = isRadiance
                     ? Math.max(1, Math.ceil(((player.ultActiveTimer || 0) / (player.ultDuration || 3.0)) * segCount))
@@ -32646,13 +33538,15 @@
                 for (let i = 0; i < segCount; i++) html += `<div class="ammo-pip ${i < filledSegs ? 'loaded' : 'empty'}"></div>`;
                 pipsEl.innerHTML = html;
                 if (isRadiance) {
-                    reloadText.textContent = `光辉之力 · 审判圣域 (${player.ultActiveTimer.toFixed(1)}s)`;
+                    reloadText.textContent = isEmp
+                        ? `光辉之力 (${player.ultActiveTimer.toFixed(1)}s) · 强化${empCharges}/2`
+                        : `光辉之力 · 审判圣域 (${player.ultActiveTimer.toFixed(1)}s)`;
                     reloadText.className = 'text-[11px] text-amber-300 font-bold';
                 } else if (isEmp && shieldPlanted) {
-                    reloadText.textContent = `重剑强击就绪 · 巨盾 (${wall.timer.toFixed(1)}s)`;
+                    reloadText.textContent = `重剑强击 (${empCharges}/2) · 巨盾 (${wall.timer.toFixed(1)}s)`;
                     reloadText.className = 'text-[11px] text-sky-300 font-bold';
                 } else if (isEmp) {
-                    reloadText.textContent = '盾牌重击就绪!';
+                    reloadText.textContent = `盾牌重击就绪 (${empCharges}/2)!`;
                     reloadText.className = 'text-[11px] text-amber-300 font-bold';
                 } else if (shieldPlanted) {
                     reloadText.textContent = `光晕巨盾展开 (${wall.timer.toFixed(1)}s)`;
@@ -33933,22 +34827,23 @@
                 desc: `夜牙化身狂暴狼人：攻速 +${aspdPct}%、暴击率 +30%、双爪挥出猩红十字裂痕；小技能替换为护主震荡，大招替换为狂暴扑杀`
             });
         }
-        if (player.heroId === 'aurelia' && player.aureliaEmpoweredReady && (player.aureliaEmpoweredTimer || 0) > 0.02) {
+        const auEmpStacks = player.heroId === 'aurelia' ? getAureliaEmpoweredCharges(player) : 0;
+        if (auEmpStacks > 0 && (player.aureliaEmpoweredTimer || 0) > 0.02) {
             const shieldPlanted = Boolean(player.aureliaShieldWall && player.aureliaShieldWall.state === 'planted');
             if (shieldPlanted) {
                 const hpPct = Math.round((stats.auHeavyHpPct || 0.38) * 100);
                 list.push({
-                    id: 'au_greatsword', kind: 'buff', name: '重剑强击', stacks: 0,
+                    id: 'au_greatsword', kind: 'buff', name: '重剑强击', stacks: auEmpStacks,
                     rem: player.aureliaEmpoweredTimer, max: 5.0,
-                    desc: `巨盾离手强化：下次普攻化为大范围双手重剑斩击，额外造成 ${hpPct}% 最大生命伤害`
+                    desc: `巨盾离手强化（已存 ${auEmpStacks}/2 次）：下次普攻化为大范围双手重剑斩击，额外造成 ${hpPct}% 最大生命伤害`
                 });
             } else {
                 const hpPct = Math.round((stats.auBashHpPct || 0.24) * 100);
                 const healPct = round1((stats.auBashHealPct || 0.02) * 100);
                 list.push({
-                    id: 'au_shield_bash', kind: 'buff', name: '盾牌重击', stacks: 0,
+                    id: 'au_shield_bash', kind: 'buff', name: '盾牌重击', stacks: auEmpStacks,
                     rem: player.aureliaEmpoweredTimer, max: 5.0,
-                    desc: `持盾强化：下次普攻额外造成 ${hpPct}% 最大生命伤害、晕眩 1 秒（单目标 6 秒内置冷却）并回复 ${healPct}% 最大生命`
+                    desc: `持盾强化（已存 ${auEmpStacks}/2 次）：下次普攻额外造成 ${hpPct}% 最大生命伤害、晕眩 1 秒（单目标 6 秒内置冷却）并回复 ${healPct}% 最大生命`
                 });
             }
         }
@@ -34440,7 +35335,10 @@
         if ((player.aureliaAttackVisualTimer || 0) > 0) player.aureliaAttackVisualTimer = Math.max(0, player.aureliaAttackVisualTimer - dt);
         if ((player.aureliaEmpoweredTimer || 0) > 0) {
             player.aureliaEmpoweredTimer = Math.max(0, player.aureliaEmpoweredTimer - dt);
-            if (player.aureliaEmpoweredTimer <= 0) player.aureliaEmpoweredReady = false;
+            if (player.aureliaEmpoweredTimer <= 0) {
+                player.aureliaEmpoweredReady = false;
+                player.aureliaEmpoweredCharges = 0;
+            }
         }
         if ((player.tankDodgeStrikeCdTimer || 0) > 0) player.tankDodgeStrikeCdTimer = Math.max(0, player.tankDodgeStrikeCdTimer - dt);
         if ((player.tankDodgeStrikeTimer || 0) > 0) {
@@ -35052,8 +35950,7 @@
                 player.ultActiveTimer = 3.0;
                 player.ultDuration = 3.0;
                 player.aureliaRadianceTickTimer = 0.50;
-                player.aureliaEmpoweredReady = true;
-                player.aureliaEmpoweredTimer = 5.0;
+                grantAureliaEmpoweredCharge(player, 1);
                 spawnPixelParticles(player.x, player.y, '#fde047', 16, 175, 3.6, 0.30);
                 spawnPixelParticles(player.x, player.y, '#ffffff', 10, 145, 2.8, 0.24);
                 spawnFloatingText(player.x, player.y - 50, '光辉降临!', '#fde047', 15, -50);
@@ -35155,8 +36052,8 @@
                 if (wall.timer <= 0) {
                     wall.state = 'returning';
                     wall.hitIds = new Set();
-                    player.aureliaEmpoweredReady = true;
-                    player.aureliaEmpoweredTimer = 5.0;
+                    wall.recallEmpoweredGranted = true;
+                    grantAureliaEmpoweredCharge(player, 1);
                     if (sfx && typeof sfx.aureliaShieldRecall === 'function') sfx.aureliaShieldRecall();
                     spawnPixelParticles(wall.x, wall.y, '#fde047', 12, 165, 3.4, 0.28);
                     updateHeroSpecificUIButtons('aurelia');
@@ -35194,9 +36091,13 @@
                     }
                 }
                 if (dist <= step + 22) {
+                    const alreadyGranted = Boolean(wall.recallEmpoweredGranted);
                     player.aureliaShieldWall = null;
-                    player.aureliaEmpoweredReady = true;
-                    player.aureliaEmpoweredTimer = 5.0;
+                    if (!alreadyGranted) {
+                        grantAureliaEmpoweredCharge(player, 1);
+                    } else if (getAureliaEmpoweredCharges(player) > 0) {
+                        player.aureliaEmpoweredTimer = 5.0;
+                    }
                     spawnPixelParticles(player.x, player.y - 4, '#fde047', 10, 140, 3.2, 0.24);
                     updateHeroSpecificUIButtons('aurelia');
                     updateHUD(true);
@@ -35293,6 +36194,7 @@
 
         if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
         if (player.upgradeInvulnTimer > 0) player.upgradeInvulnTimer = Math.max(0, player.upgradeInvulnTimer - dt);
+        recordChronoRewindSample(dt);
         // 升级延迟演出计时器（暂停或樱隐身期间自动冻结；演完后统一打开选卡并连续消耗 pendingLevels）
         if ((levelUpState.delayTimer || 0) > 0 && gameState === 'PLAYING' && !(player.sakuraVanishState && player.sakuraVanishState.active)) {
             levelUpState.delayTimer = Math.max(0, levelUpState.delayTimer - dt);
@@ -35589,7 +36491,7 @@
             starlightSquirrels.pop();
         }
         if (starlightSquirrels.length > 0) {
-            const sqMaxSpd = 390 * summonOverclockMult;
+            const sqMaxSpd = 240 * summonOverclockMult;
             const claimedGems = new Set();
             for (let sIdx = 0; sIdx < starlightSquirrels.length; sIdx++) {
                 const sq = starlightSquirrels[sIdx];
@@ -35629,12 +36531,12 @@
                     sq.isRunning = true;
                     sq.trailTimer = (sq.trailTimer || 0) - dt;
                     if (sq.trailTimer <= 0) {
-                        sq.trailTimer = 0.09;
-                        spawnPixelParticles(sq.x - sq.facing * 6, sq.y - 2, '#fde047', 1, 35, 2.2, 0.18);
+                        sq.trailTimer = 0.11;
+                        spawnPixelParticles(sq.x - sq.facing * 6, sq.y - 2, '#fde047', 1, 30, 2.2, 0.18);
                     }
                 } else {
                     // 围绕主角时采用连续平滑追踪与速度插值，彻底消除静止绕行时的临界上下抽搐
-                    const retSpd = Math.min(sqMaxSpd * 0.85, dist * 5.2);
+                    const retSpd = Math.min(sqMaxSpd * 0.9, dist * 4.2);
                     const step = Math.min(dist, retSpd * dt);
                     if (dist > 0.25 && step > 0) {
                         const sx = (dx / dist) * step;
@@ -35645,11 +36547,11 @@
                         const vx = dt > 0 ? (sx / dt) : 0;
                         if (Math.abs(vx) > 16) sq.facing = vx >= 0 ? 1 : -1;
                     }
-                    sq.isRunning = moveSpd > 95;
+                    sq.isRunning = moveSpd > 80;
                 }
-                const targetHopAmp = chasingGem ? 8.0 : clampVal(moveSpd / 110, 0, 1) * 4.8 + 1.4;
+                const targetHopAmp = chasingGem ? 6.0 : clampVal(moveSpd / 110, 0, 1) * 4.2 + 1.4;
                 sq.hopAmp = (typeof sq.hopAmp === 'number' ? sq.hopAmp : targetHopAmp) + (targetHopAmp - (typeof sq.hopAmp === 'number' ? sq.hopAmp : targetHopAmp)) * Math.min(1, dt * 8.0);
-                const hopFreq = chasingGem ? 15.0 : (4.4 + clampVal(moveSpd / 280, 0, 1) * 8.0);
+                const hopFreq = chasingGem ? 10.8 : (4.2 + clampVal(moveSpd / 240, 0, 1) * 6.0);
                 sq.hopPhase = (sq.hopPhase || 0) + dt * hopFreq;
                 sq.x = clampVal(sq.x, -HALF_MAP + 18, HALF_MAP - 18);
                 sq.y = clampVal(sq.y, -HALF_MAP + 18, HALF_MAP - 18);
@@ -36381,12 +37283,99 @@
                     }
                 }
             }
-            if (b.type === 'homura_fireball' || b.type === 'elem_orb') {
-                const isElemOrb = b.type === 'elem_orb';
+            if (b.type === 'homura_fireball') {
+                const detectR = b.detectRange || 400;
+                const findHomuraTarget = () => {
+                    let bestTgt = null;
+                    let bestScore = Infinity;
+                    for (let k = 0; k < zombies.length; k++) {
+                        const zk = zombies[k];
+                        if (!isEnemyTargetable(zk)) continue;
+                        const dPlayer = Math.hypot(zk.x - player.x, zk.y - player.y);
+                        if (dPlayer <= detectR) {
+                            const prevC = (b.sharedHitCounts && b.sharedHitCounts[zk.uid]) || 0;
+                            const sc = dPlayer + prevC * 120;
+                            if (sc < bestScore) { bestScore = sc; bestTgt = zk; }
+                        }
+                    }
+                    return bestTgt;
+                };
+                if (b.homuraState !== 'launched') {
+                    b.orbitAngle = (b.orbitAngle || 0) + 5.6 * dt;
+                    const orbR = b.orbitRadius || 40;
+                    const nextX = player.x + Math.cos(b.orbitAngle) * orbR;
+                    const nextY = (player.y - 6) + Math.sin(b.orbitAngle) * orbR;
+                    b.vx = (nextX - b.x) / Math.max(0.004, dt);
+                    b.vy = (nextY - b.y) / Math.max(0.004, dt);
+                    b.x = nextX;
+                    b.y = nextY;
+                    if (!Array.isArray(b.trail)) b.trail = [];
+                    b.trail.push({ x: b.x, y: b.y });
+                    if (b.trail.length > 6) b.trail.shift();
+
+                    if ((b.orbitTimer || 0) > 0) {
+                        b.orbitTimer -= dt;
+                        continue;
+                    }
+                    let tgt = b.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === b.targetUid && Math.hypot(z.x - player.x, z.y - player.y) <= detectR) : null;
+                    if (!tgt) {
+                        tgt = findHomuraTarget();
+                        b.targetUid = tgt ? tgt.uid : null;
+                    }
+                    if (tgt) {
+                        if ((b.staggerTimer || 0) > 0) {
+                            b.staggerTimer -= dt;
+                            continue;
+                        }
+                        b.homuraState = 'launched';
+                        b.life = 2.2;
+                        const spd = b.speed || 650;
+                        const launchAng = Math.atan2(tgt.y - b.y, tgt.x - b.x);
+                        b.vx = Math.cos(launchAng) * spd;
+                        b.vy = Math.sin(launchAng) * spd;
+                        spawnPixelParticles(b.x, b.y, '#fb923c', 4, 90, 2.4, 0.16);
+                    } else {
+                        b.waitTimer = (typeof b.waitTimer === 'number' ? b.waitTimer : 4.5) - dt;
+                        b.staggerTimer = (b.orbIdx || 0) * 0.055;
+                        if (b.waitTimer <= 0) {
+                            spawnPixelParticles(b.x, b.y, '#fb923c', 5, 70, 2.6, 0.22);
+                            spawnPixelParticles(b.x, b.y, '#facc15', 3, 55, 2.0, 0.18);
+                            bullets.splice(i, 1);
+                        }
+                        continue;
+                    }
+                }
+                let tgt = b.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === b.targetUid && (Math.hypot(z.x - player.x, z.y - player.y) <= detectR + 80 || Math.hypot(z.x - b.x, z.y - b.y) <= 320)) : null;
+                if (!tgt) {
+                    tgt = findHomuraTarget();
+                    b.targetUid = tgt ? tgt.uid : null;
+                }
+                if (tgt) {
+                    const curAng = Math.atan2(b.vy, b.vx);
+                    const wantAng = Math.atan2(tgt.y - b.y, tgt.x - b.x);
+                    let diff = wantAng - curAng;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    const maxTurn = 11.8 * dt;
+                    const newAng = curAng + clampVal(diff, -maxTurn, maxTurn);
+                    const spd = b.speed || 650;
+                    b.vx = Math.cos(newAng) * spd;
+                    b.vy = Math.sin(newAng) * spd;
+                }
+                if (!Array.isArray(b.trail)) b.trail = [];
+                b.trail.push({ x: b.x, y: b.y });
+                if (b.trail.length > 8) b.trail.shift();
+                b._trailT = (b._trailT || 0) + dt;
+                if (b._trailT >= 0.026) {
+                    b._trailT = 0;
+                    spawnPixelParticles(b.x, b.y, Math.random() < 0.65 ? '#f97316' : '#facc15', 1, 40, 2.3, 0.15);
+                }
+            } else if (b.type === 'elem_orb') {
+                const isElemOrb = true;
                 if ((b.orbitTimer || 0) > 0) {
                     b.orbitTimer -= dt;
-                    b.orbitAngle = (b.orbitAngle || 0) + (isElemOrb ? 7.6 : 6.4) * dt;
-                    const orbR = b.orbitRadius || (isElemOrb ? 32 : 38);
+                    b.orbitAngle = (b.orbitAngle || 0) + 7.6 * dt;
+                    const orbR = b.orbitRadius || 32;
                     const nextX = player.x + Math.cos(b.orbitAngle) * orbR;
                     const nextY = (player.y - 6) + Math.sin(b.orbitAngle) * orbR;
                     b.vx = (nextX - b.x) / Math.max(0.004, dt);
@@ -36398,7 +37387,7 @@
                     b.trail.push({ x: b.x, y: b.y });
                     if (b.trail.length > 7) b.trail.shift();
                     if (b.orbitTimer <= 0) {
-                        const spd = b.speed || (isElemOrb ? 700 : 650);
+                        const spd = b.speed || 700;
                         let tgt = b.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === b.targetUid) : null;
                         if (!tgt) {
                             let bestScore = Infinity;
@@ -36443,9 +37432,9 @@
                     let diff = wantAng - curAng;
                     while (diff > Math.PI) diff -= Math.PI * 2;
                     while (diff < -Math.PI) diff += Math.PI * 2;
-                    const maxTurn = (isElemOrb ? 13.0 : 11.8) * dt;
+                    const maxTurn = 13.0 * dt;
                     const newAng = curAng + clampVal(diff, -maxTurn, maxTurn);
-                    const spd = b.speed || (isElemOrb ? 700 : 650);
+                    const spd = b.speed || 700;
                     b.vx = Math.cos(newAng) * spd;
                     b.vy = Math.sin(newAng) * spd;
                 }
@@ -36455,12 +37444,8 @@
                 b._trailT = (b._trailT || 0) + dt;
                 if (b._trailT >= 0.026) {
                     b._trailT = 0;
-                    if (isElemOrb) {
-                        const pCol = b.orbFlavor === 'frost' ? '#38bdf8' : (b.orbFlavor === 'arcane' ? '#c084fc' : '#f97316');
-                        spawnPixelParticles(b.x, b.y, pCol, 1, 40, 2.3, 0.15);
-                    } else {
-                        spawnPixelParticles(b.x, b.y, Math.random() < 0.55 ? '#f97316' : '#dc2626', 1, 45, 2.6, 0.16);
-                    }
+                    const pCol = b.orbFlavor === 'frost' ? '#38bdf8' : (b.orbFlavor === 'arcane' ? '#c084fc' : '#f97316');
+                    spawnPixelParticles(b.x, b.y, pCol, 1, 40, 2.3, 0.15);
                 }
             }
             b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
@@ -38932,6 +39917,12 @@
         const punchY = (gameSettings.shake && !isEditPreview && !isTavernStaticCam) ? camPunchY : 0;
         const centerPx = isEditPreview ? 0 : player.x, centerPy = isEditPreview ? 0 : player.y;
         const camX = centerPx - viewW * 0.5 + shakeX + punchX, camY = centerPy - viewH * 0.5 + shakeY + punchY;
+        _worldDomLabels.length = 0;
+        _renderViewCtx.camX = camX;
+        _renderViewCtx.camY = camY;
+        _renderViewCtx.zoom = zoom;
+        _renderViewCtx.rawW = rawW;
+        _renderViewCtx.rawH = rawH;
 
         ctx.save();
         ctx.scale(zoom, zoom);
@@ -39177,12 +40168,11 @@
                 ctx.beginPath(); ctx.arc(hz.x, hz.y, coreR * 0.55, 0, Math.PI * 2); ctx.fill();
 
                 const remSec = Math.max(0, hz.duration - hz.timer).toFixed(1);
-                ctx.font = "bold 13px 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif";
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#090d16';
-                ctx.fillText(`⚠ 熔核自爆 ${remSec}s ⚠`, hz.x + 1.5, hz.y - 28 + 1.5);
-                ctx.fillStyle = flashFast ? '#fef08a' : '#ffffff';
-                ctx.fillText(`⚠ 熔核自爆 ${remSec}s ⚠`, hz.x, hz.y - 28);
+                queueWorldDomLabel(hz.x, hz.y - 30, `⚠ 熔核自爆 ${remSec}s ⚠`, {
+                    color: flashFast ? '#fef08a' : '#ffffff',
+                    size: 12,
+                    minSize: 9
+                });
                 ctx.restore();
             } else if (hz.type === 'flame_nova_blast_fx') {
                 ctx.save();
@@ -41110,15 +42100,14 @@
                         ctx.drawImage(holoSpr, -Math.round(holoSpr.width * 0.5), -Math.round(holoSpr.height * 0.55));
                         ctx.restore();
                     }
-                    // 极简像素幻影标识（清晰提示不可攻击）
-                    ctx.globalAlpha = Math.min(0.92, alpha * 1.15);
-                    ctx.font = "bold 10px 'PingFang SC', 'Microsoft YaHei', sans-serif";
-                    ctx.textAlign = 'center';
+                    // 极简高清幻影标识（清晰提示不可攻击）
                     const tagCol = kk === 'frost' ? '#7dd3fc' : (kk === 'flame' ? '#fdba74' : (kk === 'void' ? '#e879f9' : '#fef08a'));
-                    ctx.fillStyle = '#090d16';
-                    ctx.fillText('[幻影]', rx + 1, ry - jH - 41);
-                    ctx.fillStyle = tagCol;
-                    ctx.fillText('[幻影]', rx, ry - jH - 42);
+                    queueWorldDomLabel(rx, ry - jH - 42, '[幻影]', {
+                        color: tagCol,
+                        size: 9.5,
+                        minSize: 8,
+                        alpha: Math.min(0.95, alpha * 1.15)
+                    });
                     ctx.restore();
                 }
             } else if (hz.type === 'seraphim_star_rain_comet') {
@@ -42952,16 +43941,15 @@
                     ctx.fillRect(hz.x + 7, hz.y - 23, 2.5, 10);
                     ctx.fillStyle = blinkOn ? '#f43f5e' : '#fbbf24';
                     ctx.beginPath(); ctx.arc(hz.x + 8.2, hz.y - 24, 3.2, 0, Math.PI * 2); ctx.fill();
-                    // 6) 舱体上方战术进度悬浮铭牌
+                    // 6) 舱体上方战术进度悬浮铭牌（高清 DOM 渲染）
                     const pctNum = Math.min(100, Math.floor(capProg * 100));
                     const remSec = Math.max(0, (hz.captureRequired || 6.0) - (hz.captureProgress || 0)).toFixed(1);
                     const tagStr = inZone ? `⚡ 解锁空投 ${pctNum}% (${remSec}s)` : `📦 战术空投 [${pctNum}%]`;
-                    ctx.font = "bold 11px 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif";
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = '#090d16';
-                    ctx.fillText(tagStr, hz.x + 1.2, hz.y - 31 + 1.2);
-                    ctx.fillStyle = inZone ? '#fde047' : '#7dd3fc';
-                    ctx.fillText(tagStr, hz.x, hz.y - 31);
+                    queueWorldDomLabel(hz.x, hz.y - 32, tagStr, {
+                        color: inZone ? '#fde047' : '#7dd3fc',
+                        size: 10.5,
+                        minSize: 9
+                    });
                 }
                 ctx.restore();
             } else if (hz.type === 'airdrop_unbox_fx') {
@@ -44592,19 +45580,17 @@
                     ctx.fillRect(bx, by, bw * Math.max(0, z.hp / z.maxHp), bh);
                     if (isSeraphimP2) {
                         ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1; ctx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
-                        ctx.save();
-                        ctx.font = "bold 9px 'PingFang SC', 'Microsoft YaHei', sans-serif";
-                        ctx.textAlign = 'center';
-                        ctx.fillStyle = z.seraphimAirborne ? '#fef08a' : '#f0abfc';
-                        ctx.fillText(z.seraphimAirborne ? '终焉形态 · 绝对护盾' : '终焉形态', z.x, by - 4);
-                        ctx.restore();
+                        queueWorldDomLabel(z.x, by - 7, z.seraphimAirborne ? '终焉形态 · 绝对护盾' : '终焉形态', {
+                            color: z.seraphimAirborne ? '#fef08a' : '#f0abfc',
+                            size: 9,
+                            minSize: 6.5
+                        });
                     } else if (z.kind === 'boss_dummy') {
-                        ctx.save();
-                        ctx.font = 'bold 9px monospace';
-                        ctx.textAlign = 'center';
-                        ctx.fillStyle = '#fef08a';
-                        ctx.fillText(`训练木偶 ${Math.ceil(z.hp)}/${z.maxHp}`, z.x, by - 4);
-                        ctx.restore();
+                        queueWorldDomLabel(z.x, by - 7, `训练木偶 ${Math.ceil(z.hp)}/${z.maxHp}`, {
+                            color: '#fef08a',
+                            size: 9,
+                            minSize: 6.5
+                        });
                     }
                 }
 
@@ -44907,7 +45893,7 @@
                     if (bleedStk > 0) activeIcons.push('bleed');
                     if (frostStk > 0 || frostAct) activeIcons.push('frost');
                     if (armorBrkStk > 0) activeIcons.push('armorBreak');
-                    const spacing = 18;
+                    const spacing = 22;
                     const startX = z.x - ((activeIcons.length - 1) * spacing) * 0.5;
 
                     activeIcons.forEach((iconType, iconIdx) => {
@@ -44952,11 +45938,12 @@
                             ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.2; ctx.stroke();
                             ctx.fillStyle = '#fda4af'; ctx.fillRect(ix - 2, markBaseY + 1, 1.5, 2.5);
 
-                            const bleedNumStr = String(bleedStk);
-                            ctx.font = "bold 9px 'Press Start 2P', monospace";
-                            ctx.textAlign = 'left';
-                            ctx.fillStyle = '#090d16'; ctx.fillText(bleedNumStr, ix + 5, markBaseY + 9);
-                            ctx.fillStyle = '#fecdd3'; ctx.fillText(bleedNumStr, ix + 4, markBaseY + 8);
+                            queueWorldDomLabel(ix + 4.5, markBaseY + 4.5, String(bleedStk), {
+                                color: '#fecdd3',
+                                size: 7.5,
+                                minSize: 5.5,
+                                align: 'left'
+                            });
                             ctx.restore();
                         } else if (iconType === 'armorBreak') {
                             // 破甲重创头顶裂盾图标 + 层数
@@ -44968,11 +45955,12 @@
                             ctx.fillRect(ix + 1, markBaseY - 4, 4, 9);
                             ctx.fillStyle = '#f43f5e';
                             ctx.fillRect(ix - 1, markBaseY - 4, 2, 10);
-                            const abStr = String(armorBrkStk);
-                            ctx.font = "bold 9px 'Press Start 2P', monospace";
-                            ctx.textAlign = 'left';
-                            ctx.fillStyle = '#090d16'; ctx.fillText(abStr, ix + 6, markBaseY + 9);
-                            ctx.fillStyle = '#7dd3fc'; ctx.fillText(abStr, ix + 5, markBaseY + 8);
+                            queueWorldDomLabel(ix + 5.5, markBaseY + 4.5, String(armorBrkStk), {
+                                color: '#7dd3fc',
+                                size: 7.5,
+                                minSize: 5.5,
+                                align: 'left'
+                            });
                             ctx.restore();
                         } else if (iconType === 'frost') {
                             // 寒霜头顶冰晶菱形图标 + 层数（1~5）
@@ -44991,11 +45979,12 @@
                             ctx.fillStyle = '#e0f2fe';
                             ctx.fillRect(ix - 1.5, markBaseY - 3, 3, 4);
                             if (frostStk > 0) {
-                                const frStr = String(frostStk);
-                                ctx.font = "bold 9px 'Press Start 2P', monospace";
-                                ctx.textAlign = 'left';
-                                ctx.fillStyle = '#090d16'; ctx.fillText(frStr, ix + 6, markBaseY + 9);
-                                ctx.fillStyle = '#bae6fd'; ctx.fillText(frStr, ix + 5, markBaseY + 8);
+                                queueWorldDomLabel(ix + 5.5, markBaseY + 4.5, String(frostStk), {
+                                    color: '#bae6fd',
+                                    size: 7.5,
+                                    minSize: 5.5,
+                                    align: 'left'
+                                });
                             }
                             ctx.restore();
                         }
@@ -46279,11 +47268,12 @@
                         ctx.strokeStyle = '#fef08a';
                         ctx.lineWidth = 1.5; ctx.stroke();
 
-                        const bStkStr = String(player.burnStacks);
-                        ctx.font = "bold 9px 'Press Start 2P', monospace";
-                        ctx.textAlign = 'left';
-                        ctx.fillStyle = '#090d16'; ctx.fillText(bStkStr, pBurnX + 7, pBurnY + 8);
-                        ctx.fillStyle = '#fb923c'; ctx.fillText(bStkStr, pBurnX + 6, pBurnY + 7);
+                        queueWorldDomLabel(pBurnX + 6.5, pBurnY + 3.5, String(player.burnStacks), {
+                            color: '#fb923c',
+                            size: 7.5,
+                            minSize: 5.5,
+                            align: 'left'
+                        });
                         ctx.restore();
                     }
 
@@ -47590,11 +48580,17 @@
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(1, -1.1, 4.8, 2.2);
             } else if (b.type === 'homura_fireball') {
-                // 绯焰小技能【炽球巡猎】：饱满熊熊燃烧的活体大火球（红橙黄白层叠火焰轮廓 + 跃动锯齿火舌）
+                // 绯焰小技能【炽球巡猎】：饱满熊熊燃烧的活体大火球（红橙黄白层叠火焰轮廓 + 跃动锯齿火舌；待机临近消散时闪烁渐缩）
                 const seed = b.flameSeed || 0;
                 const flickA = Math.sin(globalTime * 22 + seed) * 2.4;
                 const flickB = Math.cos(globalTime * 27 + seed * 1.7) * 2.2;
-                const pulse = 1 + Math.sin(globalTime * 16 + seed) * 0.07;
+                let waitScale = 1;
+                if (b.homuraState !== 'launched' && typeof b.waitTimer === 'number' && b.waitTimer < 0.9) {
+                    const fadeR = clampVal(b.waitTimer / 0.9, 0, 1);
+                    waitScale = 0.68 + 0.32 * fadeR;
+                    ctx.globalAlpha *= (0.35 + 0.65 * fadeR) * (0.65 + 0.35 * Math.abs(Math.sin(globalTime * 22 + seed)));
+                }
+                const pulse = (1 + Math.sin(globalTime * 16 + seed) * 0.07) * waitScale;
                 ctx.scale(pulse, pulse);
 
                 // 外层暖红烈焰光晕
@@ -48863,33 +49859,78 @@
             ctx.restore();
         }
 
-        ctx.restore();
-
-        // 屏幕空间高清飘字层（脱离世界 zoom 缩放，整数像素对齐 + 轻描边防虚，置于摇杆/指示器之下）
-        if (floatingTexts.length > 0) {
+        // 蜃影幻镜触发时的世界空间幻术残影与镜纹落点环（仅触发瞬间显示，平时无实时残影）
+        if (chronoRewindFx && !isEditPreview) {
+            const fx = chronoRewindFx;
+            const prog = clampVal(fx.timer / Math.max(0.01, fx.duration), 0, 1);
             ctx.save();
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.lineJoin = 'round';
-            const fontScale = clampVal(zoom, 0.82, 1.05);
-            for (let i = 0; i < floatingTexts.length; i++) {
-                const ft = floatingTexts[i];
-                const sx = Math.round((ft.x - camX) * zoom);
-                const sy = Math.round((ft.y - camY) * zoom);
-                if (sx < -140 || sx > rawW + 140 || sy < -60 || sy > rawH + 60) continue;
-                const lifeRatio = ft.maxLife > 0 ? clampVal(ft.life / ft.maxLife, 0, 1) : 1;
-                const alpha = lifeRatio < 0.25 ? (lifeRatio / 0.25) : 1;
-                const pxSize = Math.max(11, Math.round((ft.size || 13) * fontScale));
-                ctx.globalAlpha = alpha;
-                ctx.font = `bold ${pxSize}px 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif`;
-                ctx.strokeStyle = 'rgba(9, 13, 22, 0.92)';
-                ctx.lineWidth = Math.max(2.4, pxSize * 0.20);
-                ctx.strokeText(ft.text, sx, sy);
-                ctx.fillStyle = ft.color || '#ffffff';
-                ctx.fillText(ft.text, sx, sy);
+            if (Array.isArray(fx.trailPoints) && fx.trailPoints.length >= 2) {
+                ctx.strokeStyle = 'rgba(216, 180, 254, 0.78)';
+                ctx.lineWidth = 4.5;
+                ctx.setLineDash([10, 5]);
+                ctx.beginPath();
+                ctx.moveTo(fx.trailPoints[0].x, fx.trailPoints[0].y);
+                for (let ti = 1; ti < fx.trailPoints.length; ti++) {
+                    ctx.lineTo(fx.trailPoints[ti].x, fx.trailPoints[ti].y);
+                }
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(244, 114, 182, 0.55)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(fx.trailPoints[0].x + 3, fx.trailPoints[0].y - 2);
+                for (let ti = 1; ti < fx.trailPoints.length; ti++) {
+                    ctx.lineTo(fx.trailPoints[ti].x + 3, fx.trailPoints[ti].y - 2);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
             }
+            if (Array.isArray(fx.ghostTrail)) {
+                for (let gi = 0; gi < fx.ghostTrail.length; gi++) {
+                    const gp = fx.ghostTrail[gi];
+                    const fade = ((gi + 1) / Math.max(1, fx.ghostTrail.length)) * 0.72;
+                    // 菱形折镜残影碎片（紫绯 + 青蓝双色偏移）
+                    ctx.fillStyle = `rgba(192, 132, 252, ${fade.toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.moveTo(gp.x, gp.y - 16);
+                    ctx.lineTo(gp.x + 11, gp.y - 3);
+                    ctx.lineTo(gp.x, gp.y + 10);
+                    ctx.lineTo(gp.x - 11, gp.y - 3);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${(fade * 0.85).toFixed(2)})`;
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                }
+            }
+            // 终点落点旋转八角镜纹棱环
+            const ringR = 24 + (1 - prog) * 34;
+            const rot = -prog * Math.PI * 1.8;
+            ctx.translate(fx.targetX, fx.targetY);
+            ctx.rotate(rot);
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            for (let v = 0; v < 8; v++) {
+                const a = (Math.PI * 2 * v) / 8;
+                const rr = (v % 2 === 0) ? ringR : ringR * 0.68;
+                if (v === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+                else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.rotate(-rot * 2);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.rect(-ringR * 0.48, -ringR * 0.48, ringR * 0.96, ringR * 0.96);
+            ctx.stroke();
             ctx.restore();
         }
+
+        ctx.restore();
+
+        // 方案 B：独立原生高清晰 DOM 浮层同步飘字（完全绕开 Canvas DPR/pixelated 缩放）
+        syncFloatingTextDomLayer(camX, camY, zoom, rawW, rawH, isEditPreview || gameState === 'START');
 
         // 视野外战术空投屏幕边缘导航指示器（Off-Screen Airdrop Edge Indicator）
         for (let i = 0; i < hazardZones.length; i++) {
@@ -48973,17 +50014,13 @@
             ctx.fillStyle = '#fef08a';
             ctx.fillRect(indX - 2, indY + 5, 4, 3);
 
-            // 4) 底部距离与进度文字标签
+            // 4) 底部距离与进度文字标签（高清 DOM 铭牌）
             const labelText = pctNum > 0 ? `空投 ${pctNum}%` : `空投 ${distMeters}m`;
-            ctx.font = "bold 10px 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif";
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(indX - 26, indY + 21, 52, 14);
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(indX - 26, indY + 21, 52, 14);
-            ctx.fillStyle = '#fde047';
-            ctx.fillText(labelText, indX, indY + 31);
+            queueScreenDomLabel(indX, indY + 28, labelText, {
+                color: '#fde047',
+                size: 10,
+                badge: 'wl-badge-airdrop'
+            });
             ctx.restore();
         }
 
@@ -49015,29 +50052,105 @@
             ctx.restore();
         }
 
+        // 蜃影幻镜：屏幕空间时停 + 实时水平波纹画面扭曲 + RGB色差撕裂 + 幻境碎镜特效
+        if (chronoRewindFx && !isEditPreview) {
+            const fx = chronoRewindFx;
+            const prog = clampVal(fx.timer / Math.max(0.01, fx.duration), 0, 1);
+            const envAlpha = prog < 0.14 ? (prog / 0.14) : (prog > 0.84 ? (1 - prog) / 0.16 : 1);
+            const waveStrength = Math.sin(prog * Math.PI);
+            const cx = rawW * 0.5, cy = rawH * 0.5;
+            ctx.save();
+            try {
+                if (!window.__illusionDistortCanvas) {
+                    window.__illusionDistortCanvas = document.createElement('canvas');
+                    window.__illusionDistortCtx = window.__illusionDistortCanvas.getContext('2d');
+                }
+                const snapC = window.__illusionDistortCanvas;
+                const snapCtx = window.__illusionDistortCtx;
+                const sw = Math.max(1, Math.round(rawW));
+                const sh = Math.max(1, Math.round(rawH));
+                if (snapC.width !== sw || snapC.height !== sh) {
+                    snapC.width = sw;
+                    snapC.height = sh;
+                }
+                snapCtx.clearRect(0, 0, sw, sh);
+                snapCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, sw, sh);
+
+                // 1) 18 条水平波纹扭曲切片（实时扭曲画面）
+                const strips = 18;
+                const stripH = sh / strips;
+                const maxShift = (14 + 10 * waveStrength) * envAlpha;
+                for (let si = 0; si < strips; si++) {
+                    const sy = si * stripH;
+                    const wave = Math.sin(si * 0.78 + prog * 26 + (fx.seed || 0)) * maxShift;
+                    const glitch = (si % 5 === Math.floor(prog * 15) % 5) ? ((si % 2 === 0 ? 1 : -1) * 9 * envAlpha) : 0;
+                    ctx.drawImage(snapC, 0, sy, sw, stripH + 1, wave + glitch, sy, sw, stripH + 1);
+                }
+
+                // 2) 幻术色差双影（洋红/青蓝错位叠影）
+                const chromaShift = (5 + 6 * waveStrength) * envAlpha;
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = 0.22 * envAlpha;
+                ctx.drawImage(snapC, chromaShift, -1.5, sw, sh);
+                ctx.drawImage(snapC, -chromaShift, 1.5, sw, sh);
+                ctx.globalCompositeOperation = 'source-over';
+            } catch (e) {}
+
+            // 3) 紫绯幻术时停暗角与同心空间波纹
+            const grad = ctx.createRadialGradient(cx, cy, Math.min(rawW, rawH) * 0.16, cx, cy, Math.max(rawW, rawH) * 0.78);
+            grad.addColorStop(0, `rgba(192, 132, 252, ${(0.08 * envAlpha).toFixed(2)})`);
+            grad.addColorStop(0.62, `rgba(88, 28, 135, ${(0.28 * envAlpha).toFixed(2)})`);
+            grad.addColorStop(1, `rgba(17, 7, 36, ${(0.64 * envAlpha).toFixed(2)})`);
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, rawW, rawH);
+
+            // 幻境波纹环 + 破碎镜裂纹
+            ctx.globalAlpha = 0.75 * envAlpha;
+            for (let ri = 0; ri < 3; ri++) {
+                const rProg = (prog * 1.4 + ri * 0.33) % 1;
+                const rad = (0.14 + rProg * 0.42) * Math.min(rawW, rawH);
+                ctx.strokeStyle = ri % 2 === 0 ? 'rgba(232, 121, 249, 0.72)' : 'rgba(56, 189, 248, 0.65)';
+                ctx.lineWidth = 2.2 - ri * 0.4;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, rad * 1.18, rad * 0.82, Math.sin(prog * 8 + ri) * 0.25, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            const shardAngles = [0.22, 0.85, 1.62, 2.35, 3.12, 3.92, 4.78, 5.56];
+            for (let ki = 0; ki < shardAngles.length; ki++) {
+                const ang = shardAngles[ki] + prog * 0.18;
+                const innerR = Math.min(rawW, rawH) * (0.28 + (ki % 2) * 0.06);
+                const outerR = Math.max(rawW, rawH) * 0.72;
+                ctx.strokeStyle = ki % 2 === 0 ? 'rgba(244, 114, 182, 0.50)' : 'rgba(192, 132, 252, 0.45)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(ang) * innerR, cy + Math.sin(ang) * innerR);
+                const midR = (innerR + outerR) * 0.5;
+                ctx.lineTo(cx + Math.cos(ang + 0.05) * midR, cy + Math.sin(ang + 0.05) * midR);
+                ctx.lineTo(cx + Math.cos(ang - 0.03) * outerR, cy + Math.sin(ang - 0.03) * outerR);
+                ctx.stroke();
+            }
+
+            // 顶部幻术回溯标题条（高清 DOM 渲染）
+            const isSmallH = rawH <= 600;
+            queueScreenDomLabel(cx, isSmallH ? 42 : 62, '⟪ ILLUSION REWIND · 蜃影回溯 ⟫', {
+                color: '#f5d0fe',
+                size: isSmallH ? 12 : 15,
+                alpha: 0.96 * envAlpha
+            });
+            ctx.restore();
+        }
+
         if ((seraphimArena.terminalBannerTimer || 0) > 0 && seraphimArena.terminalBannerText && !isEditPreview) {
             const bt = seraphimArena.terminalBannerTimer;
             const alpha = Math.min(1, bt / 0.45);
             const isSmallH = rawH <= 600;
-            const boxW = Math.min(rawW - 32, isSmallH ? 310 : 380);
-            const boxH = isSmallH ? 30 : 36;
-            const bx = (rawW - boxW) * 0.5;
-            const by = isSmallH ? 48 : 66;
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = 'rgba(9, 13, 22, 0.90)';
-            ctx.fillRect(bx, by, boxW, boxH);
-            ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(bx, by, boxW, boxH);
-            ctx.fillStyle = '#38bdf8';
-            ctx.fillRect(bx, by, 5, boxH);
-            ctx.font = `bold ${isSmallH ? 12 : 14}px monospace, 'PingFang SC', 'Microsoft YaHei', sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#fef08a';
-            ctx.fillText(seraphimArena.terminalBannerText, bx + boxW * 0.5 + 2, by + boxH * 0.5);
-            ctx.restore();
+            queueScreenDomLabel(rawW * 0.5, isSmallH ? 63 : 84, seraphimArena.terminalBannerText, {
+                color: '#fef08a',
+                size: isSmallH ? 11 : 13,
+                alpha,
+                badge: 'wl-badge-seraphim'
+            });
         }
 
         if (hitVignetteTimer > 0 && !isEditPreview) {
@@ -49106,6 +50219,9 @@
                 ctx.restore();
             }
         }
+
+        // 统一刷新本帧全部局内高清 DOM 铭牌（NPC、木偶、状态层数、空投、横幅等）
+        flushWorldDomLabels(isEditPreview || gameState === 'START');
     }
 
     window.startPixelGame = function () {
@@ -49148,9 +50264,11 @@
         zombies = []; bullets = []; enemyProjectiles = []; thrownOrdance = []; pendingRadialWaves = []; pendingAirdropRewards = []; shopRevealQueue = []; currentShopRevealMode = 'default'; activeAirdropRevealItem = null; pendingShopContinuation = null;
         hazardZones = []; xpGems = []; goldCoins = []; medkits = []; shellCasings = [];
         particles = []; floatingTexts = []; lightningBolts = []; dodgeAfterimages = [];
+        if (typeof clearFloatingTextDomPool === 'function') clearFloatingTextDomPool();
         swordSlashEffects = []; sentryTurrets = []; suicideDrones = []; starlightSquirrels = [];
         groundDecals = []; hitStopTimer = 0; hitStopCooldown = 0; camPunchX = 0; camPunchY = 0; hitVignetteTimer = 0;
         if (typeof clearSeraphimArena === 'function') clearSeraphimArena(false);
+        if (typeof resetChronoRewindState === 'function') resetChronoRewindState();
         for (let oi = 0; oi < obstacles.length; oi++) { obstacles[oi].hitShakeTimer = 0; obstacles[oi].hitFlashTimer = 0; obstacles[oi].hitMarks = []; }
 
         const isBossRush = (selectedGameMode === 'boss_rush');
@@ -49201,7 +50319,7 @@
         updateGlobalFlowField(player.x, player.y, true);
 
         if (typeof geneAwakenBannerTimeout !== 'undefined' && geneAwakenBannerTimeout) { clearTimeout(geneAwakenBannerTimeout); geneAwakenBannerTimeout = null; }
-        ['mainMenuModal', 'modeSelectModal', 'difficultySelectModal', 'startModal', 'careerModal', 'careerBadgeDetailModal', 'codexModal', 'levelUpModal', 'waveShopModal', 'shopRevealModal', 'pauseModal', 'inGameConfirmModal', 'gameOverModal', 'bossAlertBanner', 'waveClearBanner', 'geneAwakenBanner', 'tavernDialogueModal', 'tavernStageModal', 'tavernRulesModal', 'btnActiveRelic', 'btnActiveRelic2', 'trainingSkillsModal', 'trainingShopModal', 'skillAimCancelZone', 'skillDragCancelHint'].forEach(id => {
+        ['mainMenuModal', 'modeSelectModal', 'difficultySelectModal', 'startModal', 'careerModal', 'careerBadgeDetailModal', 'codexModal', 'levelUpModal', 'waveShopModal', 'shopRevealModal', 'pauseModal', 'inGameConfirmModal', 'saveLoadModal', 'gameOverModal', 'bossAlertBanner', 'waveClearBanner', 'geneAwakenBanner', 'tavernDialogueModal', 'tavernStageModal', 'tavernRulesModal', 'btnActiveRelic', 'btnActiveRelic2', 'trainingSkillsModal', 'trainingShopModal', 'skillAimCancelZone', 'skillDragCancelHint'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
         });
@@ -50323,9 +51441,19 @@
             }
             renderPlayer12StatsGrid('pauseStatsBox', false);
             renderOrderedSkillsHUD();
+            const pauseSlBtn = document.getElementById('btnPauseOpenSL');
+            if (pauseSlBtn) {
+                const canSL = Boolean(waveState && (waveState.mode === 'endless' || waveState.mode === 'boss_rush'));
+                pauseSlBtn.classList.toggle('hidden', !canSL);
+            }
             document.getElementById('pauseModal').classList.remove('hidden');
             resetScrollbarsIn('pauseModal');
         } else if (gameState === 'PAUSED') {
+            const slModalEl = document.getElementById('saveLoadModal');
+            if (slModalEl && !slModalEl.classList.contains('hidden')) {
+                window.closeSaveLoadModal();
+                return;
+            }
             const confirmModalEl = document.getElementById('inGameConfirmModal');
             if (confirmModalEl && !confirmModalEl.classList.contains('hidden')) {
                 confirmModalEl.classList.add('hidden');
@@ -50581,9 +51709,11 @@
         bullets = []; enemyProjectiles = []; thrownOrdance = []; pendingRadialWaves = []; pendingAirdropRewards = []; shopRevealQueue = []; currentShopRevealMode = 'default'; activeAirdropRevealItem = null; pendingShopContinuation = null;
         hazardZones = []; xpGems = []; goldCoins = []; medkits = []; shellCasings = [];
         particles = []; floatingTexts = []; lightningBolts = []; dodgeAfterimages = [];
+        if (typeof clearFloatingTextDomPool === 'function') clearFloatingTextDomPool();
         swordSlashEffects = []; sentryTurrets = []; suicideDrones = []; starlightSquirrels = [];
         groundDecals = []; hitStopTimer = 0; hitStopCooldown = 0; camPunchX = 0; camPunchY = 0; hitVignetteTimer = 0;
         if (typeof clearSeraphimArena === 'function') clearSeraphimArena(false);
+        if (typeof resetChronoRewindState === 'function') resetChronoRewindState();
         for (let oi = 0; oi < obstacles.length; oi++) { obstacles[oi].hitShakeTimer = 0; obstacles[oi].hitFlashTimer = 0; obstacles[oi].hitMarks = []; }
 
         waveState = deepCloneSnapshotData(waveStartSnapshot.waveState);
@@ -50646,7 +51776,7 @@
         postUpgradeFreezeTimer = 0.45;
         if (typeof resetMysteryTavernState === 'function') resetMysteryTavernState();
 
-        ['gameOverModal', 'levelUpModal', 'waveShopModal', 'shopRevealModal', 'pauseModal', 'inGameConfirmModal', 'gameOverModal', 'bossAlertBanner', 'waveClearBanner', 'geneAwakenBanner', 'tavernDialogueModal', 'tavernStageModal', 'tavernRulesModal'].forEach(id => {
+        ['gameOverModal', 'levelUpModal', 'waveShopModal', 'shopRevealModal', 'pauseModal', 'inGameConfirmModal', 'saveLoadModal', 'bossAlertBanner', 'waveClearBanner', 'geneAwakenBanner', 'tavernDialogueModal', 'tavernStageModal', 'tavernRulesModal'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
         });
@@ -50781,26 +51911,47 @@
             if (e.code === 'Digit2' || e.code === 'Numpad2') selectSkillUpgrade(1);
             if (e.code === 'Digit3' || e.code === 'Numpad3') selectSkillUpgrade(2);
             if (e.code === 'Digit4' || e.code === 'Numpad4') selectSkillUpgrade(3);
-        } else if (gameState === 'PAUSED') {
-            const confirmModalEl = document.getElementById('inGameConfirmModal');
-            const skillsModalEl = document.getElementById('trainingSkillsModal');
-            const shopModalEl = document.getElementById('trainingShopModal');
-            const startModalEl = document.getElementById('startModal');
-            if (confirmModalEl && !confirmModalEl.classList.contains('hidden')) {
-                if (e.code === 'Escape') { e.preventDefault(); window.cancelInGameConfirm(); }
-            } else if (skillsModalEl && !skillsModalEl.classList.contains('hidden')) {
-                if (e.code === 'Escape') { e.preventDefault(); window.closeTrainingSkillsModal(); }
-            } else if (shopModalEl && !shopModalEl.classList.contains('hidden')) {
-                if (e.code === 'Escape') { e.preventDefault(); window.closeTrainingShopModal(); }
-            } else if (window.__trainingHeroSwitchPending && startModalEl && !startModalEl.classList.contains('hidden')) {
-                if (e.code === 'Escape') {
+        } else if (e.code === 'Escape') {
+            const slModalEl = document.getElementById('saveLoadModal');
+            if (slModalEl && !slModalEl.classList.contains('hidden')) {
+                e.preventDefault();
+                if (typeof window.closeSaveLoadModal === 'function') window.closeSaveLoadModal();
+                return;
+            }
+            if (gameState === 'PAUSED') {
+                const confirmModalEl = document.getElementById('inGameConfirmModal');
+                const skillsModalEl = document.getElementById('trainingSkillsModal');
+                const shopModalEl = document.getElementById('trainingShopModal');
+                const startModalEl = document.getElementById('startModal');
+                if (confirmModalEl && !confirmModalEl.classList.contains('hidden')) {
+                    e.preventDefault(); window.cancelInGameConfirm();
+                } else if (skillsModalEl && !skillsModalEl.classList.contains('hidden')) {
+                    e.preventDefault(); window.closeTrainingSkillsModal();
+                } else if (shopModalEl && !shopModalEl.classList.contains('hidden')) {
+                    e.preventDefault(); window.closeTrainingShopModal();
+                } else if (window.__trainingHeroSwitchPending && startModalEl && !startModalEl.classList.contains('hidden')) {
                     e.preventDefault();
                     window.__trainingHeroSwitchPending = false;
                     startModalEl.classList.add('hidden');
                     gameState = 'PLAYING';
                     lastFrameTime = performance.now();
+                } else {
+                    window.togglePauseGame();
                 }
-            } else if (e.code === 'Escape' || e.code === 'KeyP') {
+            }
+        } else if (gameState === 'PAUSED' && e.code === 'KeyP') {
+            const confirmModalEl = document.getElementById('inGameConfirmModal');
+            const skillsModalEl = document.getElementById('trainingSkillsModal');
+            const shopModalEl = document.getElementById('trainingShopModal');
+            const startModalEl = document.getElementById('startModal');
+            const slModalEl = document.getElementById('saveLoadModal');
+            if (
+                (!slModalEl || slModalEl.classList.contains('hidden')) &&
+                (!confirmModalEl || confirmModalEl.classList.contains('hidden')) &&
+                (!skillsModalEl || skillsModalEl.classList.contains('hidden')) &&
+                (!shopModalEl || shopModalEl.classList.contains('hidden')) &&
+                !(window.__trainingHeroSwitchPending && startModalEl && !startModalEl.classList.contains('hidden'))
+            ) {
                 window.togglePauseGame();
             }
         }
@@ -51286,19 +52437,14 @@
         }
         ctx.globalAlpha = 1;
 
-        // 精致小名牌
+        // 精致高清名牌（走原生 DOM 铭牌层，手机端清晰锐利）
         const tagY = ky - spr.height * 0.5 - 16;
-        ctx.font = "bold 11px 'PingFang SC', 'Microsoft YaHei', sans-serif";
-        ctx.textAlign = 'center';
-        const label = '神秘酒馆老板';
-        const tw = ctx.measureText(label).width + 12;
-        ctx.fillStyle = 'rgba(20, 11, 7, 0.88)';
-        ctx.fillRect(kx - tw * 0.5, tagY - 11, tw, 15);
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(kx - tw * 0.5, tagY - 11, tw, 15);
-        ctx.fillStyle = '#fde68a';
-        ctx.fillText(label, kx, tagY);
+        queueWorldDomLabel(kx, tagY, '神秘酒馆老板', {
+            color: '#fde68a',
+            size: 10.5,
+            minSize: 7.5,
+            badge: 'wl-badge-tavern'
+        });
         ctx.restore();
     }
 
@@ -51518,8 +52664,8 @@
             if (el) el.classList.add('hidden');
         });
         resetMysteryTavernState();
-        // 烈酒随身壶：每次至少玩过 1 次酒馆游戏并离开时，永久 +1 攻击力、+1.5% 暴击率
-        if (playedAny && player && player.trinkets && (player.trinkets.trinket_tavern_flask || 0) > 0) {
+        // 烈酒随身壶：离开酒馆即触发（不论是否游玩），永久 +1 攻击力、+1.5% 暴击率
+        if (player && player.trinkets && (player.trinkets.trinket_tavern_flask || 0) > 0) {
             player.statBonuses.flatDamage = round1((player.statBonuses.flatDamage || 0) + 1);
             player.statBonuses.critRatePct = round1((player.statBonuses.critRatePct || 0) + 1.5);
             getPlayerStats(player);
@@ -52975,7 +54121,8 @@
             updatePerfMonitorHUD(now);
             sfx.updateBgm(gameState, zombies, waveState);
             if (gameState === 'PLAYING' && player) {
-                if (postUpgradeFreezeTimer > 0) postUpgradeFreezeTimer = Math.max(0, postUpgradeFreezeTimer - dt);
+                if (chronoRewindFx) updateChronoRewindSequence(dt);
+                else if (postUpgradeFreezeTimer > 0) postUpgradeFreezeTimer = Math.max(0, postUpgradeFreezeTimer - dt);
                 else if (hitStopTimer > 0) hitStopTimer = Math.max(0, hitStopTimer - dt);
                 else updateGame(dt);
             } else if (gameState === 'TAVERN_INTRO' && player) {
