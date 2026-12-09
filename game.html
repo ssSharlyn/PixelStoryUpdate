@@ -15885,7 +15885,7 @@
             "oAAAAAAAAAAAAo",
             ".oooooooooooo.",
             ".............."
-        ], desc: '经验获取+8%，最大生命+5。【唯一】离开黑市时，若本轮未刷新过商店，立即获得当前升级所需40%的经验值。', onBuy(p) { p.statBonuses.xpGainPct = round1((p.statBonuses.xpGainPct || 0) + 8); addPlayerMaxHpBonus(p, 5); } },
+        ], desc: '经验获取+8%，最大生命+5。【唯一】离开黑市时，若本轮未刷新过商店，立即获得当前升至下一级所需的全部经验值（直接升1级）。', onBuy(p) { p.statBonuses.xpGainPct = round1((p.statBonuses.xpGainPct || 0) + 8); addPlayerMaxHpBonus(p, 5); } },
         { id: 'trinket_smuggler_blindbox', name: '走私盲盒', rarity: 2, baseCost: 54, maxStacks: 2, iconMatrix: [
             "....oo..oo....",
             "...oYYooYYo...",
@@ -22066,24 +22066,24 @@
         const stats = getPlayerStats(player), chainMaxDist = 160, stepInterval = 0.22;
         let nextTarget = null;
         if (vs.strikesLeft === vs.totalStrikes) {
-            if (vs.currentTarget && vs.currentTarget.hp > 0 && !vs.currentTarget.isHidden) nextTarget = vs.currentTarget;
+            if (isEnemyTargetable(vs.currentTarget)) nextTarget = vs.currentTarget;
         } else {
             const lastT = vs.currentTarget;
             const refX = lastT ? lastT.x : (vs.lastAnchorX ?? player.x), refY = lastT ? lastT.y : (vs.lastAnchorY ?? player.y);
             let minDist = Infinity;
             for (let i = 0; i < zombies.length; i++) {
                 const z = zombies[i];
-                if (!z || z.hp <= 0 || z.isHidden || vs.visitedIds.has(z.uid)) continue;
+                if (!isEnemyTargetable(z) || vs.visitedIds.has(z.uid)) continue;
                 const d = Math.hypot(z.x - refX, z.y - refY);
                 if (d <= chainMaxDist && d < minDist) { minDist = d; nextTarget = z; }
             }
             if (!nextTarget) {
-                if (lastT && lastT.hp > 0 && !lastT.isHidden) nextTarget = lastT;
+                if (isEnemyTargetable(lastT)) nextTarget = lastT;
                 else {
                     let bestFallback = null, bestD = Infinity;
                     for (let i = 0; i < zombies.length; i++) {
                         const z = zombies[i];
-                        if (!z || z.hp <= 0 || z.isHidden) continue;
+                        if (!isEnemyTargetable(z)) continue;
                         const d = Math.hypot(z.x - refX, z.y - refY);
                         if (d <= chainMaxDist && d < bestD) { bestD = d; bestFallback = z; }
                     }
@@ -22124,7 +22124,7 @@
 
         if (vs.strikesLeft > 0 && nextTarget.hp <= 0) {
             const refX = vs.lastAnchorX, refY = vs.lastAnchorY;
-            const hasMoreNearby = zombies.some(z => z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - refX, z.y - refY) <= chainMaxDist);
+            const hasMoreNearby = zombies.some(z => isEnemyTargetable(z) && Math.hypot(z.x - refX, z.y - refY) <= chainMaxDist);
             if (!hasMoreNearby) {
                 finishSakuraShadowStrike();
                 if (levelUpState.pendingLevels > 0 && gameState === 'PLAYING') triggerLevelUpCelebration(false);
@@ -22381,6 +22381,12 @@
         player.grenadeCdTimer = Math.max(player.sniperSkillCastCdTimer || 0, (player.sniperSkillCharges <= 0) ? Math.max(0, player.sniperSkillChargeTimer) : 0);
     }
 
+    function isEnemyTargetable(z) {
+        if (!z || z.hp <= 0 || z.isHidden) return false;
+        if (z.isSeraphimBoss && (z.seraphimPhaseTransitioning || z.seraphimAirborne)) return false;
+        return true;
+    }
+
     function findLingxiUltPriorityTarget() {
         if (!player) return null;
         let bestZ = null;
@@ -22390,7 +22396,7 @@
         let bestDist = Infinity;
         for (let i = 0; i < zombies.length; i++) {
             const z = zombies[i];
-            if (!z || z.hp <= 0 || z.isHidden) continue;
+            if (!isEnemyTargetable(z)) continue;
             // 优先级：Boss（无论血量多少永远最优先=3） > 精英/招魂方尖碑（=2） > 普通丧尸（=1）
             // 同优先级下：当前血量最多者优先；血量相同时最大生命更高或距离更近者优先
             const tier = z.isBoss ? 3 : ((z.isElite || z.kind === 'void_obelisk') ? 2 : 1);
@@ -22495,7 +22501,7 @@
         let anyHeavyImpact = false;
         for (let i = 0; i < snap.length; i++) {
             const z = snap[i];
-            if (!z || z.hp <= 0 || z.isHidden) continue;
+            if (!isEnemyTargetable(z)) continue;
             const dx = z.x - startX, dy = z.y - startY;
             const proj = dx * ux + dy * uy;
             const perp = Math.abs(dx * (-uy) + dy * ux);
@@ -22562,7 +22568,7 @@
         let best = null, bestScore = -1e9;
         for (let i = 0; i < zombies.length; i++) {
             const z = zombies[i];
-            if (!z || z.hp <= 0 || z.isHidden) continue;
+            if (!isEnemyTargetable(z)) continue;
             const d = Math.hypot(z.x - player.x, z.y - player.y);
             if (d > maxRange) continue;
             const prio = z.isBoss ? 300 : (z.isElite ? 160 : 0);
@@ -22578,7 +22584,7 @@
         let bestAny = null, bestAnyScore = -1e9;
         for (let i = 0; i < zombies.length; i++) {
             const z = zombies[i];
-            if (!z || z.hp <= 0 || z.isHidden) continue;
+            if (!isEnemyTargetable(z)) continue;
             const dx = z.x - player.x, dy = z.y - player.y;
             const d = Math.hypot(dx, dy);
             if (d > maxRange) continue;
@@ -23121,7 +23127,7 @@
         // 6. 流畅扑咬三段式动作（蓄力蓄势 -> 凌厉飞扑命中 -> 落地收势）
         if (wolf.state === 'pounce_windup') {
             wolf.stateTimer += dt;
-            const tgt = zombies.find(z => z && z.hp > 0 && !z.isHidden && z.uid === wolf.targetUid);
+            const tgt = zombies.find(z => isEnemyTargetable(z) && z.uid === wolf.targetUid);
             if (!tgt) { wolf.state = 'follow'; wolf.jumpZ = 0; return; }
             const ang = Math.atan2(tgt.y - wolf.y, tgt.x - wolf.x);
             wolf.aimAngle = ang;
@@ -23158,13 +23164,13 @@
 
             if (!wolf.lungeDidHit && t >= 0.68) {
                 wolf.lungeDidHit = true;
-                let tgt = zombies.find(z => z && z.hp > 0 && !z.isHidden && z.uid === wolf.targetUid);
+                let tgt = zombies.find(z => isEnemyTargetable(z) && z.uid === wolf.targetUid);
                 if (!tgt) {
                     // 若目标瞬间死亡，顺势扑咬落点 64px 内最近敌人
                     let bestD = 64;
                     for (let i = 0; i < zombies.length; i++) {
                         const z = zombies[i];
-                        if (z && z.hp > 0 && !z.isHidden) {
+                        if (isEnemyTargetable(z)) {
                             const d = Math.hypot(z.x - wolf.x, z.y - wolf.y);
                             if (d < bestD) { bestD = d; tgt = z; }
                         }
@@ -24086,7 +24092,7 @@
             const orbRawDmg = round1(stats.damage * (stats.hmOrbDmgMult || 1.05));
             const sharedHitCounts = {};
             const nearbyTargets = zombies
-                .filter(z => z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - player.x, z.y - player.y) <= 520)
+                .filter(z => isEnemyTargetable(z) && Math.hypot(z.x - player.x, z.y - player.y) <= 520)
                 .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
 
             if (sfx && typeof sfx.homuraOrbCast === 'function') sfx.homuraOrbCast();
@@ -24401,7 +24407,7 @@
             if (aimOverride && aimOverride.targetUid != null) {
                 for (let i = 0; i < zombies.length; i++) {
                     const z = zombies[i];
-                    if (z && z.uid === aimOverride.targetUid && z.hp > 0 && !z.isHidden && Math.hypot(z.x - player.x, z.y - player.y) <= searchMax + 28) {
+                    if (isEnemyTargetable(z) && z.uid === aimOverride.targetUid && Math.hypot(z.x - player.x, z.y - player.y) <= searchMax + 28) {
                         nearest = z;
                         break;
                     }
@@ -24410,7 +24416,7 @@
             if (!nearest) {
                 for (let i = 0; i < zombies.length; i++) {
                     const z = zombies[i];
-                    if (!z || z.hp <= 0 || z.isHidden) continue;
+                    if (!isEnemyTargetable(z)) continue;
                     const d = Math.hypot(z.x - player.x, z.y - player.y);
                     if (d <= searchMax && d < minDist) { minDist = d; nearest = z; }
                 }
@@ -24802,7 +24808,7 @@
         const rawDmg = round1((12 + lv * 4) + stats.damage * (0.20 + lv * 0.08));
         const sharedHitCounts = {};
         const nearbyTargets = zombies
-            .filter(z => z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - player.x, z.y - player.y) <= 580)
+            .filter(z => isEnemyTargetable(z) && Math.hypot(z.x - player.x, z.y - player.y) <= 580)
             .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
         const flavors = ['fire', 'frost', 'arcane'];
 
@@ -24922,7 +24928,7 @@
 
     // 统一火星印记叠加与递增概率引燃（10%/25%/45%/70%/100%，单目标0.2s内置冷却；灼烧持续5秒结束后自动熄灭清空）
     function applyBurnMarkStack(z, count = 1, ignoreIcd = false, skipDeflag = false, triggerNormalElem = false) {
-        if (!player || !z || z.hp <= 0 || z.isHidden) return false;
+        if (!player || !isEnemyTargetable(z)) return false;
         if ((z.burnActiveTimer || 0) > 0) return false;
         if (!ignoreIcd && (globalTime - (z.lastBurnStackTime || -10) < 0.20)) return false;
         z.lastBurnStackTime = globalTime;
@@ -24995,7 +25001,7 @@
         spawnPixelParticles(hitZombie.x, hitZombie.y, '#38bdf8', 8, 130, 3, 0.25);
         const snap = zombies.slice();
         const nearby = snap
-            .filter(z => z && z.hp > 0 && !z.isHidden && z.uid !== hitZombie.uid && (Math.hypot(z.x - hitZombie.x, z.y - hitZombie.y) - z.radius) <= arcSearchRadius)
+            .filter(z => isEnemyTargetable(z) && z.uid !== hitZombie.uid && (Math.hypot(z.x - hitZombie.x, z.y - hitZombie.y) - z.radius) <= arcSearchRadius)
             .sort((a, b) => Math.hypot(a.x - hitZombie.x, a.y - hitZombie.y) - Math.hypot(b.x - hitZombie.x, b.y - hitZombie.y))
             .slice(0, maxBounceTargets);
         let prevX = hitZombie.x, prevY = hitZombie.y;
@@ -25848,24 +25854,44 @@
         return { len: effLen, blocked };
     }
 
+    function breakVoidBossObeliskShield(boss) {
+        if (!boss) return;
+        const wasAirborne = (boss.jumpHeight || 0) > 0 || boss.actionState === 'bone_prison_leap';
+        boss.voidShieldActive = false;
+        boss.stunTimer = Math.max(boss.stunTimer || 0, 3.0);
+        boss.actionState = 'chase';
+        boss.stateTimer = 0;
+        boss.skillCd = 3.5;
+        boss.jumpHeight = 0;
+        boss.isHidden = false;
+        boss.x = clampVal(boss.x, -HALF_MAP + 80, HALF_MAP - 80);
+        boss.y = clampVal(boss.y, -HALF_MAP + 80, HALF_MAP - 80);
+        for (let obIdx = 0; obIdx < obstacles.length; obIdx++) {
+            const col = resolveCircleRectCollision(boss.x, boss.y, boss.radius || 30, obstacles[obIdx]);
+            if (col) {
+                boss.x = clampVal(boss.x + col.nx * (col.overlap + 6), -HALF_MAP + 80, HALF_MAP - 80);
+                boss.y = clampVal(boss.y + col.ny * (col.overlap + 6), -HALF_MAP + 80, HALF_MAP - 80);
+            }
+        }
+        for (let k = hazardZones.length - 1; k >= 0; k--) {
+            const hz = hazardZones[k];
+            if (!hz) continue;
+            if ((hz.type === 'void_cross_laser' && hz.bossUid === boss.uid) || (hz.type === 'void_bone_prison_slam' && (hz.bossUid === boss.uid || wasAirborne))) {
+                hazardZones.splice(k, 1);
+            }
+        }
+        sfx.explosion(); screenShake = Math.max(screenShake, 10);
+        spawnPixelParticles(boss.x, boss.y, '#e879f9', 28, 220, 5, 0.45);
+        spawnFloatingText(boss.x, boss.y - 48, '方尖碑全破! 护盾粉碎 · 首领晕眩3秒!', '#38bdf8', 15, -42);
+    }
+
     function updateBossAI(boss, dt) {
         if (boss.isVoidBoss) {
             const scale = getBossDamageScale(boss.kind), tPos = getPlayerTrackingPos(), distToPlayer = Math.hypot(tPos.x - boss.x, tPos.y - boss.y);
             if (boss.voidShieldActive) {
                 const aliveObelisks = zombies.filter(z => z && z.hp > 0 && z.kind === 'void_obelisk' && z.parentBossUid === boss.uid);
                 if (aliveObelisks.length === 0) {
-                    boss.voidShieldActive = false;
-                    boss.stunTimer = Math.max(boss.stunTimer || 0, 3.0);
-                    boss.actionState = 'chase';
-                    boss.skillCd = 3.5;
-                    for (let k = hazardZones.length - 1; k >= 0; k--) {
-                        if (hazardZones[k].type === 'void_cross_laser' && hazardZones[k].bossUid === boss.uid) {
-                            hazardZones.splice(k, 1);
-                        }
-                    }
-                    sfx.explosion(); screenShake = Math.max(screenShake, 10);
-                    spawnPixelParticles(boss.x, boss.y, '#e879f9', 28, 220, 5, 0.45);
-                    spawnFloatingText(boss.x, boss.y - 48, '方尖碑全破! 护盾粉碎 · 首领晕眩3秒!', '#38bdf8', 15, -42);
+                    breakVoidBossObeliskShield(boss);
                     return;
                 }
             }
@@ -25887,6 +25913,7 @@
             }
             if (boss.freezeTimer > 0 && boss.actionState === 'chase' && !boss.pendingObeliskSummon) return;
             if (boss.actionState === 'chase') {
+                if ((boss.jumpHeight || 0) > 0) boss.jumpHeight = 0;
                 boss.skillCd = Math.max(0, boss.skillCd - dt);
                 boss.outOfRangeTimer = distToPlayer > 400 ? (boss.outOfRangeTimer || 0) + dt : 0;
                 const forcePrisonLeap = (boss.outOfRangeTimer || 0) >= 6.5;
@@ -25979,7 +26006,7 @@
                         boss.slamTargetX = clampVal(tPos.x, -HALF_MAP + 85, HALF_MAP - 85);
                         boss.slamTargetY = clampVal(tPos.y, -HALF_MAP + 85, HALF_MAP - 85);
                         boss.currentSlamDuration = 0.95;
-                        const prisonHz = { type: 'void_bone_prison_slam', x: boss.slamTargetX, y: boss.slamTargetY, radius: 108, gapAngle: Math.random() * Math.PI * 2, timer: 0, duration: 0.95, playerDamage: round1(42 * scale) };
+                        const prisonHz = { type: 'void_bone_prison_slam', bossUid: boss.uid, x: boss.slamTargetX, y: boss.slamTargetY, radius: 108, gapAngle: Math.random() * Math.PI * 2, timer: 0, duration: 0.95, playerDamage: round1(42 * scale) };
                         hazardZones.push(prisonHz);
                         pushNonBossZombiesOutOfBonePrison(prisonHz.x, prisonHz.y, prisonHz.radius, 16, 18, true);
                         sfx.bossAlert();
@@ -26366,6 +26393,15 @@
         boss.p2AscShieldDone = false;
         boss.p2AscTrailTick = 0;
         boss.seraphimAirborne = true;
+        if (player && player.yomiSkillState && player.yomiSkillState.active && player.yomiSkillState.targetUid === boss.uid) {
+            boss.deathMarkTimer = 0;
+            player.yomiSkillState.active = false;
+            player.yomiSkillState.timer = 0;
+            player.yomiSkillState.targetUid = null;
+        }
+        if (typeof skillAimState !== 'undefined' && skillAimState && skillAimState.lockedTargetUid === boss.uid) {
+            skillAimState.lockedTargetUid = null;
+        }
         boss.actionState = 'p2_ascend_anim';
         boss.stateTimer = boss.p2AscTotalDur;
         boss.p2AscendStage = ascendStage;
@@ -27875,10 +27911,10 @@
     function triggerClosedCalcShopExitXp(p) {
         if (!p || !p.trinkets || (p.trinkets.trinket_closed_calc || 0) <= 0) return;
         if ((waveState.shopRerollCount || 0) !== 0) return;
-        const xpGain = Math.max(1, round2(p.xpNext * 0.40));
+        const xpGain = Math.max(1, round2(p.xpNext || getXpRequired(p.level || 1)));
         hazardZones.push({ type: 'closed_calc_xp_fx', x: p.x, y: p.y, radius: 44, timer: 0, duration: 0.68 });
         spawnPixelParticles(p.x, p.y - 8, '#34d399', 14, 130, 3.5, 0.35);
-        spawnFloatingText(p.x, p.y - 56, `闭门演算仪: 未D牌奖励 +${fmt1(xpGain)} 经验(40%)!`, '#34d399', 13, -44);
+        spawnFloatingText(p.x, p.y - 56, `闭门演算仪: 未D牌奖励 +${fmt1(xpGain)} 经验(直接升1级)!`, '#34d399', 13, -44);
         grantRawPlayerXpAmount(p, xpGain);
     }
 
@@ -28330,7 +28366,7 @@
             }
         }
 
-        // 四档固定金币掉落率表（T0召唤/分裂子体0% | T1基础怪15%掉1G | T2特殊怪32%掉1G | T3精英怪100%必掉2G（高压潮/狂暴精英4G） | T4首领25+wave*3）
+        // 四档固定金币掉落率表（T0召唤/分裂子体0% | T1基础怪22%掉1G | T2特殊怪42%掉1G | T3精英怪100%必掉3G（高压潮/狂暴精英6G） | T4首领25+wave*3）
         const curStats = player ? getPlayerStats(player) : { harvest: 0 };
         let autoGoldGain = 0;
         if (z.isMinion || isBossRushExtremeMode()) {
@@ -28339,10 +28375,10 @@
             const effBossWave = (waveState && waveState.mode === 'boss_rush') ? (Math.max(1, waveState.wave || 1) * 4) : (waveState.wave || 1);
             autoGoldGain = 25 + effBossWave * 3;
         } else if (z.kind === 'exploder' || z.kind === 'splitter') {
-            if (Math.random() < 0.32) autoGoldGain = 1;
+            if (Math.random() < 0.42) autoGoldGain = 1;
         } else if (z.isElite) {
-            autoGoldGain = (z.isBerserkElite || (waveState && waveState.isEliteSurge)) ? 4 : 2;
-        } else if (Math.random() < 0.15) {
+            autoGoldGain = (z.isBerserkElite || (waveState && waveState.isEliteSurge)) ? 6 : 3;
+        } else if (Math.random() < 0.22) {
             autoGoldGain = 1;
         }
         if (autoGoldGain > 0 && player) {
@@ -28773,9 +28809,9 @@
             updateHUD(true);
             return;
         }
-        // 补足常态每 4 波等效经济（Boss 击破已掉落等效波次 Boss 币 37/49/61/73G，此处补足其余清怪+全歼赏金，合计 240/325/410/495G）
-        const stageBountyTable = [203, 276, 349, 422];
-        const stageBounty = stageBountyTable[Math.min(stageBountyTable.length - 1, completedStage - 1)] || 240;
+        // 补足常态每 4 波等效经济（配合新波次赏金与杀怪掉率上调，合计等效 4 波总收入）
+        const stageBountyTable = [270, 385, 505, 630];
+        const stageBounty = stageBountyTable[Math.min(stageBountyTable.length - 1, completedStage - 1)] || 270;
         if (player) {
             player.bailoutUsedThisWave = false;
             player.detectorHealThisWave = 0;
@@ -28818,7 +28854,7 @@
             player.pacemakerUsedThisWave = false;
             player.tavernPotionLockedThisWave = false;
             settleWaveContractsOnWaveEnd(player);
-            const clearBounty = Math.floor(13.5 + completedWave * 1.5);
+            const clearBounty = Math.floor(20 + completedWave * 4.5);
             player.gold = Math.floor((player.gold || 0) + clearBounty);
             spawnFloatingText(player.x, player.y - 34, `波次全歼赏金 +${clearBounty}G`, '#facc15', 14, -38);
         }
@@ -28853,14 +28889,14 @@
     }
 
     function getShopWaveInflationMult() {
-        // 首领挑战按等效波次（B1~B5 对应常态 W4/W8/W12/W16/W20 -> 1.10x/1.30x/1.50x/1.70x/1.90x）同步通胀
+        // 首领挑战按等效波次同步温和通胀（每等效波 +3.5%）
         if (waveState && waveState.mode === 'boss_rush') {
             const eqWave = Math.max(1, Number(waveState.wave) || 1) * 4;
-            return 1 + 0.05 * Math.max(0, eqWave - 2);
+            return 1 + 0.035 * Math.max(0, eqWave - 2);
         }
-        // 进店时 waveState.wave 已推进为下一波（如第1波通关进店时 wave=2），因此以已完成波次计算每波 +5% 温和通胀（第1波进店为 1.00x）
+        // 进店时 waveState.wave 已推进为下一波（如第1波通关进店时 wave=2），以已完成波次计算每波 +3.5% 温和通胀（第1波进店为 1.00x）
         const shopIdx = Math.max(0, (waveState.wave || 2) - 2);
-        return 1 + 0.05 * shopIdx;
+        return 1 + 0.035 * shopIdx;
     }
 
     function getShopFreeRerollAllowance() {
@@ -28879,7 +28915,234 @@
         return Math.max(1, Math.round(baseRaw * Math.max(0.1, 1 - discountPct)));
     }
 
-    function generateRelicOffer(level, luck) {
+    // ==================== 流派标签体系、续航保护与黑市/选卡软加权引擎 ====================
+    const HERO_INNATE_SYNERGY_TAGS = {
+        rinne:    { atk: 1.5, crit: 1.2, skill: 0.8 },
+        chinatsu: { atk: 1.3, tank: 1.3, crit: 0.7 },
+        sakura:   { melee: 1.6, crit: 1.4, atk: 1.0 },
+        yomi:     { melee: 1.4, skill: 1.3, crit: 1.1 },
+        xinglan:  { skill: 1.5, atk: 1.2, crit: 0.9 },
+        lingxi:   { crit: 1.7, atk: 1.4 },
+        kuroha:   { atk: 1.4, skill: 1.3, crit: 0.9 },
+        kohaku:   { summon: 1.8, atk: 1.0, melee: 0.7 },
+        homura:   { elem: 1.8, status: 1.5, skill: 1.3 },
+        aurelia:  { tank: 1.8, melee: 1.4, skill: 1.0 }
+    };
+
+    const RELIC_SYNERGY_TAGS = {
+        relic_magnet_storm:     ['elem', 'skill', 'econ'],
+        relic_radial_core:      ['atk', 'skill'],
+        relic_frost_nova:       ['elem', 'status', 'tank'],
+        relic_rocket_pod:       ['atk', 'skill'],
+        relic_sentry_turret:    ['summon', 'elem', 'atk'],
+        relic_nano_field:       ['atk', 'crit'],
+        relic_black_hole:       ['skill', 'elem'],
+        relic_med_beacon:       ['sustain', 'summon', 'tank'],
+        relic_phase_blink:      ['melee', 'skill', 'tank'],
+        relic_pulse_aegis:      ['tank', 'skill'],
+        relic_suicide_drones:   ['skill', 'atk'],
+        relic_fission_catalyst: ['elem', 'status', 'skill'],
+        relic_titan_serum:      ['tank', 'sustain', 'melee']
+    };
+
+    const STAT_SYNERGY_TAGS = {
+        damage_up:    ['atk', 'melee', 'summon'],
+        fire_rate:    ['atk', 'summon', 'elem'],
+        crit_rate:    ['crit', 'atk'],
+        crit_dmg:     ['crit'],
+        max_hp:       ['tank'],
+        armor:        ['tank'],
+        hp_regen:     ['sustain', 'tank'],
+        lifesteal:    ['sustain', 'atk'],
+        dodge_chance: ['tank', 'melee'],
+        move_speed:   ['melee', 'tank', 'atk'],
+        attack_range: ['atk', 'crit'],
+        luck_up:      ['econ', 'crit'],
+        harvest_up:   ['econ']
+    };
+
+    const TRINKET_SYNERGY_OVERRIDES = {
+        trinket_auto_drone:          ['summon', 'atk'],
+        trinket_starlight_squirrel:  ['summon', 'econ'],
+        trinket_piezo_core:          ['elem', 'atk'],
+        trinket_plague_flask:        ['elem', 'status', 'skill'],
+        trinket_status_amp:          ['elem', 'status', 'skill'],
+        trinket_omni_elem_core:      ['elem', 'status', 'atk'],
+        trinket_arcane_prism:        ['crit', 'skill'],
+        trinket_quantum_watch:       ['skill'],
+        trinket_exec_mark:           ['crit', 'skill'],
+        trinket_inf_edge:            ['crit', 'atk'],
+        trinket_gale_rotor:          ['crit', 'atk'],
+        trinket_blood_chalice:       ['sustain', 'tank'],
+        trinket_ember_lungs:         ['sustain', 'tank'],
+        trinket_immortal_mycelium:   ['sustain', 'tank'],
+        trinket_crimson_pact:        ['sustain', 'atk'],
+        trinket_crimson_chalice:     ['sustain', 'tank'],
+        trinket_fury_bloodstone:     ['sustain', 'atk'],
+        trinket_vamp_fang:           ['sustain', 'atk'],
+        trinket_crimson_fang:        ['sustain', 'atk'],
+        trinket_coagulant_badge:     ['sustain', 'atk'],
+        trinket_bat_cufflink:        ['sustain', 'atk'],
+        trinket_bio_infusion_pump:   ['sustain', 'skill'],
+        trinket_pacemaker:           ['sustain', 'tank'],
+        trinket_clean_bandage:       ['sustain', 'tank'],
+        trinket_herbal_sachet:       ['sustain', 'tank'],
+        trinket_active_dressing:     ['sustain', 'tank'],
+        trinket_regen_plating:       ['sustain', 'tank'],
+        trinket_bio_gel_core:        ['sustain', 'tank'],
+        trinket_absolute_bulwark:    ['tank'],
+        trinket_titan_heart:         ['tank', 'sustain'],
+        trinket_sunfire:             ['tank', 'elem', 'melee'],
+        trinket_crystal_shield:      ['tank'],
+        trinket_shield_resonance:    ['tank', 'atk'],
+        trinket_phantom_husk:        ['tank', 'melee'],
+        trinket_fate_wheel:          ['crit', 'econ'],
+        trinket_mercenary_gun:       ['econ', 'atk'],
+        trinket_bailout_policy:      ['econ', 'tank'],
+        trinket_giant_slayer:        ['atk'],
+        trinket_mirror_printer:      ['econ'],
+        trinket_closed_calc:         ['econ', 'tank'],
+        trinket_smuggler_blindbox:   ['econ'],
+        trinket_gene_capsule:        ['econ'],
+        trinket_relic_upgrader:      ['skill'],
+        trinket_airdrop_beacon:      ['econ'],
+        trinket_black_market_equity: ['econ'],
+        trinket_gold_plate:          ['tank', 'econ'],
+        trinket_marauder_armor:      ['tank', 'econ']
+    };
+
+    const _trinketTagsCache = new Map();
+    function getTrinketSynergyTags(t) {
+        if (!t || !t.id) return ['general'];
+        if (_trinketTagsCache.has(t.id)) return _trinketTagsCache.get(t.id);
+        if (TRINKET_SYNERGY_OVERRIDES[t.id]) {
+            _trinketTagsCache.set(t.id, TRINKET_SYNERGY_OVERRIDES[t.id]);
+            return TRINKET_SYNERGY_OVERRIDES[t.id];
+        }
+        const tags = new Set();
+        const desc = String(t.desc || '');
+        const positiveClauses = desc.split(/[，。；、]/).filter(seg => !/(?:-\d|减少|降低)/.test(seg) || /\+/.test(seg));
+        const posText = positiveClauses.join('，');
+        if (/吸血/.test(posText)) { tags.add('sustain'); tags.add('atk'); }
+        if (/恢复|回复|血瓶/.test(posText)) { tags.add('sustain'); tags.add('tank'); }
+        if (/暴击|必暴/.test(posText)) tags.add('crit');
+        if (/攻击力|攻击速度|伤害加成|换弹|弹匣|攻击范围/.test(posText)) tags.add('atk');
+        if (/技能急速|小技能|主动遗物|冷却/.test(posText)) tags.add('skill');
+        if (/元素|灼烧|流血|电弧|寒霜|异常/.test(posText)) { tags.add('elem'); tags.add('status'); }
+        if (/最大生命|防御|免伤|护盾|闪避/.test(posText)) tags.add('tank');
+        if (/召唤|松鼠|灵雀|幼龙|灵兔/.test(posText)) tags.add('summon');
+        if (/近战|斩击|冲刺|移动速度/.test(posText)) tags.add('melee');
+        if (/收获|幸运|金币|黑市|酒馆|刷新|空投|经验|拾取/.test(posText)) tags.add('econ');
+        if (tags.size === 0) tags.add('general');
+        const arr = Array.from(tags);
+        _trinketTagsCache.set(t.id, arr);
+        return arr;
+    }
+
+    function getSkillSynergyTags(skill) {
+        if (!skill || !skill.id) return ['general'];
+        const id = skill.id, cat = skill.category || '';
+        if (cat === '召唤战技') return ['summon', 'atk'];
+        if (cat === '元素秘术') return ['elem', 'status', 'skill'];
+        if (cat === '元素特效') return ['elem', 'status'];
+        if (cat === '铁壁战技') return ['tank', 'melee'];
+        if (cat === '近战战技') return ['melee', 'atk'];
+        if (cat === '枪械改造') return ['atk', 'crit'];
+        if (id === 'exec_ammo') return ['atk', 'crit'];
+        if (id === 'xp_magnet') return ['econ'];
+        if (skill.heroOnly && HERO_INNATE_SYNERGY_TAGS[skill.heroOnly]) {
+            return Object.keys(HERO_INNATE_SYNERGY_TAGS[skill.heroOnly]);
+        }
+        return ['general'];
+    }
+
+    function getRelicSynergyTags(relicOrId) {
+        const id = typeof relicOrId === 'string' ? relicOrId : (relicOrId && relicOrId.id);
+        return RELIC_SYNERGY_TAGS[id] || ['skill'];
+    }
+
+    function getStatSynergyTags(statId) {
+        return STAT_SYNERGY_TAGS[statId] || ['general'];
+    }
+
+    function computePlayerBuildAffinity(p) {
+        const scores = {};
+        const addScore = (tag, amt) => {
+            if (!tag || tag === 'general') return;
+            scores[tag] = (scores[tag] || 0) + amt;
+        };
+        const heroId = (p && p.heroId) || selectedHeroId;
+        const heroBase = HERO_INNATE_SYNERGY_TAGS[heroId] || {};
+        Object.keys(heroBase).forEach(tag => addScore(tag, heroBase[tag]));
+
+        if (p && p.skills) {
+            SKILL_POOL.forEach(s => {
+                if (!s || INFINITE_STAT_IDS.has(s.id) || s.movedToShop) return;
+                const lv = p.skills[s.id] || 0;
+                if (lv <= 0) return;
+                const tags = getSkillSynergyTags(s);
+                tags.forEach(t => addScore(t, lv * 1.0));
+            });
+        }
+        if (p && p.trinkets) {
+            SHOP_TRINKET_POOL.forEach(tr => {
+                const st = p.trinkets[tr.id] || 0;
+                if (st <= 0) return;
+                const tags = getTrinketSynergyTags(tr);
+                tags.forEach(t => addScore(t, st * 1.1));
+            });
+        }
+        if (p && Array.isArray(p.activeRelics)) {
+            p.activeRelics.forEach(rel => {
+                if (!rel) return;
+                getRelicSynergyTags(rel).forEach(t => addScore(t, 1.5));
+            });
+        }
+
+        let maxScore = 1.6;
+        Object.keys(scores).forEach(k => { if (scores[k] > maxScore) maxScore = scores[k]; });
+        const norm = {};
+        Object.keys(scores).forEach(k => { norm[k] = Math.min(1.0, scores[k] / maxScore); });
+
+        // 续航保护机制：独立于 tank，所有英雄（含纯输出脆皮）保底 1.5x，低续航或残血(<65%)升至 2.0x
+        let sustainBoost = 1.5;
+        if (p) {
+            const pStats = getPlayerStats(p, true);
+            const lowSustain = (pStats.lifestealRate || 0) < 0.015 && (pStats.regenPer5s || 0) < 3.0;
+            const lowHp = (p.hp || 0) < Math.max(1, p.maxHp || 100) * 0.65;
+            if (lowSustain || lowHp) sustainBoost = 2.0;
+        }
+        return { scores, norm, sustainBoost };
+    }
+
+    function getTagsAffinityScore(tags, affinity) {
+        if (!Array.isArray(tags) || tags.length === 0 || !affinity || !affinity.norm) return 0;
+        let best = 0;
+        for (let i = 0; i < tags.length; i++) {
+            const v = affinity.norm[tags[i]] || 0;
+            if (v > best) best = v;
+        }
+        return best;
+    }
+
+    function weightedPickFromList(items, weightFn) {
+        if (!Array.isArray(items) || items.length === 0) return null;
+        let totalW = 0;
+        const weights = new Array(items.length);
+        for (let i = 0; i < items.length; i++) {
+            const w = Math.max(0.01, Number(weightFn(items[i], i)) || 0.01);
+            weights[i] = w;
+            totalW += w;
+        }
+        let r = Math.random() * totalW;
+        for (let i = 0; i < items.length; i++) {
+            r -= weights[i];
+            if (r <= 0) return items[i];
+        }
+        return items[items.length - 1];
+    }
+
+    function generateRelicOffer(level, luck, affinityOverride = null) {
         const rarity = rollStatRarityTier(level, luck), rMeta = STAT_RARITY_META[rarity];
         const ownedRelicIds = new Set(
             ((player && player.activeRelics) || [])
@@ -28888,7 +29151,19 @@
         );
         const availableBases = SHOP_RELIC_BASES.filter(b => !ownedRelicIds.has(b.id));
         const basePool = availableBases.length > 0 ? availableBases : SHOP_RELIC_BASES;
-        const base = basePool[Math.floor(Math.random() * basePool.length)];
+        const lastRelicId = waveState ? waveState.shopLastRelicId : null;
+        const nonRepeatPool = (lastRelicId && basePool.length > 1)
+            ? basePool.filter(b => b.id !== lastRelicId)
+            : basePool;
+        const candidatePool = nonRepeatPool.length > 0 ? nonRepeatPool : basePool;
+        const affinity = affinityOverride || computePlayerBuildAffinity(player);
+        const base = weightedPickFromList(candidatePool, b => {
+            const tags = getRelicSynergyTags(b);
+            const score = getTagsAffinityScore(tags, affinity);
+            let w = 1.0 + score * 1.6;
+            if (tags.includes('sustain')) w = Math.max(w, affinity.sustainBoost || 1.5);
+            return w;
+        }) || candidatePool[0];
         const isBossRush = Boolean(waveState && waveState.mode === 'boss_rush');
         const pool = RELIC_AFFIX_POOL
             .filter(a => (!a.legendaryOnly || rarity === 3) && !(isBossRush && a.id === 'greed'))
@@ -28913,6 +29188,10 @@
         const effRollLuck = getEffectiveRollLuck(curRawLuck);
         const maxAllowedRarity = effRollLuck > 35 ? 3 : (effRollLuck > 15 ? 2 : 1);
         const prevOffers = Array.isArray(waveState.shopOffers) ? waveState.shopOffers : [];
+        const prevSeenIds = new Set(Array.isArray(waveState.shopLastSeenIds) ? waveState.shopLastSeenIds : []);
+        prevOffers.forEach(o => {
+            if (o && !o.isRelic && !o.locked) prevSeenIds.add(o.id);
+        });
         const isMelee = isCloseRangeHero(player.heroId);
         const hasUpgradableRelic = Array.isArray(player.activeRelics) && player.activeRelics.some(r => r && (r.rarity || 0) < 3);
         const availableTrinkets = SHOP_TRINKET_POOL.filter(t => {
@@ -28941,16 +29220,35 @@
                 if (!prev.isRelic) pickedIds.add(prev.id);
             }
         }
+        const affinity = computePlayerBuildAffinity(player);
+        const pityBonus = (waveState.shopMissStreak || 0) >= 2 ? 0.55 : 0;
         const inflationMult = getShopWaveInflationMult();
+        let rolledHighAffinity = false;
+
         for (let i = 0; i < 3; i++) {
             if (offers[i]) continue;
             const targetRarity = Math.min(maxAllowedRarity, rollStatRarityTier(player.level, curRawLuck));
-            let candidates = availableTrinkets.filter(t => !pickedIds.has(t.id) && t.rarity <= targetRarity);
+            let candidates = availableTrinkets.filter(t => !pickedIds.has(t.id) && t.rarity === targetRarity);
+            if (candidates.length === 0) candidates = availableTrinkets.filter(t => !pickedIds.has(t.id) && t.rarity <= targetRarity);
             if (candidates.length === 0) candidates = availableTrinkets.filter(t => !pickedIds.has(t.id));
             if (candidates.length === 0) continue;
-            candidates.sort((a, b) => Math.abs(a.rarity - targetRarity) - Math.abs(b.rarity - targetRarity) + (Math.random() - 0.5) * 0.6);
-            const pick = candidates[0];
+
+            const isDirectedSlot = (i < 2);
+            const pick = weightedPickFromList(candidates, t => {
+                const tags = getTrinketSynergyTags(t);
+                const score = getTagsAffinityScore(tags, affinity);
+                let w = isDirectedSlot
+                    ? (1.0 + Math.min(1.6, score * (1.45 + pityBonus)))
+                    : (1.0 + score * 0.15);
+                if (tags.includes('sustain')) {
+                    w = Math.max(w, isDirectedSlot ? (affinity.sustainBoost || 1.5) : 1.25);
+                }
+                if (prevSeenIds.has(t.id)) w *= isDirectedSlot ? 0.12 : 0.16;
+                return w;
+            }) || candidates[0];
+
             pickedIds.add(pick.id);
+            if (getTagsAffinityScore(getTrinketSynergyTags(pick), affinity) >= 0.55) rolledHighAffinity = true;
             const rMeta = STAT_RARITY_META[pick.rarity];
             const iconUrl = pick.iconUrl || (SKILL_MAP[pick.iconSkillId] ? SKILL_MAP[pick.iconSkillId].iconUrl : '');
             const rawCost = Math.round(pick.baseCost * inflationMult);
@@ -28958,8 +29256,13 @@
             offerObj.cost = getEffectiveShopOfferCost(offerObj);
             offers[i] = offerObj;
         }
-        if (!offers[3]) offers[3] = generateRelicOffer(player.level, curRawLuck);
-        waveState.shopOffers = offers.filter(Boolean);
+        if (!offers[3]) offers[3] = generateRelicOffer(player.level, curRawLuck, affinity);
+        const finalOffers = offers.filter(Boolean);
+        waveState.shopOffers = finalOffers;
+        waveState.shopLastSeenIds = finalOffers.filter(o => o && !o.isRelic).map(o => o.id);
+        const relicOffer = finalOffers.find(o => o && o.isRelic);
+        if (relicOffer) waveState.shopLastRelicId = relicOffer.id;
+        waveState.shopMissStreak = rolledHighAffinity ? 0 : ((waveState.shopMissStreak || 0) + 1);
     }
 
     function getShopRerollCost() {
@@ -28967,8 +29270,8 @@
         const used = waveState.shopRerollCount || 0;
         if (used < freeLimit) return 0;
         const paidIdx = used - freeLimit;
-        const inflationMult = getShopWaveInflationMult();
-        const rawCost = Math.round((2 + paidIdx * 2) * inflationMult);
+        // 刷新费用与波次通胀脱钩：固定 2G 起步每次 +2G（2G / 4G / 6G...）
+        const rawCost = 2 + paidIdx * 2;
         const chipStacks = (player && player.trinkets && player.trinkets.trinket_gilded_chip) || 0;
         return Math.max(1, Math.round(rawCost * Math.max(0.1, 1 - chipStacks * 0.10)));
     }
@@ -29040,6 +29343,9 @@
         waveState.pendingWaveShop = false;
         waveState.skipTavernAfterAirdropLevelUp = false;
         waveState.lastMirrorNotice = '';
+        waveState.shopLastSeenIds = [];
+        waveState.shopLastRelicId = null;
+        waveState.shopMissStreak = 0;
         if (Array.isArray(waveState.shopOffers)) {
             waveState.shopOffers.forEach(o => {
                 if (o && o.locked && !o.bought) {
@@ -29416,7 +29722,12 @@
 
     window.closeWaveShopAndContinue = function () {
         document.getElementById('waveShopModal').classList.add('hidden');
-        if (waveState) waveState.lastMirrorNotice = '';
+        if (waveState) {
+            waveState.lastMirrorNotice = '';
+            waveState.shopLastSeenIds = [];
+            waveState.shopLastRelicId = null;
+            waveState.shopMissStreak = 0;
+        }
         gameState = 'PLAYING';
         postUpgradeFreezeTimer = 0.4;
         if (player) {
@@ -29605,7 +29916,7 @@
             const blastRadius = round1(96 * wideMult);
             const rocketSearchRange = 425;
             const alive = zombies
-                .filter(z => z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - cx, z.y - cy) <= rocketSearchRange + (z.radius || 0))
+                .filter(z => isEnemyTargetable(z) && Math.hypot(z.x - cx, z.y - cy) <= rocketSearchRange + (z.radius || 0))
                 .sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
             const rocketSalvoHitCounts = {};
             sfx.shoot();
@@ -29844,7 +30155,7 @@
             const blastRadius = round1(76 * wideMult);
             const salvoHitCounts = {};
             const alive = zombies
-                .filter(z => z && z.hp > 0 && !z.isHidden)
+                .filter(z => isEnemyTargetable(z))
                 .sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
             hazardZones.push({ type: 'drone_launch_fx', x: cx, y: cy, radius: 52, timer: 0, duration: 0.38 });
             sfx.playTone({ type: 'square', freq: 620, endFreq: 980, duration: 0.12, gain: 0.06 });
@@ -30172,23 +30483,26 @@
         }
     }
 
-    function rollThreeSkillChoices() {
+    function rollThreeSkillChoices(isReroll = false) {
         const curHero = player ? player.heroId : selectedHeroId;
         const isMelee = isCloseRangeHero(curHero);
         const stats = player ? getPlayerStats(player, true) : { luck: 0 };
+        const affinity = computePlayerBuildAffinity(player);
+        const prevSkillIds = new Set(isReroll && Array.isArray(levelUpState.lastSeenSkillIds) ? levelUpState.lastSeenSkillIds : []);
+        const prevStatIds = new Set(isReroll && Array.isArray(levelUpState.lastSeenStatIds) ? levelUpState.lastSeenStatIds : []);
 
         const availableMechanics = SKILL_POOL.filter(s => {
             if (INFINITE_STAT_IDS.has(s.id)) return false;
             if (!isSkillAllowedForHero(s, curHero)) return false;
             if (s.id === 'elem_overload' && (player.skills.arc_lightning || 0) <= 0) return false;
             return (player.skills[s.id] || 0) < s.maxLv;
-        }).sort(() => Math.random() - 0.5);
+        });
 
         const availableStats = STAT_UPGRADE_POOL.filter(st => {
             if (st.excludeMelee && isMelee) return false;
             if (st.isCapped && player && st.isCapped(player)) return false;
             return true;
-        }).sort(() => Math.random() - 0.5);
+        });
 
         const buildStatCardChoice = (statDef) => {
             const rarityTier = rollStatRarityTier(player ? player.level : 1, stats.luck || 0);
@@ -30197,21 +30511,88 @@
             return { isStatCard: true, id: statDef.id, statDef, rarityTier, rarityMeta: rMeta, addValue: val, name: statDef.name, iconUrl: baseIcon };
         };
 
+        const pickMechanicCard = (pool, isDirected) => {
+            return weightedPickFromList(pool, s => {
+                const curLv = (player && player.skills && player.skills[s.id]) || 0;
+                const tags = getSkillSynergyTags(s);
+                const score = getTagsAffinityScore(tags, affinity);
+                let w = 1.0;
+                if (isDirected) {
+                    if (curLv > 0) w *= 2.4;
+                    if (s.heroOnly === curHero) w *= 2.1;
+                    else if (s.category === '召唤战技' || s.category === '元素秘术' || s.category === '铁壁战技' || s.category === '近战战技' || s.category === '枪械改造') {
+                        w *= 1.55;
+                    }
+                    w *= (1.0 + score * 0.85);
+                } else {
+                    w *= (1.0 + score * 0.25);
+                }
+                if (prevSkillIds.has(s.id)) w *= isDirected ? 0.14 : 0.20;
+                return w;
+            });
+        };
+
+        const pickStatCardDef = (pool, isDirected) => {
+            return weightedPickFromList(pool, st => {
+                const tags = getStatSynergyTags(st.id);
+                let w = 1.0;
+                if (isDirected) {
+                    const score = getTagsAffinityScore(tags, affinity);
+                    w = 1.0 + score * 1.45;
+                    if (tags.includes('sustain')) w = Math.max(w, affinity.sustainBoost || 1.5);
+                }
+                if (prevStatIds.has(st.id)) w *= isDirected ? 0.15 : 0.22;
+                return w;
+            });
+        };
+
         const choices = [];
-        const statReserve = Math.min(2, availableStats.length);
-        const mechQuota = Math.min(4 - statReserve, availableMechanics.length);
-        for (let i = 0; i < mechQuota; i++) choices.push({ isStatCard: false, skill: availableMechanics[i] });
-        let statIdx = 0;
-        while (choices.length < 4 && statIdx < availableStats.length) choices.push(buildStatCardChoice(availableStats[statIdx++]));
-        let extraMechIdx = mechQuota;
-        while (choices.length < 4 && extraMechIdx < availableMechanics.length) choices.push({ isStatCard: false, skill: availableMechanics[extraMechIdx++] });
+        const remMechs = availableMechanics.slice();
+        const remStats = availableStats.slice();
+        const statReserve = Math.min(2, remStats.length);
+        const mechQuota = Math.min(4 - statReserve, remMechs.length);
+
+        const pickedSkillIds = [];
+        const pickedStatIds = [];
+
+        for (let i = 0; i < mechQuota; i++) {
+            const pick = pickMechanicCard(remMechs, i === 0);
+            if (!pick) break;
+            const idx = remMechs.indexOf(pick);
+            if (idx >= 0) remMechs.splice(idx, 1);
+            pickedSkillIds.push(pick.id);
+            choices.push({ isStatCard: false, skill: pick });
+        }
+
+        let statPickedCount = 0;
+        while (choices.length < 4 && remStats.length > 0) {
+            const stPick = pickStatCardDef(remStats, statPickedCount === 0);
+            if (!stPick) break;
+            const idx = remStats.indexOf(stPick);
+            if (idx >= 0) remStats.splice(idx, 1);
+            pickedStatIds.push(stPick.id);
+            choices.push(buildStatCardChoice(stPick));
+            statPickedCount++;
+        }
+
+        while (choices.length < 4 && remMechs.length > 0) {
+            const extraPick = pickMechanicCard(remMechs, false);
+            if (!extraPick) break;
+            const idx = remMechs.indexOf(extraPick);
+            if (idx >= 0) remMechs.splice(idx, 1);
+            pickedSkillIds.push(extraPick.id);
+            choices.push({ isStatCard: false, skill: extraPick });
+        }
+
+        levelUpState.lastSeenSkillIds = pickedSkillIds;
+        levelUpState.lastSeenStatIds = pickedStatIds;
         levelUpState.choices = choices;
     }
 
     function getLevelUpRerollCost() {
-        const inflationMult = getShopWaveInflationMult();
         const rerollIdx = (levelUpState && levelUpState.levelRerollCount) || 0;
-        const rawCost = Math.round((1 + rerollIdx * 1) * inflationMult);
+        // 升级刷新费用与波次通胀脱钩：固定 1G 起步每次 +1G（1G / 2G / 3G...）
+        const rawCost = 1 + rerollIdx * 1;
         const holoStacks = (player && player.trinkets && player.trinkets.trinket_holo_simulator) || 0;
         return Math.max(1, Math.round(rawCost * Math.max(0.1, 1 - holoStacks * 0.10)));
     }
@@ -30329,7 +30710,7 @@
         player.gold = Math.max(0, Math.floor((player.gold || 0) - rCost));
         levelUpState.levelRerollCount = (levelUpState.levelRerollCount || 0) + 1;
         sfx.pickupXp();
-        rollThreeSkillChoices();
+        rollThreeSkillChoices(true);
         renderLevelUpCards();
         updateHUD(true);
     };
@@ -34130,7 +34511,7 @@
         // 夜瞳小技能一段命中后的 4 秒发光蓝圈倒计时递减 & 11身位(352px)超距自动脱钩检测
         if (player.heroId === 'yomi' && player.yomiSkillState && player.yomiSkillState.active) {
             player.yomiSkillState.timer -= dt;
-            const markedTarget = zombies.find(z => z && z.hp > 0 && z.uid === player.yomiSkillState.targetUid);
+            const markedTarget = zombies.find(z => isEnemyTargetable(z) && z.uid === player.yomiSkillState.targetUid);
             const maxTetherDist = player.yomiSkillState.maxTetherDist || 352;
             if (!markedTarget) {
                 player.yomiSkillState.active = false;
@@ -35213,7 +35594,7 @@
             player.droneFireTimer = (typeof player.droneFireTimer === 'number' ? player.droneFireTimer : 0.80) - dt;
             if (player.droneFireTimer <= 0) {
                 player.droneFireTimer = Math.max(0.15, round2(0.80 / summonOverclockMult));
-                const aliveTargets = zombies.filter(z => z.hp > 0 && !z.isHidden && Math.hypot(z.x - player.x, z.y - player.y) <= 290);
+                const aliveTargets = zombies.filter(z => isEnemyTargetable(z) && Math.hypot(z.x - player.x, z.y - player.y) <= 290);
                 if (aliveTargets.length > 0) {
                     aliveTargets.sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
                     player.spiritBirdFireFlash = 0.16;
@@ -35254,7 +35635,7 @@
                 let nearest = null, minD = tur.range || 280;
                 for (let j = 0; j < zombies.length; j++) {
                     const z = zombies[j];
-                    if (z && z.hp > 0 && !z.isHidden) {
+                    if (isEnemyTargetable(z)) {
                         const d = Math.hypot(z.x - tur.x, z.y - tur.y);
                         if (d <= minD) { minD = d; nearest = z; }
                     }
@@ -35292,14 +35673,14 @@
             if (dr.targetUid) {
                 for (let j = 0; j < zombies.length; j++) {
                     const z = zombies[j];
-                    if (z && z.hp > 0 && !z.isHidden && z.uid === dr.targetUid) { target = z; break; }
+                    if (isEnemyTargetable(z) && z.uid === dr.targetUid) { target = z; break; }
                 }
             }
             if (!target) {
                 let minD = 540;
                 for (let j = 0; j < zombies.length; j++) {
                     const z = zombies[j];
-                    if (z && z.hp > 0 && !z.isHidden) {
+                    if (isEnemyTargetable(z)) {
                         const dist = Math.hypot(z.x - dr.x, z.y - dr.y);
                         if (dist < minD) { minD = dist; target = z; }
                     }
@@ -35333,7 +35714,7 @@
             if (!shouldDetonate) {
                 for (let j = 0; j < zombies.length; j++) {
                     const z = zombies[j];
-                    if (z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - dr.x, z.y - dr.y) <= (z.radius || 14) + 14) {
+                    if (isEnemyTargetable(z) && Math.hypot(z.x - dr.x, z.y - dr.y) <= (z.radius || 14) + 14) {
                         shouldDetonate = true;
                         break;
                     }
@@ -35518,7 +35899,7 @@
                     let sweepTgt = null, bestD = 135 + 40;
                     for (let si = 0; si < zombies.length; si++) {
                         const sz = zombies[si];
-                        if (!sz || sz.hp <= 0 || sz.isHidden) continue;
+                        if (!isEnemyTargetable(sz)) continue;
                         const sd = Math.hypot(sz.x - player.x, sz.y - (player.y - 4));
                         if (sd <= 135 + (sz.radius || 14) && sd < bestD) { bestD = sd; sweepTgt = sz; }
                     }
@@ -35878,17 +36259,17 @@
             const b = bullets[i];
             if (!b) continue;
             if (b.isXinglanUltSword || b.type === 'summon_salvo') {
-                let tgt = b.targetUid ? zombies.find(z => z && z.hp > 0 && !z.isHidden && z.uid === b.targetUid) : null;
+                let tgt = b.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === b.targetUid) : null;
                 if (!tgt) {
                     let minD = b.type === 'summon_salvo' ? 520 : 420;
                     for (let k = 0; k < zombies.length; k++) {
                         const zk = zombies[k];
-                        if (zk && zk.hp > 0 && !zk.isHidden) {
+                        if (isEnemyTargetable(zk)) {
                             const dk = Math.hypot(zk.x - b.x, zk.y - b.y);
                             if (dk < minD) { minD = dk; tgt = zk; }
                         }
                     }
-                    if (tgt) b.targetUid = tgt.uid;
+                    b.targetUid = tgt ? tgt.uid : null;
                 }
                 if (tgt) {
                     const curAng = Math.atan2(b.vy, b.vx);
@@ -35931,12 +36312,12 @@
                     if (b.trail.length > 7) b.trail.shift();
                     if (b.orbitTimer <= 0) {
                         const spd = b.speed || (isElemOrb ? 700 : 650);
-                        let tgt = b.targetUid ? zombies.find(z => z && z.hp > 0 && !z.isHidden && z.uid === b.targetUid) : null;
+                        let tgt = b.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === b.targetUid) : null;
                         if (!tgt) {
                             let bestScore = Infinity;
                             for (let k = 0; k < zombies.length; k++) {
                                 const zk = zombies[k];
-                                if (zk && zk.hp > 0 && !zk.isHidden) {
+                                if (isEnemyTargetable(zk)) {
                                     const dk = Math.hypot(zk.x - b.x, zk.y - b.y);
                                     if (dk <= 640) {
                                         const prevC = (b.sharedHitCounts && b.sharedHitCounts[zk.uid]) || 0;
@@ -35945,7 +36326,7 @@
                                     }
                                 }
                             }
-                            if (tgt) b.targetUid = tgt.uid;
+                            b.targetUid = tgt ? tgt.uid : null;
                         }
                         const launchAng = tgt ? Math.atan2(tgt.y - b.y, tgt.x - b.x) : (b.orbitAngle || 0);
                         b.vx = Math.cos(launchAng) * spd;
@@ -35953,12 +36334,12 @@
                     }
                     continue;
                 }
-                let tgt = b.targetUid ? zombies.find(z => z && z.hp > 0 && !z.isHidden && z.uid === b.targetUid) : null;
+                let tgt = b.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === b.targetUid) : null;
                 if (!tgt) {
                     let bestScore = Infinity;
                     for (let k = 0; k < zombies.length; k++) {
                         const zk = zombies[k];
-                        if (zk && zk.hp > 0 && !zk.isHidden) {
+                        if (isEnemyTargetable(zk)) {
                             const dk = Math.hypot(zk.x - b.x, zk.y - b.y);
                             if (dk <= 640) {
                                 const prevC = (b.sharedHitCounts && b.sharedHitCounts[zk.uid]) || 0;
@@ -35967,7 +36348,7 @@
                             }
                         }
                     }
-                    if (tgt) b.targetUid = tgt.uid;
+                    b.targetUid = tgt ? tgt.uid : null;
                 }
                 if (tgt) {
                     const curAng = Math.atan2(b.vy, b.vx);
@@ -36031,7 +36412,7 @@
                 if (!hitWall) {
                     for (let j = 0; j < zombies.length; j++) {
                         const z = zombies[j];
-                        if (z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - b.x, z.y - b.y) <= z.radius + b.radius) {
+                        if (isEnemyTargetable(z) && Math.hypot(z.x - b.x, z.y - b.y) <= z.radius + b.radius) {
                             hitEnemy = true; break;
                         }
                     }
@@ -36052,7 +36433,7 @@
             let removed = false;
             for (let j = 0; j < zombies.length; j++) {
                 const z = zombies[j];
-                if (z.hp <= 0 || b.hitIds.has(z.uid)) continue;
+                if (!isEnemyTargetable(z) || b.hitIds.has(z.uid)) continue;
                 if (Math.hypot(z.x - b.x, z.y - b.y) <= z.radius + b.radius) {
                     const isFirstHitOfBullet = b.hitIds.size === 0;
                     const piercedCountBeforeHit = b.hitIds.size;
@@ -37961,18 +38342,7 @@
             if (z.isVoidBoss && z.voidShieldActive) {
                 const aliveObelisks = zombies.filter(ob => ob && ob.hp > 0 && ob.kind === 'void_obelisk' && ob.parentBossUid === z.uid);
                 if (aliveObelisks.length === 0) {
-                    z.voidShieldActive = false;
-                    z.stunTimer = Math.max(z.stunTimer || 0, 3.0);
-                    z.actionState = 'chase';
-                    z.skillCd = 3.5;
-                    for (let k = hazardZones.length - 1; k >= 0; k--) {
-                        if (hazardZones[k].type === 'void_cross_laser' && hazardZones[k].bossUid === z.uid) {
-                            hazardZones.splice(k, 1);
-                        }
-                    }
-                    sfx.explosion(); screenShake = Math.max(screenShake, 10);
-                    spawnPixelParticles(z.x, z.y, '#e879f9', 28, 220, 5, 0.45);
-                    spawnFloatingText(z.x, z.y - 48, '方尖碑全破! 护盾粉碎 · 首领晕眩3秒!', '#38bdf8', 15, -42);
+                    breakVoidBossObeliskShield(z);
                 }
             }
             if (z.isSeraphimBoss && z.seraphimPhase2 && (z.seraphimPhaseTransitioning || z.seraphimAirborne || z.actionState === 'p2_crash_down')) {
@@ -48108,7 +48478,7 @@
                 if (skillAimState.lockedTargetUid != null) {
                     for (let zi = 0; zi < zombies.length; zi++) {
                         const z = zombies[zi];
-                        if (z && z.uid === skillAimState.lockedTargetUid && z.hp > 0 && !z.isHidden && Math.hypot(z.x - player.x, z.y - player.y) <= maxR + 24) {
+                        if (isEnemyTargetable(z) && z.uid === skillAimState.lockedTargetUid && Math.hypot(z.x - player.x, z.y - player.y) <= maxR + 24) {
                             lockedZ = z;
                             break;
                         }
@@ -48182,7 +48552,7 @@
                 ctx.beginPath(); ctx.arc(player.x, player.y, maxThrowRange, 0, Math.PI * 2); ctx.stroke();
                 ctx.setLineDash([]);
                 const inRangeZ = zombies
-                    .filter(z => z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - player.x, z.y - player.y) <= maxThrowRange)
+                    .filter(z => isEnemyTargetable(z) && Math.hypot(z.x - player.x, z.y - player.y) <= maxThrowRange)
                     .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
                 for (let gi = 0; gi < gCount; gi++) {
                     let gx, gy;
@@ -48336,7 +48706,7 @@
                 const searchR = Number(skillAimState.searchRange) || 0;
                 const isDrone = Boolean(skillAimState.isDrone);
                 const alive = zombies.filter(z => {
-                    if (!z || z.hp <= 0 || z.isHidden) return false;
+                    if (!isEnemyTargetable(z)) return false;
                     if (searchR > 0 && Math.hypot(z.x - player.x, z.y - player.y) > searchR + (z.radius || 0)) return false;
                     return true;
                 });
