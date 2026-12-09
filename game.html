@@ -505,7 +505,7 @@
         .pixel-play-btn:hover { filter: brightness(1.08); }
         .pixel-play-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #78350f; }
     </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body class="relative w-full h-full overflow-hidden select-none">
 
     <!-- =================== GitHub 国内多路加速·双轨自适应更新引擎（像素战术终端版） =================== -->
@@ -28951,14 +28951,13 @@
         return Math.max(1, Math.round(baseRaw * Math.max(0.1, 1 - discountPct)));
     }
 
-    // ==================== 极简流派信号、续航负反馈、前置门控与双子池按比例抽卡引擎 ====================
-    // 主动遗物仅标记强流派（召唤/元素）与续航，其余 8 件为通用无标签
+    // ==================== 极简流派信号、前置门控与双子池按比例抽卡引擎 ====================
+    // 主动遗物仅标记强流派（召唤/元素），其余 9 件（含续航类）均为通用无标签纯随机
     const RELIC_SYNERGY_TAGS = {
         relic_sentry_turret:    ['summon'],
-        relic_med_beacon:       ['summon', 'sustain'],
+        relic_med_beacon:       ['summon'],
         relic_fission_catalyst: ['elem'],
-        relic_frost_nova:       ['elem'],
-        relic_titan_serum:      ['sustain']
+        relic_frost_nova:       ['elem']
     };
 
     const TAVERN_TRINKET_IDS = new Set([
@@ -28982,34 +28981,11 @@
         'trinket_omni_elem_core'
     ]);
 
-    const SUSTAIN_UNIQUE_TRINKET_IDS = new Set([
-        'trinket_blood_chalice',
-        'trinket_ember_lungs',
-        'trinket_immortal_mycelium',
-        'trinket_crimson_pact',
-        'trinket_pacemaker'
-    ]);
-
     function getTrinketHardArchetype(t) {
         if (!t || !t.id) return null;
         if (SUMMON_TRINKET_IDS.has(t.id)) return 'summon';
         if (ELEM_TRINKET_IDS.has(t.id)) return 'elem';
         return null;
-    }
-
-    const _trinketSustainPosCache = new Map();
-    function isTrinketSustainPositive(t) {
-        if (!t || !t.id) return false;
-        if (_trinketSustainPosCache.has(t.id)) return _trinketSustainPosCache.get(t.id);
-        let res = SUSTAIN_UNIQUE_TRINKET_IDS.has(t.id);
-        if (!res) {
-            const desc = String(t.desc || '');
-            const posClauses = desc.split(/[，。；、]/).filter(seg => !/(?:-\d|减少|降低|禁疗|禁用)/.test(seg));
-            const posText = posClauses.join('，');
-            res = /(?:吸血|每5秒恢复|生命恢复|回复生命|血瓶)/.test(posText);
-        }
-        _trinketSustainPosCache.set(t.id, res);
-        return res;
     }
 
     // 解析纯属性饰品的所有正向属性项，用于判断其正向收益是否已全部满上限
@@ -29080,8 +29056,8 @@
         return true;
     }
 
-    // 仅维护 2 条独立强流派信号（summon / elem，各自 [0..1] 互不除法稀释）+ 续航负反馈
-    function computeBuildSignals(p, statsOverride = null) {
+    // 仅维护 2 条独立强流派信号（summon / elem，各自 [0..1] 互不除法稀释）
+    function computeBuildSignals(p) {
         let summon = 0;
         let elem = 0;
         const heroId = (p && p.heroId) || selectedHeroId;
@@ -29125,27 +29101,12 @@
         summon = Math.min(1.0, summon);
         elem = Math.min(1.0, elem);
 
-        // 续航负反馈：达标（吸血≥3% 或 每5秒回复≥5）且血量健康（≥65%）时回落 1.0，绝不滚雪球
-        let sustainBoost = 1.0;
-        if (p) {
-            const pStats = statsOverride || getPlayerStats(p, true);
-            const hasEnoughSustain = (pStats.lifestealRate || 0) >= 0.03 || (pStats.regenPer5s || 0) >= 5.0;
-            const isLowHp = (p.hp || 0) < Math.max(1, p.maxHp || 100) * 0.65;
-            if (hasEnoughSustain && !isLowHp) {
-                sustainBoost = 1.0;
-            } else if (isLowHp) {
-                sustainBoost = 1.75;
-            } else {
-                sustainBoost = 1.45;
-            }
-        }
-
         let hasAnyTavernTrinket = false;
         TAVERN_TRINKET_IDS.forEach(id => {
             if ((tr[id] || 0) > 0) hasAnyTavernTrinket = true;
         });
 
-        return { summon, elem, sustainBoost, hasAnyTavernTrinket };
+        return { summon, elem, hasAnyTavernTrinket };
     }
 
     function weightedPickFromList(items, weightFn) {
@@ -29188,15 +29149,13 @@
         const signals = signalsOverride || computeBuildSignals(player);
         const base = weightedPickFromList(candidatePool, b => {
             const tags = RELIC_SYNERGY_TAGS[b.id] || [];
-            let archMult = 1.0;
+            let w = 1.0;
             if (tags.includes('summon') && signals.summon > 0) {
-                archMult = Math.max(archMult, 1.0 + signals.summon * 0.85);
+                w = Math.max(w, 1.0 + signals.summon * 0.85);
             }
             if (tags.includes('elem') && signals.elem > 0) {
-                archMult = Math.max(archMult, 1.0 + signals.elem * 0.85);
+                w = Math.max(w, 1.0 + signals.elem * 0.85);
             }
-            const susMult = (tags.includes('sustain') && signals.sustainBoost > 1.0) ? signals.sustainBoost : 1.0;
-            let w = Math.max(archMult, susMult);
             if (ownedRelicRarityMap.has(b.id) && rarity > ownedRelicRarityMap.get(b.id)) {
                 w *= 1.35;
             }
@@ -29261,7 +29220,7 @@
                 if (!prev.isRelic) pickedIds.add(prev.id);
             }
         }
-        const signals = computeBuildSignals(player, stats);
+        const signals = computeBuildSignals(player);
         const inflationMult = getShopWaveInflationMult();
 
         for (let i = 0; i < 3; i++) {
@@ -29288,14 +29247,11 @@
                 let w = 1.0;
                 if (isDirectedSlot) {
                     const arch = getTrinketHardArchetype(t);
-                    let archMult = 1.0;
                     if (arch === 'summon' && signals.summon > 0) {
-                        archMult = 1.0 + signals.summon * 0.95;
+                        w = 1.0 + signals.summon * 0.95;
                     } else if (arch === 'elem' && signals.elem > 0) {
-                        archMult = 1.0 + signals.elem * 0.95;
+                        w = 1.0 + signals.elem * 0.95;
                     }
-                    const susMult = (isTrinketSustainPositive(t) && signals.sustainBoost > 1.0) ? signals.sustainBoost : 1.0;
-                    w = Math.max(archMult, susMult);
                 }
                 // 未走酒馆流派（未持有任何酒馆饰品）时，对酒馆系唯一饰品做温和降权，避免前期 R1 挤占机制位
                 if (!signals.hasAnyTavernTrinket && TAVERN_TRINKET_IDS.has(t.id)) {
@@ -30584,7 +30540,7 @@
         const curHero = player ? player.heroId : selectedHeroId;
         const isMelee = isCloseRangeHero(curHero);
         const stats = player ? getPlayerStats(player, true) : { luck: 0 };
-        const signals = computeBuildSignals(player, stats);
+        const signals = computeBuildSignals(player);
         const prevSkillIds = new Set(isReroll && Array.isArray(levelUpState.lastSeenSkillIds) ? levelUpState.lastSeenSkillIds : []);
         const prevStatIds = new Set(isReroll && Array.isArray(levelUpState.lastSeenStatIds) ? levelUpState.lastSeenStatIds : []);
 
@@ -30618,43 +30574,47 @@
             return false;
         };
 
-        // 技能位分工（一升一拓）：slotIdx === 0 升阶收束槽，slotIdx === 1 拼图拓展槽
+        const pickFromLearnedPool = (learnedPool) => {
+            return weightedPickFromList(learnedPool, s => {
+                let w = s.heroOnly === curHero ? 1.25 : 1.0;
+                if (prevSkillIds.has(s.id)) w *= 0.16;
+                return w;
+            });
+        };
+
+        const pickFromUnlearnedPool = (unlearnedPool) => {
+            return weightedPickFromList(unlearnedPool, s => {
+                let w = 1.0;
+                if (s.heroOnly === curHero) w *= 1.9;
+                else if (isArchetypePuzzleSkill(s)) w *= 1.8;
+                if (prevSkillIds.has(s.id)) w *= 0.16;
+                return w;
+            });
+        };
+
+        // 技能位分工：slotIdx === 0 按已学数量动态分组概率（k=1 45% / k=2 65% / k≥3 80%）；slotIdx === 1 拼图拓展槽
         const pickMechanicCard = (pool, slotIdx) => {
             if (!pool || pool.length === 0) return null;
             const learnedPool = pool.filter(s => ((player && player.skills && player.skills[s.id]) || 0) > 0);
             const unlearnedPool = pool.filter(s => ((player && player.skills && player.skills[s.id]) || 0) === 0);
 
             if (slotIdx === 0) {
-                // 升阶收束槽：已学未满级技能统一高优（Lv.1~Lv.4 等权，不让高阶卡挤掉低阶卡）
-                const canUseLearnedOnly = learnedPool.length > 0 && !(isReroll && learnedPool.length === 1 && prevSkillIds.has(learnedPool[0].id));
-                if (canUseLearnedOnly) {
-                    return weightedPickFromList(learnedPool, s => {
-                        let w = s.heroOnly === curHero ? 1.25 : 1.0;
-                        if (prevSkillIds.has(s.id)) w *= 0.16;
-                        return w;
-                    });
+                const k = learnedPool.length;
+                if (k > 0 && unlearnedPool.length > 0) {
+                    let learnedChance = k === 1 ? 0.45 : (k === 2 ? 0.65 : 0.80);
+                    if (isReroll && k === 1 && prevSkillIds.has(learnedPool[0].id)) learnedChance = 0.12;
+                    return (Math.random() < learnedChance)
+                        ? pickFromLearnedPool(learnedPool)
+                        : pickFromUnlearnedPool(unlearnedPool);
                 }
-                return weightedPickFromList(pool, s => {
-                    const curLv = (player && player.skills && player.skills[s.id]) || 0;
-                    let w = curLv > 0 ? 2.6 : 1.0;
-                    if (s.heroOnly === curHero) w *= 1.6;
-                    else if (isArchetypePuzzleSkill(s)) w *= 1.5;
-                    if (prevSkillIds.has(s.id)) w *= 0.16;
-                    return w;
-                });
+                if (k > 0) return pickFromLearnedPool(learnedPool);
+                return pickFromUnlearnedPool(unlearnedPool);
             }
 
             if (slotIdx === 1) {
                 // 拼图拓展槽：优先从未学技能中抽取，给予英雄专属与同流派拼图温和优先，全学完后自动回退到已学技能
                 const canUseUnlearnedOnly = unlearnedPool.length > 0 && !(isReroll && unlearnedPool.length === 1 && prevSkillIds.has(unlearnedPool[0].id));
-                const targetPool = canUseUnlearnedOnly ? unlearnedPool : pool;
-                return weightedPickFromList(targetPool, s => {
-                    let w = 1.0;
-                    if (s.heroOnly === curHero) w *= 1.9;
-                    else if (isArchetypePuzzleSkill(s)) w *= 1.8;
-                    if (prevSkillIds.has(s.id)) w *= 0.16;
-                    return w;
-                });
+                return canUseUnlearnedOnly ? pickFromUnlearnedPool(unlearnedPool) : pickFromLearnedPool(pool);
             }
 
             return weightedPickFromList(pool, s => {
@@ -30664,13 +30624,10 @@
             });
         };
 
-        // 属性位分工：位 0 仅在续航不足/残血时温和上浮吸血与回血，位 1 纯等权随机
-        const pickStatCardDef = (pool, isSustainAwareSlot) => {
+        // 两个属性槽均完全等权纯随机（仅刷新防重复与满上限过滤）
+        const pickStatCardDef = (pool) => {
             return weightedPickFromList(pool, st => {
                 let w = 1.0;
-                if (isSustainAwareSlot && (st.id === 'lifesteal' || st.id === 'hp_regen') && signals.sustainBoost > 1.0) {
-                    w = signals.sustainBoost;
-                }
                 if (prevStatIds.has(st.id)) w *= 0.16;
                 return w;
             });
