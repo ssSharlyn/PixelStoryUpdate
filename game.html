@@ -505,7 +505,7 @@
         .pixel-play-btn:hover { filter: brightness(1.08); }
         .pixel-play-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #78350f; }
     </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body class="relative w-full h-full overflow-hidden select-none">
 
     <!-- =================== GitHub 国内多路加速·双轨自适应更新引擎（像素战术终端版） =================== -->
@@ -10333,7 +10333,7 @@
                 <div class="reveal-item-card p-3 bg-[#111726] border-2 ${rMeta.borderCls} space-y-2">
                     <div class="flex items-center justify-between gap-1.5">
                         <span class="text-[10px] px-1.5 py-0.5 border font-bold ${rMeta.badgeCls}">${rMeta.name} · 被动饰品</span>
-                        <span class="text-[10px] font-mono text-emerald-300">已持有 ${curCount}/${t.maxStacks || 1}</span>
+                        <span class="text-[10px] font-mono text-emerald-300">已持有 ${t.unlimitedStacks ? `${curCount}（无限）` : `${curCount}/${t.maxStacks || 1}`}</span>
                     </div>
                     <div class="flex items-center gap-2.5">
                         <div class="w-11 h-11 bg-[#090d16] border-2 ${rMeta.borderCls} flex items-center justify-center shrink-0">
@@ -10669,7 +10669,7 @@
                     <div>
                         <div class="flex items-center justify-between gap-1 mb-1">
                             <span class="text-[9px] px-1 py-0.5 border font-bold ${rMeta.badgeCls}">${rMeta.name}</span>
-                            <span class="text-[9px] font-mono text-emerald-300">x${curCount}/${t.maxStacks || 1}</span>
+                            <span class="text-[9px] font-mono text-emerald-300">${t.unlimitedStacks ? `x${curCount}` : `x${curCount}/${t.maxStacks || 1}`}</span>
                         </div>
                         <div class="flex items-center gap-1.5 my-1">
                             <div class="w-8 h-8 sm:w-9 sm:h-9 bg-[#090d16] border ${rMeta.borderCls} flex items-center justify-center shrink-0">
@@ -11961,7 +11961,7 @@
                     const cell = document.createElement('div');
                     cell.className = `pixel-icon-btn p-1.5 flex flex-col items-center justify-center gap-1 relative border-2 ${rMeta.borderCls}`;
                     cell.innerHTML = `<span class="absolute top-0.5 right-0.5 text-[8px] px-1 font-bold ${rMeta.badgeCls}">${rMeta.name}</span><img src="${iconUrl}" class="w-7 h-7 pointer-events-none" alt="${t.name}" /><span class="text-[10px] font-bold ${rMeta.textCls} truncate w-full text-center">${t.name}</span>`;
-                    const stackBadge = t.perWaveContract ? '无限次 · 同波限1份' : `最多叠加 ${t.maxStacks} 层`;
+                    const stackBadge = t.perWaveContract ? '无限次 · 同波限1份' : (t.unlimitedStacks ? '基础属性 · 无限叠加' : `最多叠加 ${t.maxStacks} 层`);
                     bindLongPressSkillIcon(cell, { title: `${t.name} (${t.baseCost}G)`, badge: `${rMeta.badge} · ${stackBadge}`, desc: t.desc, iconUrl });
                     tGrid.appendChild(cell);
                 });
@@ -16835,8 +16835,44 @@
             ".............."
         ], desc: '攻击速度+10%。【唯一】所有元素特效伤害（流血、灼烧、电弧、过载爆燃、元素法球）提高20%；目标同时带有多种元素异常时，每多1种额外提高4%元素伤害。', onBuy(p) { p.statBonuses.aspdPct = round1((p.statBonuses.aspdPct || 0) + 10); } }
     ];
+    const CAPPED_NON_UNIQUE_TRINKET_IDS = new Set([
+        'trinket_usury_note',
+        'trinket_negentropy_chip',
+        'trinket_blast_film',
+        'trinket_prepaid_deposit',
+        'trinket_cold_trigger',
+        'trinket_aftershock_spring',
+        'trinket_knowledge_cash',
+        'trinket_gilded_chip',
+        'trinket_holo_simulator',
+        'trinket_auto_drone',
+        'trinket_starlight_squirrel',
+        'trinket_status_amp',
+        'trinket_gene_capsule',
+        'trinket_smuggler_blindbox',
+        'trinket_relic_upgrader',
+        'trinket_black_market_equity',
+        'trinket_sunfire',
+        'trinket_crystal_shield'
+    ]);
     SHOP_TRINKET_POOL.forEach(t => {
         t.iconUrl = t.iconMatrix ? createSkillPixelIcon(t.iconMatrix, 3) : (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
+        const d = String(t.desc || '');
+        const hasUniqueOrSpecial = Boolean(
+            t.perWaveContract ||
+            (t.maxStacks || 1) <= 1 ||
+            d.includes('【唯一】') ||
+            d.includes('【立即】') ||
+            d.includes('【同波限1份】') ||
+            CAPPED_NON_UNIQUE_TRINKET_IDS.has(t.id)
+        );
+        t.isPureStatTrinket = !hasUniqueOrSpecial;
+        if (t.isPureStatTrinket) {
+            t.unlimitedStacks = true;
+            t.maxStacks = Infinity;
+        } else {
+            t.unlimitedStacks = false;
+        }
     });
 
     const RELIC_AFFIX_POOL = [
@@ -28915,214 +28951,201 @@
         return Math.max(1, Math.round(baseRaw * Math.max(0.1, 1 - discountPct)));
     }
 
-    // ==================== 流派标签体系、续航保护与黑市/选卡软加权引擎 ====================
-    const HERO_INNATE_SYNERGY_TAGS = {
-        rinne:    { atk: 1.5, crit: 1.2, skill: 0.8 },
-        chinatsu: { atk: 1.3, tank: 1.3, crit: 0.7 },
-        sakura:   { melee: 1.6, crit: 1.4, atk: 1.0 },
-        yomi:     { melee: 1.4, skill: 1.3, crit: 1.1 },
-        xinglan:  { skill: 1.5, atk: 1.2, crit: 0.9 },
-        lingxi:   { crit: 1.7, atk: 1.4 },
-        kuroha:   { atk: 1.4, skill: 1.3, crit: 0.9 },
-        kohaku:   { summon: 1.8, atk: 1.0, melee: 0.7 },
-        homura:   { elem: 1.8, status: 1.5, skill: 1.3 },
-        aurelia:  { tank: 1.8, melee: 1.4, skill: 1.0 }
-    };
-
+    // ==================== 极简流派信号、续航负反馈、前置门控与双子池按比例抽卡引擎 ====================
+    // 主动遗物仅标记强流派（召唤/元素）与续航，其余 8 件为通用无标签
     const RELIC_SYNERGY_TAGS = {
-        relic_magnet_storm:     ['elem', 'skill', 'econ'],
-        relic_radial_core:      ['atk', 'skill'],
-        relic_frost_nova:       ['elem', 'status', 'tank'],
-        relic_rocket_pod:       ['atk', 'skill'],
-        relic_sentry_turret:    ['summon', 'elem', 'atk'],
-        relic_nano_field:       ['atk', 'crit'],
-        relic_black_hole:       ['skill', 'elem'],
-        relic_med_beacon:       ['sustain', 'summon', 'tank'],
-        relic_phase_blink:      ['melee', 'skill', 'tank'],
-        relic_pulse_aegis:      ['tank', 'skill'],
-        relic_suicide_drones:   ['skill', 'atk'],
-        relic_fission_catalyst: ['elem', 'status', 'skill'],
-        relic_titan_serum:      ['tank', 'sustain', 'melee']
+        relic_sentry_turret:    ['summon'],
+        relic_med_beacon:       ['summon', 'sustain'],
+        relic_fission_catalyst: ['elem'],
+        relic_frost_nova:       ['elem'],
+        relic_titan_serum:      ['sustain']
     };
 
-    const STAT_SYNERGY_TAGS = {
-        damage_up:    ['atk', 'melee', 'summon'],
-        fire_rate:    ['atk', 'summon', 'elem'],
-        crit_rate:    ['crit', 'atk'],
-        crit_dmg:     ['crit'],
-        max_hp:       ['tank'],
-        armor:        ['tank'],
-        hp_regen:     ['sustain', 'tank'],
-        lifesteal:    ['sustain', 'atk'],
-        dodge_chance: ['tank', 'melee'],
-        move_speed:   ['melee', 'tank', 'atk'],
-        attack_range: ['atk', 'crit'],
-        luck_up:      ['econ', 'crit'],
-        harvest_up:   ['econ']
-    };
+    const TAVERN_TRINKET_IDS = new Set([
+        'trinket_tavern_lantern',
+        'trinket_tavern_chip',
+        'trinket_tavern_watch',
+        'trinket_tavern_cup',
+        'trinket_tavern_flask',
+        'trinket_tavern_vip'
+    ]);
 
-    const TRINKET_SYNERGY_OVERRIDES = {
-        trinket_auto_drone:          ['summon', 'atk'],
-        trinket_starlight_squirrel:  ['summon', 'econ'],
-        trinket_piezo_core:          ['elem', 'atk'],
-        trinket_plague_flask:        ['elem', 'status', 'skill'],
-        trinket_status_amp:          ['elem', 'status', 'skill'],
-        trinket_omni_elem_core:      ['elem', 'status', 'atk'],
-        trinket_arcane_prism:        ['crit', 'skill'],
-        trinket_quantum_watch:       ['skill'],
-        trinket_exec_mark:           ['crit', 'skill'],
-        trinket_inf_edge:            ['crit', 'atk'],
-        trinket_gale_rotor:          ['crit', 'atk'],
-        trinket_blood_chalice:       ['sustain', 'tank'],
-        trinket_ember_lungs:         ['sustain', 'tank'],
-        trinket_immortal_mycelium:   ['sustain', 'tank'],
-        trinket_crimson_pact:        ['sustain', 'atk'],
-        trinket_crimson_chalice:     ['sustain', 'tank'],
-        trinket_fury_bloodstone:     ['sustain', 'atk'],
-        trinket_vamp_fang:           ['sustain', 'atk'],
-        trinket_crimson_fang:        ['sustain', 'atk'],
-        trinket_coagulant_badge:     ['sustain', 'atk'],
-        trinket_bat_cufflink:        ['sustain', 'atk'],
-        trinket_bio_infusion_pump:   ['sustain', 'skill'],
-        trinket_pacemaker:           ['sustain', 'tank'],
-        trinket_clean_bandage:       ['sustain', 'tank'],
-        trinket_herbal_sachet:       ['sustain', 'tank'],
-        trinket_active_dressing:     ['sustain', 'tank'],
-        trinket_regen_plating:       ['sustain', 'tank'],
-        trinket_bio_gel_core:        ['sustain', 'tank'],
-        trinket_absolute_bulwark:    ['tank'],
-        trinket_titan_heart:         ['tank', 'sustain'],
-        trinket_sunfire:             ['tank', 'elem', 'melee'],
-        trinket_crystal_shield:      ['tank'],
-        trinket_shield_resonance:    ['tank', 'atk'],
-        trinket_phantom_husk:        ['tank', 'melee'],
-        trinket_fate_wheel:          ['crit', 'econ'],
-        trinket_mercenary_gun:       ['econ', 'atk'],
-        trinket_bailout_policy:      ['econ', 'tank'],
-        trinket_giant_slayer:        ['atk'],
-        trinket_mirror_printer:      ['econ'],
-        trinket_closed_calc:         ['econ', 'tank'],
-        trinket_smuggler_blindbox:   ['econ'],
-        trinket_gene_capsule:        ['econ'],
-        trinket_relic_upgrader:      ['skill'],
-        trinket_airdrop_beacon:      ['econ'],
-        trinket_black_market_equity: ['econ'],
-        trinket_gold_plate:          ['tank', 'econ'],
-        trinket_marauder_armor:      ['tank', 'econ']
-    };
+    const SUMMON_TRINKET_IDS = new Set([
+        'trinket_auto_drone',
+        'trinket_starlight_squirrel'
+    ]);
 
-    const _trinketTagsCache = new Map();
-    function getTrinketSynergyTags(t) {
-        if (!t || !t.id) return ['general'];
-        if (_trinketTagsCache.has(t.id)) return _trinketTagsCache.get(t.id);
-        if (TRINKET_SYNERGY_OVERRIDES[t.id]) {
-            _trinketTagsCache.set(t.id, TRINKET_SYNERGY_OVERRIDES[t.id]);
-            return TRINKET_SYNERGY_OVERRIDES[t.id];
+    const ELEM_TRINKET_IDS = new Set([
+        'trinket_piezo_core',
+        'trinket_plague_flask',
+        'trinket_status_amp',
+        'trinket_omni_elem_core'
+    ]);
+
+    const SUSTAIN_UNIQUE_TRINKET_IDS = new Set([
+        'trinket_blood_chalice',
+        'trinket_ember_lungs',
+        'trinket_immortal_mycelium',
+        'trinket_crimson_pact',
+        'trinket_pacemaker'
+    ]);
+
+    function getTrinketHardArchetype(t) {
+        if (!t || !t.id) return null;
+        if (SUMMON_TRINKET_IDS.has(t.id)) return 'summon';
+        if (ELEM_TRINKET_IDS.has(t.id)) return 'elem';
+        return null;
+    }
+
+    const _trinketSustainPosCache = new Map();
+    function isTrinketSustainPositive(t) {
+        if (!t || !t.id) return false;
+        if (_trinketSustainPosCache.has(t.id)) return _trinketSustainPosCache.get(t.id);
+        let res = SUSTAIN_UNIQUE_TRINKET_IDS.has(t.id);
+        if (!res) {
+            const desc = String(t.desc || '');
+            const posClauses = desc.split(/[，。；、]/).filter(seg => !/(?:-\d|减少|降低|禁疗|禁用)/.test(seg));
+            const posText = posClauses.join('，');
+            res = /(?:吸血|每5秒恢复|生命恢复|回复生命|血瓶)/.test(posText);
         }
-        const tags = new Set();
+        _trinketSustainPosCache.set(t.id, res);
+        return res;
+    }
+
+    // 解析纯属性饰品的所有正向属性项，用于判断其正向收益是否已全部满上限
+    const _trinketPosStatKeysCache = new Map();
+    function getPureStatTrinketPosKeys(t) {
+        if (!t || !t.id) return [];
+        if (_trinketPosStatKeysCache.has(t.id)) return _trinketPosStatKeysCache.get(t.id);
         const desc = String(t.desc || '');
-        const positiveClauses = desc.split(/[，。；、]/).filter(seg => !/(?:-\d|减少|降低)/.test(seg) || /\+/.test(seg));
-        const posText = positiveClauses.join('，');
-        if (/吸血/.test(posText)) { tags.add('sustain'); tags.add('atk'); }
-        if (/恢复|回复|血瓶/.test(posText)) { tags.add('sustain'); tags.add('tank'); }
-        if (/暴击|必暴/.test(posText)) tags.add('crit');
-        if (/攻击力|攻击速度|伤害加成|换弹|弹匣|攻击范围/.test(posText)) tags.add('atk');
-        if (/技能急速|小技能|主动遗物|冷却/.test(posText)) tags.add('skill');
-        if (/元素|灼烧|流血|电弧|寒霜|异常/.test(posText)) { tags.add('elem'); tags.add('status'); }
-        if (/最大生命|防御|免伤|护盾|闪避/.test(posText)) tags.add('tank');
-        if (/召唤|松鼠|灵雀|幼龙|灵兔/.test(posText)) tags.add('summon');
-        if (/近战|斩击|冲刺|移动速度/.test(posText)) tags.add('melee');
-        if (/收获|幸运|金币|黑市|酒馆|刷新|空投|经验|拾取/.test(posText)) tags.add('econ');
-        if (tags.size === 0) tags.add('general');
-        const arr = Array.from(tags);
-        _trinketTagsCache.set(t.id, arr);
-        return arr;
-    }
-
-    function getSkillSynergyTags(skill) {
-        if (!skill || !skill.id) return ['general'];
-        const id = skill.id, cat = skill.category || '';
-        if (cat === '召唤战技') return ['summon', 'atk'];
-        if (cat === '元素秘术') return ['elem', 'status', 'skill'];
-        if (cat === '元素特效') return ['elem', 'status'];
-        if (cat === '铁壁战技') return ['tank', 'melee'];
-        if (cat === '近战战技') return ['melee', 'atk'];
-        if (cat === '枪械改造') return ['atk', 'crit'];
-        if (id === 'exec_ammo') return ['atk', 'crit'];
-        if (id === 'xp_magnet') return ['econ'];
-        if (skill.heroOnly && HERO_INNATE_SYNERGY_TAGS[skill.heroOnly]) {
-            return Object.keys(HERO_INNATE_SYNERGY_TAGS[skill.heroOnly]);
+        const clauses = desc.split(/[，。；、]/).filter(seg => /\+/.test(seg) && !/(?:-\d|减少|降低)/.test(seg));
+        const keys = [];
+        for (let i = 0; i < clauses.length; i++) {
+            const c = clauses[i];
+            if (/吸血/.test(c)) keys.push('lifesteal');
+            else if (/攻击速度/.test(c)) keys.push('aspd');
+            else if (/暴击率/.test(c)) keys.push('critRate');
+            else if (/闪避率/.test(c)) keys.push('dodge');
+            else if (/移动速度/.test(c)) keys.push('moveSpeed');
+            else if (/攻击范围/.test(c)) keys.push('range');
+            else keys.push('uncapped');
         }
-        return ['general'];
+        _trinketPosStatKeysCache.set(t.id, keys);
+        return keys;
     }
 
-    function getRelicSynergyTags(relicOrId) {
-        const id = typeof relicOrId === 'string' ? relicOrId : (relicOrId && relicOrId.id);
-        return RELIC_SYNERGY_TAGS[id] || ['skill'];
+    function isPureStatTrinketCappedForPlayer(t, p, stats) {
+        if (!t || !t.isPureStatTrinket || !p) return false;
+        const keys = getPureStatTrinketPosKeys(t);
+        if (keys.length === 0 || keys.includes('uncapped')) return false;
+        const sb = p.statBonuses || {};
+        const hasInfEdge = Boolean(p.trinkets && p.trinkets.trinket_inf_edge);
+        return keys.every(k => {
+            if (k === 'lifesteal') return (stats.lifestealRate || 0) >= 0.15;
+            if (k === 'aspd') return (sb.aspdPct || 0) >= 200;
+            if (k === 'critRate') return (stats.critRate || 0) >= 1.0 && !hasInfEdge;
+            if (k === 'dodge') return (stats.dodgeChance || 0) >= 0.50;
+            if (k === 'moveSpeed') return (sb.moveSpeedPct || 0) >= 50;
+            if (k === 'range') return (sb.flatRange || 0) >= 200;
+            return false;
+        });
     }
 
-    function getStatSynergyTags(statId) {
-        return STAT_SYNERGY_TAGS[statId] || ['general'];
+    // 前置门控（减法去废卡）：缺乏对应触发源的强依赖饰品不进黑市池
+    function isTrinketPrereqMet(t, p) {
+        if (!t || !t.id || !p) return true;
+        const s = p.skills || {};
+        const tr = p.trinkets || {};
+        const hasRelic = (id) => Array.isArray(p.activeRelics) && p.activeRelics.some(r => r && r.id === id);
+        if (t.id === 'trinket_piezo_core') {
+            return (s.arc_lightning || 0) > 0;
+        }
+        if (t.id === 'trinket_plague_flask') {
+            return p.heroId === 'homura'
+                || (s.burn_mark || 0) > 0
+                || (s.bleed_cut || 0) > 0
+                || hasRelic('relic_fission_catalyst');
+        }
+        if (t.id === 'trinket_status_amp') {
+            return p.heroId === 'homura'
+                || p.heroId === 'aurelia'
+                || (s.burn_mark || 0) > 0
+                || (s.bleed_cut || 0) > 0
+                || (s.frost_mark || 0) > 0
+                || hasRelic('relic_frost_nova')
+                || hasRelic('relic_fission_catalyst')
+                || hasRelic('relic_phase_blink')
+                || (tr.trinket_crystal_shield || 0) > 0;
+        }
+        return true;
     }
 
-    function computePlayerBuildAffinity(p) {
-        const scores = {};
-        const addScore = (tag, amt) => {
-            if (!tag || tag === 'general') return;
-            scores[tag] = (scores[tag] || 0) + amt;
-        };
+    // 仅维护 2 条独立强流派信号（summon / elem，各自 [0..1] 互不除法稀释）+ 续航负反馈
+    function computeBuildSignals(p, statsOverride = null) {
+        let summon = 0;
+        let elem = 0;
         const heroId = (p && p.heroId) || selectedHeroId;
-        const heroBase = HERO_INNATE_SYNERGY_TAGS[heroId] || {};
-        Object.keys(heroBase).forEach(tag => addScore(tag, heroBase[tag]));
+        if (heroId === 'kohaku') summon = 1.0;
+        if (heroId === 'homura') elem = 1.0;
 
         if (p && p.skills) {
             SKILL_POOL.forEach(s => {
                 if (!s || INFINITE_STAT_IDS.has(s.id) || s.movedToShop) return;
                 const lv = p.skills[s.id] || 0;
                 if (lv <= 0) return;
-                const tags = getSkillSynergyTags(s);
-                tags.forEach(t => addScore(t, lv * 1.0));
+                if (s.category === '召唤战技') {
+                    summon += 0.6 + (lv - 1) * 0.1;
+                } else if (s.category === '元素特效' || s.category === '元素秘术') {
+                    elem += 0.6 + (lv - 1) * 0.1;
+                }
             });
         }
-        if (p && p.trinkets) {
-            SHOP_TRINKET_POOL.forEach(tr => {
-                const st = p.trinkets[tr.id] || 0;
-                if (st <= 0) return;
-                const tags = getTrinketSynergyTags(tr);
-                tags.forEach(t => addScore(t, st * 1.1));
-            });
-        }
+
+        const tr = (p && p.trinkets) || {};
+        const droneSt = tr.trinket_auto_drone || 0;
+        if (droneSt > 0) summon += 0.45 + (droneSt - 1) * 0.15;
+        const sqSt = tr.trinket_starlight_squirrel || 0;
+        if (sqSt > 0) summon += 0.45 + (sqSt - 1) * 0.15;
+
+        if ((tr.trinket_omni_elem_core || 0) > 0) elem += 0.8;
+        if ((tr.trinket_plague_flask || 0) > 0) elem += 0.8;
+        if ((tr.trinket_piezo_core || 0) > 0) elem += 0.8;
+        const statusAmpSt = tr.trinket_status_amp || 0;
+        if (statusAmpSt > 0) elem += 0.45 + (statusAmpSt - 1) * 0.15;
+
         if (p && Array.isArray(p.activeRelics)) {
             p.activeRelics.forEach(rel => {
                 if (!rel) return;
-                getRelicSynergyTags(rel).forEach(t => addScore(t, 1.5));
+                const tags = RELIC_SYNERGY_TAGS[rel.id] || [];
+                if (tags.includes('summon')) summon += 0.45;
+                if (tags.includes('elem')) elem += 0.45;
             });
         }
 
-        let maxScore = 1.6;
-        Object.keys(scores).forEach(k => { if (scores[k] > maxScore) maxScore = scores[k]; });
-        const norm = {};
-        Object.keys(scores).forEach(k => { norm[k] = Math.min(1.0, scores[k] / maxScore); });
+        summon = Math.min(1.0, summon);
+        elem = Math.min(1.0, elem);
 
-        // 续航保护机制：独立于 tank，所有英雄（含纯输出脆皮）保底 1.5x，低续航或残血(<65%)升至 2.0x
-        let sustainBoost = 1.5;
+        // 续航负反馈：达标（吸血≥3% 或 每5秒回复≥5）且血量健康（≥65%）时回落 1.0，绝不滚雪球
+        let sustainBoost = 1.0;
         if (p) {
-            const pStats = getPlayerStats(p, true);
-            const lowSustain = (pStats.lifestealRate || 0) < 0.015 && (pStats.regenPer5s || 0) < 3.0;
-            const lowHp = (p.hp || 0) < Math.max(1, p.maxHp || 100) * 0.65;
-            if (lowSustain || lowHp) sustainBoost = 2.0;
+            const pStats = statsOverride || getPlayerStats(p, true);
+            const hasEnoughSustain = (pStats.lifestealRate || 0) >= 0.03 || (pStats.regenPer5s || 0) >= 5.0;
+            const isLowHp = (p.hp || 0) < Math.max(1, p.maxHp || 100) * 0.65;
+            if (hasEnoughSustain && !isLowHp) {
+                sustainBoost = 1.0;
+            } else if (isLowHp) {
+                sustainBoost = 1.75;
+            } else {
+                sustainBoost = 1.45;
+            }
         }
-        return { scores, norm, sustainBoost };
-    }
 
-    function getTagsAffinityScore(tags, affinity) {
-        if (!Array.isArray(tags) || tags.length === 0 || !affinity || !affinity.norm) return 0;
-        let best = 0;
-        for (let i = 0; i < tags.length; i++) {
-            const v = affinity.norm[tags[i]] || 0;
-            if (v > best) best = v;
-        }
-        return best;
+        let hasAnyTavernTrinket = false;
+        TAVERN_TRINKET_IDS.forEach(id => {
+            if ((tr[id] || 0) > 0) hasAnyTavernTrinket = true;
+        });
+
+        return { summon, elem, sustainBoost, hasAnyTavernTrinket };
     }
 
     function weightedPickFromList(items, weightFn) {
@@ -29142,26 +29165,41 @@
         return items[items.length - 1];
     }
 
-    function generateRelicOffer(level, luck, affinityOverride = null) {
+    function generateRelicOffer(level, luck, signalsOverride = null) {
         const rarity = rollStatRarityTier(level, luck), rMeta = STAT_RARITY_META[rarity];
-        const ownedRelicIds = new Set(
-            ((player && player.activeRelics) || [])
-                .filter(Boolean)
-                .map(r => r.id)
-        );
-        const availableBases = SHOP_RELIC_BASES.filter(b => !ownedRelicIds.has(b.id));
+        const ownedRelicRarityMap = new Map();
+        ((player && player.activeRelics) || []).forEach(rel => {
+            if (!rel || !rel.id) return;
+            const prevR = ownedRelicRarityMap.has(rel.id) ? ownedRelicRarityMap.get(rel.id) : -1;
+            const curR = rel.rarity || 0;
+            if (curR > prevR) ownedRelicRarityMap.set(rel.id, curR);
+        });
+        // 允许刷出高于当前已装备品质的同款遗物（升阶替换），屏蔽同品质或更低品质重复
+        const availableBases = SHOP_RELIC_BASES.filter(b => {
+            if (!ownedRelicRarityMap.has(b.id)) return true;
+            return rarity > ownedRelicRarityMap.get(b.id);
+        });
         const basePool = availableBases.length > 0 ? availableBases : SHOP_RELIC_BASES;
         const lastRelicId = waveState ? waveState.shopLastRelicId : null;
         const nonRepeatPool = (lastRelicId && basePool.length > 1)
             ? basePool.filter(b => b.id !== lastRelicId)
             : basePool;
         const candidatePool = nonRepeatPool.length > 0 ? nonRepeatPool : basePool;
-        const affinity = affinityOverride || computePlayerBuildAffinity(player);
+        const signals = signalsOverride || computeBuildSignals(player);
         const base = weightedPickFromList(candidatePool, b => {
-            const tags = getRelicSynergyTags(b);
-            const score = getTagsAffinityScore(tags, affinity);
-            let w = 1.0 + score * 1.6;
-            if (tags.includes('sustain')) w = Math.max(w, affinity.sustainBoost || 1.5);
+            const tags = RELIC_SYNERGY_TAGS[b.id] || [];
+            let archMult = 1.0;
+            if (tags.includes('summon') && signals.summon > 0) {
+                archMult = Math.max(archMult, 1.0 + signals.summon * 0.85);
+            }
+            if (tags.includes('elem') && signals.elem > 0) {
+                archMult = Math.max(archMult, 1.0 + signals.elem * 0.85);
+            }
+            const susMult = (tags.includes('sustain') && signals.sustainBoost > 1.0) ? signals.sustainBoost : 1.0;
+            let w = Math.max(archMult, susMult);
+            if (ownedRelicRarityMap.has(b.id) && rarity > ownedRelicRarityMap.get(b.id)) {
+                w *= 1.35;
+            }
             return w;
         }) || candidatePool[0];
         const isBossRush = Boolean(waveState && waveState.mode === 'boss_rush');
@@ -29204,8 +29242,11 @@
             if (t.id === 'trinket_mirror_printer' && (player.mirrorPrinterPending || (player.mirrorPrinterCharges || 0) > 0)) return false;
             if (t.id === 'trinket_high_stakes_bet' && player.pendingHighStakesBet) return false;
             if (t.id === 'trinket_field_insurance' && player.pendingFieldInsurance) return false;
+            if (!isTrinketPrereqMet(t, player)) return false;
+            if (isPureStatTrinketCappedForPlayer(t, player, stats)) return false;
             const curStacks = (player.trinkets && player.trinkets[t.id]) || 0;
-            return curStacks < (t.maxStacks || 1);
+            const limit = t.unlimitedStacks ? Infinity : (t.maxStacks || 1);
+            return curStacks < limit;
         });
         const offers = [null, null, null, null], pickedIds = new Set();
         for (let i = 0; i < 4; i++) {
@@ -29220,35 +29261,51 @@
                 if (!prev.isRelic) pickedIds.add(prev.id);
             }
         }
-        const affinity = computePlayerBuildAffinity(player);
-        const pityBonus = (waveState.shopMissStreak || 0) >= 2 ? 0.55 : 0;
+        const signals = computeBuildSignals(player, stats);
         const inflationMult = getShopWaveInflationMult();
-        let rolledHighAffinity = false;
 
         for (let i = 0; i < 3; i++) {
             if (offers[i]) continue;
             const targetRarity = Math.min(maxAllowedRarity, rollStatRarityTier(player.level, curRawLuck));
-            let candidates = availableTrinkets.filter(t => !pickedIds.has(t.id) && t.rarity === targetRarity);
-            if (candidates.length === 0) candidates = availableTrinkets.filter(t => !pickedIds.has(t.id) && t.rarity <= targetRarity);
-            if (candidates.length === 0) candidates = availableTrinkets.filter(t => !pickedIds.has(t.id));
-            if (candidates.length === 0) continue;
+            let tierCandidates = availableTrinkets.filter(t => !pickedIds.has(t.id) && t.rarity === targetRarity);
+            if (tierCandidates.length === 0) tierCandidates = availableTrinkets.filter(t => !pickedIds.has(t.id) && t.rarity <= targetRarity);
+            if (tierCandidates.length === 0) tierCandidates = availableTrinkets.filter(t => !pickedIds.has(t.id));
+            if (tierCandidates.length === 0) continue;
+
+            // 双子池按品质固定比例分抽：R0 自然抽；R1 机制/唯一 32% : 纯属性 68%；R2 50% : 50%；R3 100% 机制/唯一
+            let chosenPool = tierCandidates;
+            if (targetRarity >= 1) {
+                const mechPool = tierCandidates.filter(t => !t.isPureStatTrinket);
+                const statPool = tierCandidates.filter(t => t.isPureStatTrinket);
+                if (mechPool.length > 0 && statPool.length > 0) {
+                    const mechChance = targetRarity === 1 ? 0.32 : (targetRarity === 2 ? 0.50 : 1.0);
+                    chosenPool = (Math.random() < mechChance) ? mechPool : statPool;
+                }
+            }
 
             const isDirectedSlot = (i < 2);
-            const pick = weightedPickFromList(candidates, t => {
-                const tags = getTrinketSynergyTags(t);
-                const score = getTagsAffinityScore(tags, affinity);
-                let w = isDirectedSlot
-                    ? (1.0 + Math.min(1.6, score * (1.45 + pityBonus)))
-                    : (1.0 + score * 0.15);
-                if (tags.includes('sustain')) {
-                    w = Math.max(w, isDirectedSlot ? (affinity.sustainBoost || 1.5) : 1.25);
+            const pick = weightedPickFromList(chosenPool, t => {
+                let w = 1.0;
+                if (isDirectedSlot) {
+                    const arch = getTrinketHardArchetype(t);
+                    let archMult = 1.0;
+                    if (arch === 'summon' && signals.summon > 0) {
+                        archMult = 1.0 + signals.summon * 0.95;
+                    } else if (arch === 'elem' && signals.elem > 0) {
+                        archMult = 1.0 + signals.elem * 0.95;
+                    }
+                    const susMult = (isTrinketSustainPositive(t) && signals.sustainBoost > 1.0) ? signals.sustainBoost : 1.0;
+                    w = Math.max(archMult, susMult);
                 }
-                if (prevSeenIds.has(t.id)) w *= isDirectedSlot ? 0.12 : 0.16;
+                // 未走酒馆流派（未持有任何酒馆饰品）时，对酒馆系唯一饰品做温和降权，避免前期 R1 挤占机制位
+                if (!signals.hasAnyTavernTrinket && TAVERN_TRINKET_IDS.has(t.id)) {
+                    w *= 0.65;
+                }
+                if (prevSeenIds.has(t.id)) w *= 0.14;
                 return w;
-            }) || candidates[0];
+            }) || chosenPool[0];
 
             pickedIds.add(pick.id);
-            if (getTagsAffinityScore(getTrinketSynergyTags(pick), affinity) >= 0.55) rolledHighAffinity = true;
             const rMeta = STAT_RARITY_META[pick.rarity];
             const iconUrl = pick.iconUrl || (SKILL_MAP[pick.iconSkillId] ? SKILL_MAP[pick.iconSkillId].iconUrl : '');
             const rawCost = Math.round(pick.baseCost * inflationMult);
@@ -29256,13 +29313,12 @@
             offerObj.cost = getEffectiveShopOfferCost(offerObj);
             offers[i] = offerObj;
         }
-        if (!offers[3]) offers[3] = generateRelicOffer(player.level, curRawLuck, affinity);
+        if (!offers[3]) offers[3] = generateRelicOffer(player.level, curRawLuck, signals);
         const finalOffers = offers.filter(Boolean);
         waveState.shopOffers = finalOffers;
         waveState.shopLastSeenIds = finalOffers.filter(o => o && !o.isRelic).map(o => o.id);
         const relicOffer = finalOffers.find(o => o && o.isRelic);
         if (relicOffer) waveState.shopLastRelicId = relicOffer.id;
-        waveState.shopMissStreak = rolledHighAffinity ? 0 : ((waveState.shopMissStreak || 0) + 1);
     }
 
     function getShopRerollCost() {
@@ -29461,14 +29517,24 @@
         waveState.shopOffers.forEach((offer, idx) => {
             offer.cost = getEffectiveShopOfferCost(offer);
             const rMeta = offer.rarityMeta;
-            const alreadyHasSameRelic = Boolean(
+            const sameRelicSlotIdx = (offer.isRelic && player.activeRelics)
+                ? player.activeRelics.findIndex(r => r && r.id === offer.id)
+                : -1;
+            const existingSameRelic = sameRelicSlotIdx >= 0 ? player.activeRelics[sameRelicSlotIdx] : null;
+            const isRelicUpgradeReplace = Boolean(
                 offer.isRelic &&
-                player.activeRelics &&
-                player.activeRelics.some(r => r && r.id === offer.id)
+                existingSameRelic &&
+                (offer.rarity || 0) > (existingSameRelic.rarity || 0)
             );
-            const blockedByFullRelic = offer.isRelic && relicSlotsFull && !offer.bought;
-            const blockedByDuplicateRelic = offer.isRelic && alreadyHasSameRelic && !offer.bought;
-            const canAfford = !offer.bought && !blockedByFullRelic && !blockedByDuplicateRelic && curGold >= offer.cost;
+            const tradeInRefund = isRelicUpgradeReplace
+                ? Math.max(1, Math.floor((existingSameRelic.cost || 40) * 0.40))
+                : 0;
+            const effectiveBuyCost = isRelicUpgradeReplace
+                ? Math.max(1, offer.cost - tradeInRefund)
+                : offer.cost;
+            const blockedByFullRelic = offer.isRelic && relicSlotsFull && !isRelicUpgradeReplace && !offer.bought;
+            const blockedByDuplicateRelic = offer.isRelic && Boolean(existingSameRelic) && !isRelicUpgradeReplace && !offer.bought;
+            const canAfford = !offer.bought && !blockedByFullRelic && !blockedByDuplicateRelic && curGold >= effectiveBuyCost;
             const card = document.createElement('div');
             card.className = `skill-card p-2 sm:p-2.5 flex flex-col justify-between text-left relative select-none border-2 ${offer.bought ? 'border-slate-700 opacity-50' : (offer.locked ? 'border-amber-400' : rMeta.borderCls)}`;
             if (!offer.bought && rMeta.glow) card.style.boxShadow = `0 6px 0 #07090f, ${rMeta.glow}`;
@@ -29479,7 +29545,10 @@
                 const affixHtml = offer.affixes.length > 0
                     ? offer.affixes.map(a => `<div class="text-[10px] text-amber-300 mt-0.5">★ [${a.name}]：${formatStatColoredHtml(a.desc)}</div>`).join('')
                     : `<div class="text-[10px] text-slate-500 mt-0.5">无附加词条</div>`;
-                subInfoHtml = `<div class="text-[10px] text-purple-300 font-mono mt-1">冷却: ${offer.maxCd}s | 充能: ${offer.maxCharges}次</div><div class="mt-1 pt-1 border-t border-slate-800/90">${affixHtml}</div>`;
+                const upgradeHintHtml = isRelicUpgradeReplace
+                    ? `<div class="text-[10px] text-emerald-300 font-bold mt-1">▲ 高阶替换[${sameRelicSlotIdx === 0 ? 'Q' : 'F'}]：旧遗物折抵 -${tradeInRefund}G</div>`
+                    : '';
+                subInfoHtml = `<div class="text-[10px] text-purple-300 font-mono mt-1">冷却: ${offer.maxCd}s | 充能: ${offer.maxCharges}次</div>${upgradeHintHtml}<div class="mt-1 pt-1 border-t border-slate-800/90">${affixHtml}</div>`;
             } else {
                 const curStacks = (player.trinkets && player.trinkets[offer.id]) || 0;
                 const maxSt = (offerTrinketDef && offerTrinketDef.maxStacks) || 1;
@@ -29487,7 +29556,11 @@
                 const mirrorHint = canMirror
                     ? `<span class="text-cyan-300 ml-1.5 font-bold">[镜像打印×2]</span>`
                     : '';
-                const stackLabel = (offerTrinketDef && offerTrinketDef.perWaveContract) ? '限购: 同波限1份' : `持有层数: ${curStacks} / ${maxSt}`;
+                const stackLabel = (offerTrinketDef && offerTrinketDef.perWaveContract)
+                    ? '限购: 同波限1份'
+                    : ((offerTrinketDef && offerTrinketDef.unlimitedStacks)
+                        ? `持有层数: ${curStacks}（无限）`
+                        : `持有层数: ${curStacks} / ${maxSt}`);
                 subInfoHtml = `<div class="text-[10px] text-emerald-300 font-mono mt-1">${stackLabel}${mirrorHint}</div>`;
             }
 
@@ -29498,19 +29571,24 @@
             let btnLabel = offer.bought
                 ? '已购买'
                 : (blockedByDuplicateRelic
-                    ? '已持有同名遗物'
+                    ? '已持有同/高阶'
                     : (blockedByFullRelic
                         ? '槽位已满'
-                        : (canAfford ? `购买 (${offer.cost}G)` : `不足 (${offer.cost}G)`)));
+                        : (isRelicUpgradeReplace
+                            ? (canAfford ? `升阶替换 (${effectiveBuyCost}G)` : `不足 (${effectiveBuyCost}G)`)
+                            : (canAfford ? `购买 (${offer.cost}G)` : `不足 (${offer.cost}G)`))));
 
             const depositDiscountStacks = (offer.lockedFromPrevWave && player && player.trinkets) ? (player.trinkets.trinket_prepaid_deposit || 0) : 0;
             const depositBadgeHtml = depositDiscountStacks > 0 ? `<span class="text-[9px] text-emerald-300 ml-1">定金-${depositDiscountStacks * 8}%</span>` : '';
+            const priceTextHtml = isRelicUpgradeReplace
+                ? `<span class="text-emerald-300">${effectiveBuyCost}G</span> <span class="text-[9px] text-slate-400 line-through">${offer.cost}G</span>`
+                : `${offer.cost}G${depositBadgeHtml}`;
 
             card.innerHTML = `
                 <div>
                     <div class="flex items-center justify-between gap-1 mb-1">
                         <span class="text-[9px] px-1 py-0.5 border font-bold whitespace-nowrap shrink-0 ${rMeta.badgeCls}">${rMeta.name}</span>
-                        <span class="text-[9px] px-1 py-0.5 font-bold whitespace-nowrap shrink-0 ${offer.isRelic ? 'bg-purple-950 text-purple-300 border border-purple-400/60' : 'bg-slate-900 text-sky-300 border border-sky-500/50'}">${offer.isRelic ? '主动遗物' : '被动饰品'}</span>
+                        <span class="text-[9px] px-1 py-0.5 font-bold whitespace-nowrap shrink-0 ${offer.isRelic ? 'bg-purple-950 text-purple-300 border border-purple-400/60' : 'bg-slate-900 text-sky-300 border border-sky-500/50'}">${offer.isRelic ? (isRelicUpgradeReplace ? '高阶替换' : '主动遗物') : '被动饰品'}</span>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 my-1">
                         <div class="w-8 h-8 sm:w-10 sm:h-10 bg-[#090d16] border-2 ${rMeta.borderCls} flex items-center justify-center shrink-0">
@@ -29518,7 +29596,7 @@
                         </div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold ${rMeta.textCls} truncate">${offer.name}</div>
-                            <div class="text-[11px] font-bold font-mono text-yellow-300">${offer.cost}G${depositBadgeHtml}</div>
+                            <div class="text-[11px] font-bold font-mono text-yellow-300">${priceTextHtml}</div>
                         </div>
                     </div>
                     <p class="text-[11px] text-slate-200 leading-relaxed mt-1 border-t border-slate-800 pt-1">${formatStatColoredHtml(offer.isRelic ? offer.desc : getTrinketDisplayDesc(offerTrinketDef, player, false))}</p>
@@ -29601,10 +29679,10 @@
                     const iconUrl = t.iconUrl || (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
                     const cell = document.createElement('div');
                     cell.className = `pixel-icon-btn p-1 flex flex-col items-center justify-center gap-0.5 relative border ${rMeta.borderCls}`;
-                    const stackTag = t.perWaveContract ? '本波契约' : `x${count}/${t.maxStacks || 1}`;
+                    const stackTag = t.perWaveContract ? '本波契约' : (t.unlimitedStacks ? `x${count}` : `x${count}/${t.maxStacks || 1}`);
                     cell.innerHTML = `<img src="${iconUrl}" class="w-5 h-5 sm:w-6 sm:h-6 pointer-events-none" alt="${t.name}" /><span class="text-[9px] ${rMeta.textCls} truncate w-full text-center leading-tight">${t.name}</span><span class="bg-slate-950/95 border border-sky-400/60 text-sky-300 font-pixel-en text-[7px] px-1 py-0.5 leading-none font-bold">${stackTag}</span>`;
                     bindLongPressSkillIcon(cell, {
-                        title: t.perWaveContract ? `${t.name} (本波契约)` : `${t.name} (x${count}/${t.maxStacks || 1})`,
+                        title: t.perWaveContract ? `${t.name} (本波契约)` : (t.unlimitedStacks ? `${t.name} (x${count} · 无限叠加)` : `${t.name} (x${count}/${t.maxStacks || 1})`),
                         badge: `${rMeta.badge} · 已购被动饰品`,
                         desc: getTrinketDisplayDesc(t, player, true),
                         iconUrl
@@ -29623,22 +29701,30 @@
         const offer = waveState.shopOffers[idx];
         if (!offer) return;
         offer.cost = getEffectiveShopOfferCost(offer);
-        if (offer.bought || (player.gold || 0) < offer.cost) return;
+        if (offer.bought) return;
         if (!player.activeRelics) player.activeRelics = [player.activeRelic || null, null];
 
         if (offer.isRelic) {
-            if (player.activeRelics.some(r => r && r.id === offer.id)) {
-                spawnFloatingText(player.x, player.y - 42, '不能同时装备两个同名遗物!', '#f43f5e', 13, -40);
+            const sameSlotIdx = player.activeRelics.findIndex(r => r && r.id === offer.id);
+            const existingSame = sameSlotIdx >= 0 ? player.activeRelics[sameSlotIdx] : null;
+            const isUpgradeReplace = Boolean(existingSame && (offer.rarity || 0) > (existingSame.rarity || 0));
+            if (existingSame && !isUpgradeReplace) {
+                spawnFloatingText(player.x, player.y - 42, '已持有同阶或更高阶同名遗物!', '#f43f5e', 13, -40);
                 return;
             }
-            let targetSlot = -1;
-            if (!player.activeRelics[0]) targetSlot = 0;
-            else if (!player.activeRelics[1]) targetSlot = 1;
+            let targetSlot = isUpgradeReplace ? sameSlotIdx : -1;
+            if (targetSlot === -1) {
+                if (!player.activeRelics[0]) targetSlot = 0;
+                else if (!player.activeRelics[1]) targetSlot = 1;
+            }
             if (targetSlot === -1) {
                 spawnFloatingText(player.x, player.y - 42, '遗物槽已满! 请先出售旧遗物', '#f43f5e', 13, -40);
                 return;
             }
-            player.gold = Math.max(0, Math.floor(player.gold - offer.cost));
+            const tradeInRefund = isUpgradeReplace ? Math.max(1, Math.floor((existingSame.cost || 40) * 0.40)) : 0;
+            const payCost = isUpgradeReplace ? Math.max(1, offer.cost - tradeInRefund) : offer.cost;
+            if ((player.gold || 0) < payCost) return;
+            player.gold = Math.max(0, Math.floor(player.gold - payCost));
             offer.bought = true; offer.locked = false; offer.lockedFromPrevWave = false;
             const newRelicObj = {
                 id: offer.id, name: offer.name, cost: offer.cost, rarity: offer.rarity, rarityMeta: offer.rarityMeta,
@@ -29647,8 +29733,19 @@
             };
             player.activeRelics[targetSlot] = newRelicObj;
             player.activeRelic = player.activeRelics[0] || player.activeRelics[1] || null;
-            spawnFloatingText(player.x, player.y - 42, `装备遗物[${targetSlot === 0 ? 'Q' : 'F'}]: ${offer.name}!`, '#c084fc', 13, -42);
+            const keyTag = targetSlot === 0 ? 'Q' : 'F';
+            spawnFloatingText(
+                player.x,
+                player.y - 42,
+                isUpgradeReplace
+                    ? `升阶替换[${keyTag}]: ${offer.name} (${offer.rarityMeta.name})!`
+                    : `装备遗物[${keyTag}]: ${offer.name}!`,
+                isUpgradeReplace ? '#34d399' : '#c084fc',
+                13,
+                -42
+            );
         } else {
+            if ((player.gold || 0) < offer.cost) return;
             const trinketDef = SHOP_TRINKET_POOL.find(t => t.id === offer.id) || offer.trinket;
             const curMirrorCharges = Math.max(Math.floor(player.mirrorPrinterCharges || 0), player.mirrorPrinterPending ? 1 : 0);
             const wasMirrorPending = Boolean(curMirrorCharges > 0 && offer.id !== 'trinket_mirror_printer' && !(trinketDef && trinketDef.noMirrorClone));
@@ -30487,7 +30584,7 @@
         const curHero = player ? player.heroId : selectedHeroId;
         const isMelee = isCloseRangeHero(curHero);
         const stats = player ? getPlayerStats(player, true) : { luck: 0 };
-        const affinity = computePlayerBuildAffinity(player);
+        const signals = computeBuildSignals(player, stats);
         const prevSkillIds = new Set(isReroll && Array.isArray(levelUpState.lastSeenSkillIds) ? levelUpState.lastSeenSkillIds : []);
         const prevStatIds = new Set(isReroll && Array.isArray(levelUpState.lastSeenStatIds) ? levelUpState.lastSeenStatIds : []);
 
@@ -30511,37 +30608,70 @@
             return { isStatCard: true, id: statDef.id, statDef, rarityTier, rarityMeta: rMeta, addValue: val, name: statDef.name, iconUrl: baseIcon };
         };
 
-        const pickMechanicCard = (pool, isDirected) => {
-            return weightedPickFromList(pool, s => {
-                const curLv = (player && player.skills && player.skills[s.id]) || 0;
-                const tags = getSkillSynergyTags(s);
-                const score = getTagsAffinityScore(tags, affinity);
-                let w = 1.0;
-                if (isDirected) {
-                    if (curLv > 0) w *= 2.4;
-                    if (s.heroOnly === curHero) w *= 2.1;
-                    else if (s.category === '召唤战技' || s.category === '元素秘术' || s.category === '铁壁战技' || s.category === '近战战技' || s.category === '枪械改造') {
-                        w *= 1.55;
-                    }
-                    w *= (1.0 + score * 0.85);
-                } else {
-                    w *= (1.0 + score * 0.25);
+        const isArchetypePuzzleSkill = (s) => {
+            const cat = (s && s.category) || '';
+            if (cat === '召唤战技') return signals.summon > 0;
+            if (cat === '元素特效' || cat === '元素秘术') return signals.elem > 0;
+            if (cat === '铁壁战技') return curHero === 'aurelia' || curHero === 'chinatsu';
+            if (cat === '近战战技') return isMelee;
+            if (cat === '枪械改造') return !isMelee;
+            return false;
+        };
+
+        // 技能位分工（一升一拓）：slotIdx === 0 升阶收束槽，slotIdx === 1 拼图拓展槽
+        const pickMechanicCard = (pool, slotIdx) => {
+            if (!pool || pool.length === 0) return null;
+            const learnedPool = pool.filter(s => ((player && player.skills && player.skills[s.id]) || 0) > 0);
+            const unlearnedPool = pool.filter(s => ((player && player.skills && player.skills[s.id]) || 0) === 0);
+
+            if (slotIdx === 0) {
+                // 升阶收束槽：已学未满级技能统一高优（Lv.1~Lv.4 等权，不让高阶卡挤掉低阶卡）
+                const canUseLearnedOnly = learnedPool.length > 0 && !(isReroll && learnedPool.length === 1 && prevSkillIds.has(learnedPool[0].id));
+                if (canUseLearnedOnly) {
+                    return weightedPickFromList(learnedPool, s => {
+                        let w = s.heroOnly === curHero ? 1.25 : 1.0;
+                        if (prevSkillIds.has(s.id)) w *= 0.16;
+                        return w;
+                    });
                 }
-                if (prevSkillIds.has(s.id)) w *= isDirected ? 0.14 : 0.20;
+                return weightedPickFromList(pool, s => {
+                    const curLv = (player && player.skills && player.skills[s.id]) || 0;
+                    let w = curLv > 0 ? 2.6 : 1.0;
+                    if (s.heroOnly === curHero) w *= 1.6;
+                    else if (isArchetypePuzzleSkill(s)) w *= 1.5;
+                    if (prevSkillIds.has(s.id)) w *= 0.16;
+                    return w;
+                });
+            }
+
+            if (slotIdx === 1) {
+                // 拼图拓展槽：优先从未学技能中抽取，给予英雄专属与同流派拼图温和优先，全学完后自动回退到已学技能
+                const canUseUnlearnedOnly = unlearnedPool.length > 0 && !(isReroll && unlearnedPool.length === 1 && prevSkillIds.has(unlearnedPool[0].id));
+                const targetPool = canUseUnlearnedOnly ? unlearnedPool : pool;
+                return weightedPickFromList(targetPool, s => {
+                    let w = 1.0;
+                    if (s.heroOnly === curHero) w *= 1.9;
+                    else if (isArchetypePuzzleSkill(s)) w *= 1.8;
+                    if (prevSkillIds.has(s.id)) w *= 0.16;
+                    return w;
+                });
+            }
+
+            return weightedPickFromList(pool, s => {
+                let w = 1.0;
+                if (prevSkillIds.has(s.id)) w *= 0.16;
                 return w;
             });
         };
 
-        const pickStatCardDef = (pool, isDirected) => {
+        // 属性位分工：位 0 仅在续航不足/残血时温和上浮吸血与回血，位 1 纯等权随机
+        const pickStatCardDef = (pool, isSustainAwareSlot) => {
             return weightedPickFromList(pool, st => {
-                const tags = getStatSynergyTags(st.id);
                 let w = 1.0;
-                if (isDirected) {
-                    const score = getTagsAffinityScore(tags, affinity);
-                    w = 1.0 + score * 1.45;
-                    if (tags.includes('sustain')) w = Math.max(w, affinity.sustainBoost || 1.5);
+                if (isSustainAwareSlot && (st.id === 'lifesteal' || st.id === 'hp_regen') && signals.sustainBoost > 1.0) {
+                    w = signals.sustainBoost;
                 }
-                if (prevStatIds.has(st.id)) w *= isDirected ? 0.15 : 0.22;
+                if (prevStatIds.has(st.id)) w *= 0.16;
                 return w;
             });
         };
@@ -30556,7 +30686,7 @@
         const pickedStatIds = [];
 
         for (let i = 0; i < mechQuota; i++) {
-            const pick = pickMechanicCard(remMechs, i === 0);
+            const pick = pickMechanicCard(remMechs, i);
             if (!pick) break;
             const idx = remMechs.indexOf(pick);
             if (idx >= 0) remMechs.splice(idx, 1);
@@ -30576,7 +30706,7 @@
         }
 
         while (choices.length < 4 && remMechs.length > 0) {
-            const extraPick = pickMechanicCard(remMechs, false);
+            const extraPick = pickMechanicCard(remMechs, 2);
             if (!extraPick) break;
             const idx = remMechs.indexOf(extraPick);
             if (idx >= 0) remMechs.splice(idx, 1);
@@ -32235,7 +32365,7 @@
         if (tDef.excludeMelee && isCloseRangeHero(player.heroId) && delta > 0) return;
         if (tDef.excludeNoReload && NO_RELOAD_HERO_IDS.includes(player.heroId) && delta > 0) return;
         const cur = player.trinkets[trinketId] || 0;
-        const capStacks = tDef.perWaveContract ? 1 : (tDef.maxStacks || 99);
+        const capStacks = tDef.perWaveContract ? 1 : (tDef.unlimitedStacks ? 99 : (tDef.maxStacks || 99));
         const next = Math.max(0, Math.min(capStacks, cur + delta));
         if (next === cur) return;
         if ( next === 0 ) {
@@ -32255,9 +32385,9 @@
         if (!t || !player) return;
         const rMeta = STAT_RARITY_META[t.rarity] || STAT_RARITY_META[0];
         const count = (player.trinkets && player.trinkets[t.id]) || 0;
-        const maxSt = t.perWaveContract ? 1 : (t.maxStacks || 1);
+        const maxSt = t.perWaveContract ? 1 : (t.unlimitedStacks ? '∞' : (t.maxStacks || 1));
         const iconUrl = t.iconUrl || (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
-        const fullDesc = `持有数量：${count} / ${maxSt}${t.perWaveContract ? '（同波限1份）' : ''}\n\n【商品效果】：\n${getTrinketDisplayDesc(t, player, count > 0)}`;
+        const fullDesc = `持有数量：${count} / ${maxSt}${t.perWaveContract ? '（同波限1份）' : (t.unlimitedStacks ? '（无限叠加）' : '')}\n\n【商品效果】：\n${getTrinketDisplayDesc(t, player, count > 0)}`;
         window.showSkillDetailTooltip(t.name, `黑市饰品 · ${rMeta.name}`, fullDesc, iconUrl);
     }
 
@@ -32351,7 +32481,7 @@
                 if (isMelee && t.excludeMelee) return;
                 if (isNoReload && t.excludeNoReload) return;
                 const count = (player.trinkets && player.trinkets[t.id]) || 0;
-                const maxSt = t.perWaveContract ? 1 : (t.maxStacks || 1);
+                const maxSt = t.perWaveContract ? 1 : (t.unlimitedStacks ? '∞' : (t.maxStacks || 1));
                 const rMeta = STAT_RARITY_META[t.rarity];
                 const iconUrl = t.iconUrl || (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
                 const card = document.createElement('div');
