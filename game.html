@@ -258,6 +258,14 @@
             border-color: #f43f5e;
             background: rgba(34, 8, 16, 0.92);
         }
+        .hud-buff-slot.buff-cd {
+            border-color: #475569;
+            background: rgba(9, 13, 22, 0.86);
+            opacity: 0.84;
+        }
+        .hud-buff-slot.buff-cd .hud-buff-img {
+            filter: brightness(0.65) saturate(0.55);
+        }
         .hud-buff-slot.buff-active-tip {
             transform: translateY(-2px);
             border-color: #ffffff !important;
@@ -10607,6 +10615,15 @@
             const shieldPct = Math.min(50, Math.floor(Math.max(0, stats.defense || 0)));
             return `（${prefix}护盾效能+${shieldPct}%）`;
         }
+        if (t.bossExclusive) {
+            const curBossCnt = typeof getOwnedBossTrinketCount === 'function' ? getOwnedBossTrinketCount(p) : 0;
+            const showCnt = ownedStacks > 0 ? curBossCnt : Math.min(5, curBossCnt + 1);
+            if (id === 'trinket_boss_doom') return `（${prefix}共鸣 ${showCnt}/5：防御+${showCnt * 3}）`;
+            if (id === 'trinket_boss_frost') return `（${prefix}共鸣 ${showCnt}/5：移动速度+${showCnt * 2}%）`;
+            if (id === 'trinket_boss_flame') return `（${prefix}共鸣 ${showCnt}/5：攻击力+${showCnt * 2}）`;
+            if (id === 'trinket_boss_void') return `（${prefix}共鸣 ${showCnt}/5：最大生命+${showCnt * 4}）`;
+            if (id === 'trinket_boss_seraphim') return `（${prefix}共鸣 ${showCnt}/5：攻击速度+${showCnt * 3}%）`;
+        }
         return '';
     }
 
@@ -10628,11 +10645,13 @@
     let pendingAirdropRewards = [];
     let currentShopRevealMode = 'default';
     let activeAirdropRevealItem = null;
+    let activeBossLootItem = null;
     let pendingShopContinuation = null;
 
     function setShopRevealDefaultFooter(btnLabel = '收入行囊') {
         currentShopRevealMode = 'default';
         activeAirdropRevealItem = null;
+        activeBossLootItem = null;
         const closeBtn = document.getElementById('shopRevealCloseBtn');
         if (closeBtn) closeBtn.classList.remove('hidden');
         const actionsEl = document.getElementById('shopRevealActions');
@@ -10673,6 +10692,7 @@
             const targetRarity = Math.max(1, rollStatRarityTier(p.level, stats.luck || 0));
             const excludedConsumables = new Set(['trinket_smuggler_blindbox', 'trinket_mirror_printer', 'trinket_relic_upgrader', 'trinket_high_stakes_bet', 'trinket_field_insurance']);
             const baseFilter = (t, minRarity) => {
+                if (t.bossExclusive) return false;
                 if ((t.rarity || 0) < minRarity) return false;
                 if (t.perWaveContract || excludedConsumables.has(t.id)) return false;
                 if (t.onlyEndless && waveState && waveState.mode !== 'endless') return false;
@@ -10920,11 +10940,226 @@
         window.hideShopRevealModal(true);
     };
 
+    function rollBossLootBonusRarity(rawPlayerLuck) {
+        const { w1, w2, w3 } = getLuckRarityProbabilities(rawPlayerLuck);
+        const sum = w1 + w2 + w3;
+        if (sum <= 0) return 1;
+        let r = Math.random() * sum;
+        if (r < w1) return 1; r -= w1;
+        if (r < w2) return 2;
+        return 3;
+    }
+
+    function buildBossLootChestPayload(rawEntry) {
+        const entry = (rawEntry && rawEntry.entry) ? rawEntry.entry : rawEntry;
+        const p = player;
+        const bossKind = (entry && entry.bossKind) || 'boss';
+        const droppedWave = Math.max(1, Number(entry && entry.droppedWave) || (waveState && waveState.wave) || 4);
+        const bossTrinketId = BOSS_KIND_TO_TRINKET_ID[bossKind] || 'trinket_boss_doom';
+        const bossTrinket = SHOP_TRINKET_POOL.find(t => t.id === bossTrinketId) || null;
+        const alreadyOwnedBossTrinket = Boolean(p && p.trinkets && bossTrinket && (p.trinkets[bossTrinket.id] || 0) > 0);
+        const inflationMult = getShopWaveInflationMult();
+        const fallbackGold = Math.max(45, Math.round(55 * inflationMult));
+
+        let randomTrinket = null;
+        if (p) {
+            if (!p.trinkets) p.trinkets = {};
+            const stats = getPlayerStats(p, true);
+            const isMelee = isCloseRangeHero(p.heroId);
+            const targetRarity = rollBossLootBonusRarity(stats.luck || 0);
+            const excludedConsumables = new Set(['trinket_smuggler_blindbox', 'trinket_mirror_printer', 'trinket_relic_upgrader', 'trinket_high_stakes_bet', 'trinket_field_insurance']);
+            const baseFilter = (t, minRarity) => {
+                if (t.bossExclusive) return false;
+                if ((t.rarity || 0) < minRarity) return false;
+                if (t.perWaveContract || excludedConsumables.has(t.id)) return false;
+                if (t.onlyEndless && waveState && waveState.mode !== 'endless') return false;
+                if (t.excludeBossRush && waveState && waveState.mode === 'boss_rush') return false;
+                if (isMelee && (t.excludeMelee || t.id === 'trinket_long_barrel' || t.id === 'trinket_range_finder' || t.id === 'trinket_sniper_creed')) return false;
+                if (NO_RELOAD_HERO_IDS.includes(p.heroId) && t.excludeNoReload) return false;
+                if (!isTrinketPrereqMet(t, p)) return false;
+                if (isPureStatTrinketCappedForPlayer(t, p, stats)) return false;
+                const cur = p.trinkets[t.id] || 0;
+                const limit = t.unlimitedStacks ? Infinity : (t.maxStacks || 1);
+                return cur < limit;
+            };
+            let validPool = SHOP_TRINKET_POOL.filter(t => baseFilter(t, 1));
+            if (validPool.length === 0) validPool = SHOP_TRINKET_POOL.filter(t => baseFilter(t, 0));
+            if (validPool.length > 0) {
+                let tierPool = validPool.filter(t => t.rarity === targetRarity);
+                if (tierPool.length === 0) {
+                    validPool.sort((a, b) => Math.abs(a.rarity - targetRarity) - Math.abs(b.rarity - targetRarity));
+                    tierPool = validPool.filter(t => t.rarity === validPool[0].rarity);
+                }
+                randomTrinket = tierPool[Math.floor(Math.random() * tierPool.length)] || null;
+            }
+        }
+        return { bossKind, droppedWave, bossTrinket, alreadyOwnedBossTrinket, randomTrinket, fallbackGold };
+    }
+
+    function renderBossLootRevealModal(rawEntry) {
+        const modal = document.getElementById('shopRevealModal');
+        const box = document.getElementById('shopRevealModalBox');
+        const badgeEl = document.getElementById('shopRevealBadge');
+        const titleEl = document.getElementById('shopRevealTitle');
+        const subEl = document.getElementById('shopRevealSubtitle');
+        const gridEl = document.getElementById('shopRevealCardsGrid');
+        const actionsEl = document.getElementById('shopRevealActions');
+        const closeBtn = document.getElementById('shopRevealCloseBtn');
+        if (!modal || !gridEl || !actionsEl) return;
+
+        const payload = buildBossLootChestPayload(rawEntry);
+        currentShopRevealMode = 'boss_loot';
+        activeBossLootItem = payload;
+        activeAirdropRevealItem = null;
+        if (closeBtn) closeBtn.classList.add('hidden');
+
+        const remainingCount = shopRevealQueue.length;
+        const remainSuffix = remainingCount > 0 ? `（后续还有 ${remainingCount} 份待确认）` : '';
+        const bt = payload.bossTrinket;
+        const bossTitleName = (bt && bt.bossName) ? bt.bossName : '首领';
+        const ownedBossCnt = getOwnedBossTrinketCount(player);
+
+        if (box) box.className = 'pixel-box w-full max-w-2xl max-h-[92vh] overflow-y-auto p-3 sm:p-4 border-2 border-red-500 bg-[#0d111c] space-y-2.5 shadow-[0_0_38px_rgba(239,68,68,0.48)]';
+        if (badgeEl) {
+            badgeEl.className = 'text-[10px] sm:text-xs font-bold text-red-300 tracking-wide';
+            badgeEl.textContent = `首领战利品箱 · 二选一${remainSuffix}`;
+        }
+        if (titleEl) titleEl.textContent = `击败【${bossTitleName}】战利品箱`;
+        if (subEl) subEl.textContent = '二选一收入行囊：左侧为该首领专属饰品（仅由首领掉落、自带共鸣），右侧为稀有起步按幸运抽取的随机饰品：';
+
+        gridEl.className = 'grid grid-cols-2 gap-2 sm:gap-3';
+
+        // 左卡：首领专属饰品（专属绯红背景）
+        let leftCardHtml = '';
+        if (bt && !payload.alreadyOwnedBossTrinket) {
+            const bMeta = getTrinketRarityMeta(bt.rarity);
+            const bIcon = bt.iconUrl || '';
+            leftCardHtml = `
+                <div class="reveal-item-card p-2.5 sm:p-3 bg-gradient-to-b from-red-950/90 via-[#2a0910]/95 to-[#16070c] border-2 ${bMeta.borderCls} shadow-[0_0_18px_rgba(239,68,68,0.34)] flex flex-col justify-between gap-2">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-1 flex-wrap">
+                            <span class="text-[9px] sm:text-[10px] px-1.5 py-0.5 border font-bold ${bMeta.badgeCls}">首领专属</span>
+                            <span class="text-[9px] sm:text-[10px] px-1 py-0.5 bg-red-950/90 border border-red-400/70 text-red-200 font-bold">【唯一】</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-9 h-9 sm:w-11 sm:h-11 bg-[#18050a] border-2 border-red-500 flex items-center justify-center shrink-0">
+                                <img src="${bIcon}" class="w-6 h-6 sm:w-8 sm:h-8" style="image-rendering:pixelated;" alt="${escapeHtmlStr(bt.name)}" />
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs sm:text-sm font-bold text-red-200 break-words leading-tight">${escapeHtmlStr(bt.name)}</div>
+                                <div class="text-[9px] sm:text-[10px] text-amber-300 font-mono mt-0.5">共鸣: ${ownedBossCnt} → ${ownedBossCnt + 1} 件</div>
+                            </div>
+                        </div>
+                        <div class="text-[10px] sm:text-xs text-slate-100 leading-relaxed border-t border-red-900/80 pt-1.5">${formatStatColoredHtml(getTrinketDisplayDesc(bt, player, false))}</div>
+                    </div>
+                    <button onclick="window.resolveBossLootChoice('boss')" class="w-full py-1.5 px-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-b from-red-600 to-rose-800 border-2 border-red-300 shadow-[0_3px_0_#450a0a] hover:brightness-110 active:translate-y-0.5 cursor-pointer">选择首领专属</button>
+                </div>`;
+        } else {
+            leftCardHtml = `
+                <div class="reveal-item-card p-2.5 sm:p-3 bg-gradient-to-b from-red-950/80 to-[#16070c] border-2 border-amber-400/80 flex flex-col justify-between gap-2">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[9px] sm:text-[10px] px-1.5 py-0.5 border font-bold bg-red-950 text-red-200 border-red-400">首领赏金</span>
+                            <span class="text-[9px] sm:text-[10px] text-amber-300 font-mono">已持有专属</span>
+                        </div>
+                        <div class="text-base sm:text-xl font-bold font-mono text-yellow-300 py-2">+${payload.fallbackGold}G</div>
+                        <div class="text-[10px] sm:text-xs text-slate-200 leading-relaxed border-t border-red-900/70 pt-1.5">该首领专属饰品已持有，可折算为首领赏金。</div>
+                    </div>
+                    <button onclick="window.resolveBossLootChoice('boss_gold')" class="w-full py-1.5 px-2 text-xs sm:text-sm font-bold text-slate-950 pixel-play-btn cursor-pointer">领取 +${payload.fallbackGold}G</button>
+                </div>`;
+        }
+
+        // 右卡：稀有起步按幸运抽取的随机饰品
+        let rightCardHtml = '';
+        const rt = payload.randomTrinket;
+        if (rt) {
+            const rMeta = getTrinketRarityMeta(rt.rarity);
+            const rIcon = rt.iconUrl || (SKILL_MAP[rt.iconSkillId] ? SKILL_MAP[rt.iconSkillId].iconUrl : '');
+            const curCount = (player && player.trinkets && player.trinkets[rt.id]) || 0;
+            const stackText = rt.unlimitedStacks ? `已持有 ${curCount}（无限）` : `已持有 ${curCount}/${rt.maxStacks || 1}`;
+            rightCardHtml = `
+                <div class="reveal-item-card p-2.5 sm:p-3 bg-[#111726] border-2 ${rMeta.borderCls} flex flex-col justify-between gap-2">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-1 flex-wrap">
+                            <span class="text-[9px] sm:text-[10px] px-1.5 py-0.5 border font-bold ${rMeta.badgeCls}">${rMeta.name} · 随机饰品</span>
+                            <span class="text-[9px] sm:text-[10px] font-mono text-emerald-300">${stackText}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-9 h-9 sm:w-11 sm:h-11 bg-[#090d16] border-2 ${rMeta.borderCls} flex items-center justify-center shrink-0">
+                                <img src="${rIcon}" class="w-6 h-6 sm:w-8 sm:h-8" style="image-rendering:pixelated;" alt="${escapeHtmlStr(rt.name)}" />
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs sm:text-sm font-bold ${rMeta.textCls} break-words leading-tight">${escapeHtmlStr(rt.name)}</div>
+                                <div class="text-[9px] sm:text-[10px] text-sky-300 mt-0.5">稀有起步 · 幸运加成</div>
+                            </div>
+                        </div>
+                        <div class="text-[10px] sm:text-xs text-slate-200 leading-relaxed border-t border-slate-800 pt-1.5">${formatStatColoredHtml(getTrinketDisplayDesc(rt, player, false))}</div>
+                    </div>
+                    <button onclick="window.resolveBossLootChoice('random')" class="w-full py-1.5 px-2 text-xs sm:text-sm font-bold text-white pixel-btn cursor-pointer">选择此饰品</button>
+                </div>`;
+        } else {
+            rightCardHtml = `
+                <div class="reveal-item-card p-2.5 sm:p-3 bg-[#111726] border-2 border-amber-400/80 flex flex-col justify-between gap-2">
+                    <div class="space-y-1.5">
+                        <div class="text-[10px] font-bold text-amber-300">随机补给折现</div>
+                        <div class="text-base sm:text-xl font-bold font-mono text-yellow-300 py-2">+${payload.fallbackGold}G</div>
+                        <div class="text-[10px] sm:text-xs text-slate-200 leading-relaxed border-t border-slate-800 pt-1.5">当前可抽取饰品均已满层，自动折算为重金补给。</div>
+                    </div>
+                    <button onclick="window.resolveBossLootChoice('random_gold')" class="w-full py-1.5 px-2 text-xs sm:text-sm font-bold text-slate-950 pixel-play-btn cursor-pointer">领取 +${payload.fallbackGold}G</button>
+                </div>`;
+        }
+
+        gridEl.innerHTML = leftCardHtml + rightCardHtml;
+        actionsEl.innerHTML = `<span class="text-[10px] sm:text-xs text-slate-400">请点击卡片底部按钮确认选择，二选一后进入下一步</span>`;
+        modal.classList.remove('hidden');
+        resetScrollbarsIn(modal);
+    }
+
+    window.resolveBossLootChoice = function (choice) {
+        if (currentShopRevealMode !== 'boss_loot' || !activeBossLootItem || !player) return;
+        const item = activeBossLootItem;
+        if (!player.trinkets) player.trinkets = {};
+
+        if (choice === 'boss' && item.bossTrinket && !item.alreadyOwnedBossTrinket) {
+            const pick = item.bossTrinket;
+            player.trinkets[pick.id] = (player.trinkets[pick.id] || 0) + 1;
+            if (pick.onBuy) pick.onBuy(player, false, 0);
+            getPlayerStats(player, false);
+            sfx.levelUp();
+            spawnPixelParticles(player.x, player.y - 8, '#ef4444', 18, 165, 3.8, 0.36);
+            spawnFloatingText(player.x, player.y - 46, `首领专属: ${pick.name}!`, '#f87171', 15, -46);
+        } else if (choice === 'random' && item.randomTrinket) {
+            const pick = item.randomTrinket;
+            player.trinkets[pick.id] = (player.trinkets[pick.id] || 0) + 1;
+            if (pick.onBuy) pick.onBuy(player, false, 0);
+            getPlayerStats(player, false);
+            sfx.levelUp();
+            spawnPixelParticles(player.x, player.y - 8, '#c084fc', 16, 155, 3.6, 0.34);
+            spawnFloatingText(player.x, player.y - 46, `战利品箱: ${pick.name}!`, '#e879f9', 14, -44);
+        } else {
+            const gainG = Math.max(1, Math.floor(item.fallbackGold || 55));
+            player.gold = Math.floor((player.gold || 0) + gainG);
+            triggerMetalDetectorHealOnGold(player, 1);
+            sfx.pickupXp();
+            spawnFloatingText(player.x, player.y - 46, `首领战利品折现 +${gainG}G!`, '#fde047', 14, -44);
+        }
+
+        activeBossLootItem = null;
+        currentShopRevealMode = 'default';
+        renderOrderedSkillsHUD();
+        updateHUD(true);
+        window.hideShopRevealModal(true);
+    };
+
     function showNextShopRevealFromQueue() {
         if (shopRevealQueue.length > 0) {
             const nextItem = shopRevealQueue.shift();
             if (nextItem && nextItem.type === 'relic_upgrade') {
                 renderRelicUpgradeRevealModal(nextItem.relSnap, nextItem.prevRarity, nextItem.nextRarity, nextItem.addedAffix);
+                return true;
+            }
+            if (nextItem && nextItem.type === 'boss_loot') {
+                renderBossLootRevealModal(nextItem.entry);
                 return true;
             }
             if (nextItem && nextItem.type === 'airdrop_reward') {
@@ -10936,12 +11171,13 @@
     }
 
     window.hideShopRevealModal = function (forceAdvance = false) {
-        if (currentShopRevealMode === 'airdrop' && !forceAdvance) return;
+        if ((currentShopRevealMode === 'airdrop' || currentShopRevealMode === 'boss_loot') && !forceAdvance) return;
         const modal = document.getElementById('shopRevealModal');
         if (modal) modal.classList.add('hidden');
         if (showNextShopRevealFromQueue()) return;
         currentShopRevealMode = 'default';
         activeAirdropRevealItem = null;
+        activeBossLootItem = null;
         if (pendingShopContinuation === 'wave_shop') {
             pendingShopContinuation = null;
             if (levelUpState.pendingLevels > 0 && player) {
@@ -12413,13 +12649,15 @@
             const tGrid = document.getElementById('codexTrinketGrid');
             if (tGrid) {
                 SHOP_TRINKET_POOL.slice().sort((a, b) => a.rarity - b.rarity || a.baseCost - b.baseCost).forEach(t => {
-                    const rMeta = STAT_RARITY_META[t.rarity];
+                    const rMeta = getTrinketRarityMeta(t.rarity);
                     const iconUrl = t.iconUrl || (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
                     const cell = document.createElement('div');
-                    cell.className = `pixel-icon-btn p-1.5 flex flex-col items-center justify-center gap-1 relative border-2 ${rMeta.borderCls}`;
+                    const bossBg = t.bossExclusive ? `${rMeta.cellBgCls} shadow-[0_0_12px_rgba(239,68,68,0.28)]` : '';
+                    cell.className = `pixel-icon-btn p-1.5 flex flex-col items-center justify-center gap-1 relative border-2 ${rMeta.borderCls} ${bossBg}`;
                     cell.innerHTML = `<span class="absolute top-0.5 right-0.5 text-[8px] px-1 font-bold ${rMeta.badgeCls}">${rMeta.name}</span><img src="${iconUrl}" class="w-7 h-7 pointer-events-none" alt="${t.name}" /><span class="text-[10px] font-bold ${rMeta.textCls} truncate w-full text-center">${t.name}</span>`;
-                    const stackBadge = t.perWaveContract ? '无限次 · 同波限1份' : (t.unlimitedStacks ? '基础属性 · 无限叠加' : `最多叠加 ${t.maxStacks} 层`);
-                    bindLongPressSkillIcon(cell, { title: `${t.name} (${t.baseCost}G)`, badge: `${rMeta.badge} · ${stackBadge}`, desc: t.desc, iconUrl });
+                    const stackBadge = t.bossExclusive ? '唯一 · 首领战利品箱限定（不进商店）' : (t.perWaveContract ? '无限次 · 同波限1份' : (t.unlimitedStacks ? '基础属性 · 无限叠加' : `最多叠加 ${t.maxStacks} 层`));
+                    const titleLabel = t.bossExclusive ? `${t.name} (首领专属)` : `${t.name} (${t.baseCost}G)`;
+                    bindLongPressSkillIcon(cell, { title: titleLabel, badge: `${rMeta.badge} · ${stackBadge}`, desc: t.desc, iconUrl });
                     tGrid.appendChild(cell);
                 });
             }
@@ -17290,8 +17528,115 @@
             ".....oooo.....",
             "..............",
             ".............."
-        ], desc: '攻击速度+10%。【唯一】所有元素特效伤害（流血、灼烧、电弧、过载爆燃、元素法球）提高20%；目标同时带有多种元素异常时，每多1种额外提高4%元素伤害。', onBuy(p) { p.statBonuses.aspdPct = round1((p.statBonuses.aspdPct || 0) + 10); } }
+        ], desc: '攻击速度+10%。【唯一】所有元素特效伤害（流血、灼烧、电弧、过载爆燃、元素法球）提高20%；目标同时带有多种元素异常时，每多1种额外提高4%元素伤害。', onBuy(p) { p.statBonuses.aspdPct = round1((p.statBonuses.aspdPct || 0) + 10); } },
+
+        // 首领专属 (Tier 4 · 共 5 件，红底专属限定，仅击败对应首领战利品箱产出，不进黑市商店)
+        { id: 'trinket_boss_doom', name: '末日余震核', rarity: 4, bossExclusive: true, bossIndex: 1, bossKind: 'boss', bossName: '末日暴君', baseCost: 0, maxStacks: 1, noMirrorClone: true, iconMatrix: [
+            "....oooooo....",
+            "..ooDDRRDDoo..",
+            ".oDRrrYYrrRDo.",
+            "oDRryywwyyrRDo",
+            "oDrRykDDkyRrDo",
+            "oDrykDrrDkyrDo",
+            "oDrykRwwRkyrDo",
+            "oDrykRwwRkyrDo",
+            "oDrykDrrDkyrDo",
+            "oDrRykDDkyRrDo",
+            "oDRryywwyyrRDo",
+            ".oDRrrYYrrRDo.",
+            "..ooDDRRDDoo..",
+            "....oooooo...."
+        ], desc: '【唯一】使用任意技能后，立即获得防御+15并在自身周围展开持续2.5秒的余震蓄能环；蓄能结束时以自身为中心释放震爆，造成「160%攻击力+12%最大生命」的范围伤害（冷却10秒）。【首领共鸣】每拥有1件首领专属饰品，防御+3。', onBuy(p) { getPlayerStats(p); } },
+        { id: 'trinket_boss_frost', name: '极寒冰脉拳', rarity: 4, bossExclusive: true, bossIndex: 2, bossKind: 'frost_boss', bossName: '冰霜暴君', baseCost: 0, maxStacks: 1, noMirrorClone: true, iconMatrix: [
+            "....oo..oo....",
+            "...oCCooCCo...",
+            "..oCcwCCwcCo..",
+            ".oCCwwBBwwCCo.",
+            ".oCcwBwwBwcCo.",
+            "oCCcBwwwwBcCCo",
+            "oCcwBwwwwBwcCo",
+            "oCccBBwwBBccCo",
+            ".oCCCcBBcCCCo.",
+            ".oBBcCwwCcBBo.",
+            "..oBCCCCCCBo..",
+            "..oBBBBBBBBo..",
+            "...oooooooo...",
+            ".............."
+        ], desc: '【唯一】使用任意技能后使下次普攻附带冰脉强化，命中时在目标位置展开圆形冰晶力场，立即造成「120%攻击力+8%最大生命」的范围伤害并留下持续2秒的减速冰域（区域内敌人减速30%，冷却5秒）。【首领共鸣】每拥有1件首领专属饰品，移动速度+2%。', onBuy(p) { getPlayerStats(p); } },
+        { id: 'trinket_boss_flame', name: '烬火踏炎履', rarity: 4, bossExclusive: true, bossIndex: 3, bossKind: 'flame_boss', bossName: '烈焰暴君', baseCost: 0, maxStacks: 1, noMirrorClone: true, iconMatrix: [
+            "......oo......",
+            ".....oRRo.....",
+            "....oRyyRo....",
+            "...oRryyrRo...",
+            "...oRrwwrRo...",
+            "..oDRryyrRDo..",
+            "..oDRrrrrRDo..",
+            "..oDRRyyRRDo..",
+            ".oDDRrwwrRDDo.",
+            "oDDRrrrrrrRDDo",
+            "oDRryyyyyyrRDo",
+            "oDRRRRRRRRRRDo",
+            ".oooooooooooo.",
+            ".............."
+        ], desc: '【唯一】使用闪避后，在位移路径留下持续3秒的烈焰火径，每秒对范围内敌人造成「45%攻击力+5%最大生命」伤害并叠加1层灼烧（未学灼烧按1级计算，冷却5秒）。【首领共鸣】每拥有1件首领专属饰品，攻击力+2。', onBuy(p) { getPlayerStats(p); } },
+        { id: 'trinket_boss_void', name: '虚空冥骨匣', rarity: 4, bossExclusive: true, bossIndex: 4, bossKind: 'void_boss', bossName: '虚空死灵暴君', baseCost: 0, maxStacks: 1, noMirrorClone: true, iconMatrix: [
+            "....oooooo....",
+            "..ooPssssPoo..",
+            ".oPsswwwwssPo.",
+            "oPswwPPPPwwsPo",
+            "oPswPPppPPwsPo",
+            "oPsPPpwwpPPsPo",
+            "oPsPPwRRwPPsPo",
+            "oPsPPpwwpPPsPo",
+            "oPswPPppPPwsPo",
+            "oPswwPPPPwwsPo",
+            ".oPsswwwwssPo.",
+            "..ooPssssPoo..",
+            "....oooooo....",
+            ".............."
+        ], desc: '【唯一】每波限1次：受到伤害使生命值即将跌破30%时立即触发，先生成「50%攻击力+20%最大生命」的护盾吸收本次伤害，护盾持续4秒。【首领共鸣】每拥有1件首领专属饰品，最大生命+4。', onBuy(p) { getPlayerStats(p); } },
+        { id: 'trinket_boss_seraphim', name: '炽羽浮游翼', rarity: 4, bossExclusive: true, bossIndex: 5, bossKind: 'seraphim_boss', bossName: '天穹炽天使', baseCost: 0, maxStacks: 1, noMirrorClone: true, iconMatrix: [
+            ".oo........oo.",
+            "oCCo......oPPo",
+            "oCcw......wpPo",
+            ".oCcw.oo.wpPo.",
+            ".oCccowwoppPo.",
+            "..oCcwYYwpPo..",
+            "..oCCwYYwPPo..",
+            "...oCwwwwPo...",
+            "..oCcwYYwpPo..",
+            ".oCccowwoppPo.",
+            ".oCcw.oo.wpPo.",
+            "oCCo......oPPo",
+            ".oo........oo.",
+            ".............."
+        ], desc: '【唯一】冷却就绪后，攻击时在双肩展开青/紫双浮游翼，各自协同发射2枚细长追踪光针（共4枚），每枚造成「50%攻击力+3%最大生命」伤害（冷却5秒）。【首领共鸣】每拥有1件首领专属饰品，攻击速度+3%。', onBuy(p) { getPlayerStats(p); } }
     ];
+    const BOSS_EXCLUSIVE_TRINKET_IDS = new Set([
+        'trinket_boss_doom',
+        'trinket_boss_frost',
+        'trinket_boss_flame',
+        'trinket_boss_void',
+        'trinket_boss_seraphim'
+    ]);
+    const BOSS_KIND_TO_TRINKET_ID = {
+        boss: 'trinket_boss_doom',
+        frost_boss: 'trinket_boss_frost',
+        flame_boss: 'trinket_boss_flame',
+        void_boss: 'trinket_boss_void',
+        seraphim_boss: 'trinket_boss_seraphim'
+    };
+    function getOwnedBossTrinketCount(p) {
+        if (!p || !p.trinkets) return 0;
+        const tr = p.trinkets;
+        let cnt = 0;
+        if ((tr.trinket_boss_doom || 0) > 0) cnt++;
+        if ((tr.trinket_boss_frost || 0) > 0) cnt++;
+        if ((tr.trinket_boss_flame || 0) > 0) cnt++;
+        if ((tr.trinket_boss_void || 0) > 0) cnt++;
+        if ((tr.trinket_boss_seraphim || 0) > 0) cnt++;
+        return cnt;
+    }
     const CAPPED_NON_UNIQUE_TRINKET_IDS = new Set([
         'trinket_usury_note',
         'trinket_negentropy_chip',
@@ -17525,6 +17870,21 @@
         { tier: 2, name: '史诗', badge: 'TIER III · 史诗', borderCls: 'border-purple-400', badgeCls: 'text-purple-300 border-purple-400 bg-purple-950/80', textCls: 'text-purple-300', glow: '0 0 18px rgba(192,132,252,0.35)' },
         { tier: 3, name: '传说', badge: 'TIER IV · 传说', borderCls: 'border-amber-400', badgeCls: 'text-amber-300 border-amber-400 bg-amber-950/90', textCls: 'text-amber-300', glow: '0 0 22px rgba(251,191,36,0.45)' }
     ];
+    const BOSS_TRINKET_RARITY_META = {
+        tier: 4,
+        name: '首领专属',
+        badge: 'BOSS · 首领专属',
+        borderCls: 'border-red-500',
+        badgeCls: 'text-red-100 border-red-400 bg-red-950/95',
+        textCls: 'text-red-300',
+        cardBgCls: 'bg-gradient-to-b from-[#2f0a12] via-[#1f070d] to-[#130509]',
+        cellBgCls: 'bg-gradient-to-b from-red-950/95 to-[#1b060c]',
+        glow: '0 0 22px rgba(239,68,68,0.55)'
+    };
+    function getTrinketRarityMeta(rarity) {
+        if (rarity === 4) return BOSS_TRINKET_RARITY_META;
+        return STAT_RARITY_META[rarity] || STAT_RARITY_META[0];
+    }
 
     const INFINITE_STAT_IDS = new Set(['damage_up', 'max_hp', 'armor', 'hp_regen', 'lifesteal', 'fire_rate', 'crit_rate', 'crit_dmg', 'dodge_chance', 'move_speed', 'attack_range', 'luck_up', 'harvest_up']);
 
@@ -18003,6 +18363,15 @@
     const sepRefs = [];
     const _sepOut = { x: 0, y: 0 };
 
+    // 空间哈希网格（O(1) 子弹命中检测，覆盖全部可受击敌人含木偶与方尖碑，零每帧对象分配）
+    const HIT_CELL = 96;
+    const HIT_COLS = Math.ceil(MAP_SIZE / HIT_CELL), HIT_ROWS = Math.ceil(MAP_SIZE / HIT_CELL);
+    const HIT_BUCKETS = HIT_COLS * HIT_ROWS;
+    const hitHead = new Int32Array(HIT_BUCKETS);
+    let hitNext = new Int32Array(256);
+    const hitRefs = [];
+    let hitGridMaxRad = 20;
+
     const NAV_DIRS = [
         { dx: 1, dy: 0, cost: 10, invLen: 1 }, { dx: -1, dy: 0, cost: 10, invLen: 1 },
         { dx: 0, dy: 1, cost: 10, invLen: 1 }, { dx: 0, dy: -1, cost: 10, invLen: 1 },
@@ -18242,6 +18611,31 @@
             sepNext[i] = sepHead[b];
             sepHead[b] = i;
         }
+    }
+
+    function buildTargetableZombieGrid(zList) {
+        hitHead.fill(-1);
+        const len = zList.length;
+        hitRefs.length = len;
+        if (len > hitNext.length) {
+            let newCap = hitNext.length;
+            while (newCap < len) newCap <<= 1;
+            hitNext = new Int32Array(newCap);
+        }
+        let maxR = 18;
+        for (let i = 0; i < len; i++) {
+            const z = zList[i];
+            hitRefs[i] = z;
+            if (!isEnemyTargetable(z)) continue;
+            const r = z.radius || 14;
+            if (r > maxR) maxR = r;
+            const c = clampVal(Math.floor((z.x + HALF_MAP) / HIT_CELL), 0, HIT_COLS - 1);
+            const rIdx = clampVal(Math.floor((z.y + HALF_MAP) / HIT_CELL), 0, HIT_ROWS - 1);
+            const bIdx = rIdx * HIT_COLS + c;
+            hitNext[i] = hitHead[bIdx];
+            hitHead[bIdx] = i;
+        }
+        hitGridMaxRad = maxR;
     }
 
     function computeZombieSeparation(z, fallbackSeed) {
@@ -20105,7 +20499,7 @@
         mode: 'endless', wave: 1, waveTimer: 0, spawnTimer: 0.5, bossSpawned: false, bossKilled: false,
         postBossSpawnedCount: 0, maxPostBossSpawns: 50, waveClearBannerTimer: 0, totalKills: 0, totalTime: 0,
         reviveCount: 0, pendingWaveStartSnapshot: false, pendingBossRushAdvance: false,
-        eliteGlobalCastLock: 0, pendingWaveShop: false, shopRerollCount: 0, shopOffers: []
+        eliteGlobalCastLock: 0, pendingWaveShop: false, shopRerollCount: 0, shopOffers: [], pendingBossLootChests: []
     };
 
     let waveStartSnapshot = null;
@@ -20375,6 +20769,7 @@
             tavernRevolverCurseNextWave: false, tavernNoHealTimer: 0, tavernPotionLockedThisWave: false, tavernLastRevolverShot: false,
             aftershockTimer: 0, spikedArmorCdTimer: 0, detectorHealThisWave: 0, blastFilmShieldRemaining: 0,
             pacemakerUsedThisWave: false, pacemakerHotTicksLeft: 0, pacemakerHotTickTimer: 0, pacemakerVisualTimer: 0,
+            bossDoomWindupTimer: 0, bossDoomCdTimer: 0, bossFrostReady: false, bossFrostReadyTimer: 0, bossFrostCdTimer: 0, bossFlameCdTimer: 0, bossVoidShieldUsedThisWave: false, bossSeraphimCdTimer: 0, bossSeraphimColorToggle: false, appliedBossVoidResHpBonus: 0,
             nanoFieldBuffTimer: 0, nanoFieldRarity: 0, nanoFieldPowerMult: 1.0, relicFocusBuffTimer: 0, relicSwiftBuffTimer: 0, relicOverloadBuffTimer: 0, relicFissionBuffTimer: 0, relicRegenTicksLeft: 0, relicRegenTickTimer: 0, pendingRelicEchoes: [], pendingRelicAftershocks: [], timedShields: [],
             sakuraVanishState: { active: false, decoyX: 0, decoyY: 0, strikesLeft: 0, stepTimer: 0, currentTarget: null, visitedIds: new Set(), targetHitCounts: {} },
             secondGun: { ammo: 6, fireTimer: 0, isReloading: false, reloadTimer: 0, aimAngle: 0, muzzleFlashTimer: 0, recoilOffset: 0, pendingReloadStrikeTimer: 0, pendingReloadStrikeTarget: null },
@@ -20489,17 +20884,31 @@
         const effHarvest = Math.max(0, harvestVal);
         const marauderStacks = tr.trinket_marauder_armor || 0;
         const marauderTargetHpBonus = marauderStacks > 0 ? Math.min(20, Math.floor(effHarvest / 15) * 2) : 0;
-        const distinctTrinketCount = Object.keys(tr).filter(k => (tr[k] || 0) > 0 && k !== 'trinket_high_stakes_bet' && k !== 'trinket_field_insurance').length;
+        let distinctTrinketCount = 0;
+        if ((tr.trinket_curio_box || 0) > 0) {
+            for (const k in tr) {
+                if ((tr[k] || 0) > 0 && k !== 'trinket_high_stakes_bet' && k !== 'trinket_field_insurance') distinctTrinketCount++;
+            }
+        }
         const curioBoxTargetHpBonus = (tr.trinket_curio_box || 0) > 0 ? Math.min(15, round1(distinctTrinketCount * 0.5)) : 0;
+        // 首领专属饰品共鸣加成（按已持有的首领专属饰品总件数计算）
+        const bossTrinketCount = typeof getOwnedBossTrinketCount === 'function' ? getOwnedBossTrinketCount(p) : 0;
+        const bossDoomResDef = (tr.trinket_boss_doom || 0) > 0 ? bossTrinketCount * 3 : 0;
+        const bossDoomWindupDef = (!excludeTempBuffs && (tr.trinket_boss_doom || 0) > 0 && (p.bossDoomWindupTimer || 0) > 0) ? 15 : 0;
+        const bossFrostResMovePct = (tr.trinket_boss_frost || 0) > 0 ? bossTrinketCount * 2 : 0;
+        const bossFlameResAtk = (tr.trinket_boss_flame || 0) > 0 ? bossTrinketCount * 2 : 0;
+        const bossVoidResHp = (tr.trinket_boss_void || 0) > 0 ? bossTrinketCount * 4 : 0;
+        const bossSeraphimResAspdPct = (tr.trinket_boss_seraphim || 0) > 0 ? bossTrinketCount * 3 : 0;
         // 晨曦被动【圣盾律令】单向防御转最大生命（仅计入基础与装备/升级防御，严格排除泰坦之心转化防御以防循环）
         const aureliaDefHpBonus = isAurelia ? Math.max(0, round1((sb.defense || 0) + (s.armor || 0) * 5)) : 0;
-        const combinedDynHpBonus = round1(marauderTargetHpBonus + curioBoxTargetHpBonus + aureliaDefHpBonus);
-        const prevDynHpBonus = round1((p.appliedMarauderHpBonus || 0) + (p.appliedCurioBoxHpBonus || 0) + (p.appliedAureliaDefHpBonus || 0));
+        const combinedDynHpBonus = round1(marauderTargetHpBonus + curioBoxTargetHpBonus + aureliaDefHpBonus + bossVoidResHp);
+        const prevDynHpBonus = round1((p.appliedMarauderHpBonus || 0) + (p.appliedCurioBoxHpBonus || 0) + (p.appliedAureliaDefHpBonus || 0) + (p.appliedBossVoidResHpBonus || 0));
         if (!excludeTempBuffs && combinedDynHpBonus !== prevDynHpBonus) {
             const prevMax = p.maxHp || 100;
             p.appliedMarauderHpBonus = marauderTargetHpBonus;
             p.appliedCurioBoxHpBonus = curioBoxTargetHpBonus;
             p.appliedAureliaDefHpBonus = aureliaDefHpBonus;
+            p.appliedBossVoidResHpBonus = bossVoidResHp;
             const rawMax = computePlayerBookMaxHp(p, combinedDynHpBonus);
             const baseNextMax = Math.max(1, rawMax);
             const cappedBase = p.fieldInsuranceActive ? Math.min(baseNextMax, 50) : baseNextMax;
@@ -20553,7 +20962,7 @@
         const dmgBonusMult = Math.max(0, 1 + dmgBonusPct * 0.01);
 
         // 共用 50% 渐近池免伤公式（防御与特殊免伤率）
-        const defenseVal = round1((sb.defense || 0) + (s.armor || 0) * 5 + titanHeartDef);
+        const defenseVal = round1((sb.defense || 0) + (s.armor || 0) * 5 + titanHeartDef + bossDoomResDef + bossDoomWindupDef);
         const shieldBonusPct = tr.trinket_absolute_bulwark ? Math.min(50, Math.floor(Math.max(0, defenseVal))) : 0;
         const shieldMult = round2(1 + shieldBonusPct * 0.01);
         const defenseDr = defenseVal >= 0
@@ -20589,8 +20998,8 @@
         const hasSwiftBuff = !excludeTempBuffs && (p.relicSwiftBuffTimer || 0) > 0;
         const hasOverloadBuff = !excludeTempBuffs && (p.relicOverloadBuffTimer || 0) > 0;
         const shieldResSpeedBonus = shieldResonanceActive ? 0.06 : 0;
-        const bookMoveSpeedPct = round1((sb.moveSpeedPct || 0) + (s.move_speed || 0) * 5 + (spiritSpdBonus + galeRotorSpeedBonus + tankMomSpeedBonus + shieldResSpeedBonus) * 100);
-        const cardMovePct = Math.min(0.50, ((sb.moveSpeedPct || 0) + (s.move_speed || 0) * 5) * 0.01);
+        const bookMoveSpeedPct = round1((sb.moveSpeedPct || 0) + (s.move_speed || 0) * 5 + bossFrostResMovePct + (spiritSpdBonus + galeRotorSpeedBonus + tankMomSpeedBonus + shieldResSpeedBonus) * 100);
+        const cardMovePct = Math.min(0.50, ((sb.moveSpeedPct || 0) + (s.move_speed || 0) * 5 + bossFrostResMovePct) * 0.01);
         let boostSpeedMult = spiritSpdBonus + galeRotorSpeedBonus + tankMomSpeedBonus + shieldResSpeedBonus;
         if (p.heroId === 'rinne' && isUltActive) boostSpeedMult += (0.10 + ultLv * 0.06);
         if (!excludeTempBuffs && isChinatsu && (p.sgSpeedBoostTimer || 0) > 0) boostSpeedMult += (p.sgSpeedBoostTimer / (p.sgSpeedBoostDuration || 2.0)) * 1.0;
@@ -20616,7 +21025,7 @@
         const aftershockStacks = tr.trinket_aftershock_spring || 0;
         const aftershockAspdBonus = (!excludeTempBuffs && (p.aftershockTimer || 0) > 0 && aftershockStacks > 0) ? (aftershockStacks * 0.10) : 0;
         const galeRotorAspdBonus = galeRotorActive ? 0.15 : 0;
-        const cardAspdMult = Math.min(2.0, ((sb.aspdPct || 0) + (s.fire_rate || 0) * 8) * 0.01);
+        const cardAspdMult = Math.min(2.0, ((sb.aspdPct || 0) + (s.fire_rate || 0) * 8 + bossSeraphimResAspdPct) * 0.01);
         const sakuraUltAspdBonus = (isSakura && isUltActive) ? (0.20 + skUltLv * 0.10) : 0;
         const totalAspdBonus = cardAspdMult + sakuraUltAspdBonus + spiritAspdBonus + afterglowAspdBonus + nanoAspdBonus + overloadAspdBonus + aftershockAspdBonus + galeRotorAspdBonus;
         const aspdBonusPct = round1(totalAspdBonus * 100);
@@ -20666,7 +21075,7 @@
 
         // 攻击力与【逆熵芯片】（每有 1 项属性为负数，攻击力 +1/层）
         const nanoAtkMult = hasNanoBuff ? (0.20 + nanoR * 0.08) * nanoPwr : 0;
-        const rawFlatAtkBeforeNeg = round1(p.baseDamage + (sb.flatDamage || 0) + (s.damage_up || 0) * 2 + chinatsuUltFlatAtk + fateWheelBonusAtk + marauderBonusAtk + rangeFinderAtk + crimsonPactAtk + titanHeartAtk + mercenaryAtk);
+        const rawFlatAtkBeforeNeg = round1(p.baseDamage + (sb.flatDamage || 0) + (s.damage_up || 0) * 2 + chinatsuUltFlatAtk + fateWheelBonusAtk + marauderBonusAtk + rangeFinderAtk + crimsonPactAtk + titanHeartAtk + mercenaryAtk + bossFlameResAtk);
         const bookDamageBeforeNeg = round1(rawFlatAtkBeforeNeg * (1 + ultDmgBonus + nanoAtkMult + calibAtkMult));
 
         let negStatCount = 0;
@@ -20922,6 +21331,139 @@
                 });
             }
         }
+    }
+
+    // ============================================================================
+    // 【首领专属饰品】核心战斗触发系统（Boss 1~5）
+    // ============================================================================
+    function onPlayerCastAnySkillForBossTrinkets(p) {
+        if (!p || !p.trinkets || gameState !== 'PLAYING') return;
+        const tr = p.trinkets;
+        // 首领 1 · 末日余震核：使用任意技能后立即获得防御+15并展开2.5秒余震蓄能环（冷却10秒）
+        if ((tr.trinket_boss_doom || 0) > 0 && (p.bossDoomCdTimer || 0) <= 0 && (p.bossDoomWindupTimer || 0) <= 0) {
+            p.bossDoomWindupTimer = 2.5;
+            p.bossDoomCdTimer = 10.0;
+            sfx.playTone({ type: 'sawtooth', freq: 185, endFreq: 310, duration: 0.14, gain: 0.06 });
+            spawnPixelParticles(p.x, p.y, '#ef4444', 10, 125, 3.2, 0.28);
+            spawnFloatingText(p.x, p.y - 54, '末日余震蓄能! 防御+15', '#f87171', 12, -40);
+        }
+        // 首领 2 · 极寒冰脉拳：使用任意技能后进入冰脉就绪状态（冷却5秒）
+        if ((tr.trinket_boss_frost || 0) > 0 && (p.bossFrostCdTimer || 0) <= 0) {
+            p.bossFrostReady = true;
+            p.bossFrostReadyTimer = 6.0;
+            sfx.playTone({ type: 'triangle', freq: 720, endFreq: 1080, duration: 0.09, gain: 0.05 });
+            spawnPixelParticles(p.x, p.y - 4, '#7dd3fc', 8, 115, 2.8, 0.24);
+            spawnFloatingText(p.x, p.y - 66, '极寒冰脉就绪!', '#7dd3fc', 11, -38);
+        }
+    }
+
+    function triggerBossDoomQuakeExplosion(p) {
+        if (!p || p.hp <= 0) return;
+        const stats = getPlayerStats(p);
+        const quakeRadius = 160;
+        const quakeDmg = Math.max(1, round1((stats.damage * 1.60 + (p.maxHp || 100) * 0.12) * (stats.dmgBonusMult || 1)));
+        // 先推入特效与播放音效，再 snapshot zombies 结算伤害
+        hazardZones.push({ type: 'boss_doom_quake_fx', x: p.x, y: p.y, radius: quakeRadius, timer: 0, duration: 0.48 });
+        screenShake = Math.max(screenShake, 7.5);
+        sfx.explosion();
+        spawnPixelParticles(p.x, p.y, '#ef4444', 24, 230, 4.2, 0.36);
+        spawnPixelParticles(p.x, p.y, '#fbbf24', 12, 180, 3.2, 0.28);
+        spawnFloatingText(p.x, p.y - 48, '末日余震爆裂!', '#f87171', 14, -46);
+        const snap = zombies.slice();
+        for (let i = 0; i < snap.length; i++) {
+            const z = snap[i];
+            if (isEnemyTargetable(z) && Math.hypot(z.x - p.x, z.y - p.y) <= quakeRadius + (z.radius || 14)) {
+                damageZombie(z, quakeDmg, 0, 0, '#f87171', false);
+            }
+        }
+    }
+
+    function triggerBossFrostIcebornField(p, hitZombie) {
+        if (!p || !hitZombie || !p.trinkets || (p.trinkets.trinket_boss_frost || 0) <= 0 || !p.bossFrostReady) return;
+        p.bossFrostReady = false;
+        p.bossFrostReadyTimer = 0;
+        p.bossFrostCdTimer = 5.0;
+        const stats = getPlayerStats(p);
+        const fieldRadius = 92;
+        const cx = hitZombie.x, cy = hitZombie.y;
+        const iceDmg = Math.max(1, round1((stats.damage * 1.20 + (p.maxHp || 100) * 0.08) * (stats.dmgBonusMult || 1)));
+        // 先推入冰域特效与播放音效，再 snapshot zombies 结算范围伤害
+        hazardZones.push({ type: 'boss_frost_field', x: cx, y: cy, radius: fieldRadius, timer: 0, duration: 2.0 });
+        sfx.playTone({ type: 'triangle', freq: 860, endFreq: 320, duration: 0.16, gain: 0.075 });
+        spawnPixelParticles(cx, cy, '#7dd3fc', 18, 185, 3.6, 0.32);
+        spawnPixelParticles(cx, cy, '#e0f2fe', 10, 140, 2.8, 0.24);
+        spawnFloatingText(cx, cy - 34, '极寒冰脉!', '#7dd3fc', 13, -44);
+        const snap = zombies.slice();
+        for (let i = 0; i < snap.length; i++) {
+            const z = snap[i];
+            if (isEnemyTargetable(z) && Math.hypot(z.x - cx, z.y - cy) <= fieldRadius + (z.radius || 14)) {
+                z.bossFrostSlowTimer = Math.max(z.bossFrostSlowTimer || 0, 0.35);
+                damageZombie(z, iceDmg, 0, 0, '#7dd3fc', false);
+            }
+        }
+    }
+
+    function triggerBossFlameDodgeTrail(p, startX, startY, endX, endY) {
+        if (!p || !p.trinkets || (p.trinkets.trinket_boss_flame || 0) <= 0 || (p.bossFlameCdTimer || 0) > 0) return;
+        p.bossFlameCdTimer = 5.0;
+        const stats = getPlayerStats(p);
+        const tickDmg = Math.max(1, round1((stats.damage * 0.45 + (p.maxHp || 100) * 0.05) * (stats.dmgBonusMult || 1)));
+        const sharedHitTimes = {};
+        const patchCount = 4;
+        for (let k = 0; k < patchCount; k++) {
+            const t = patchCount > 1 ? (k / (patchCount - 1)) : 0;
+            const px = clampVal(startX + (endX - startX) * t, -HALF_MAP + 22, HALF_MAP - 22);
+            const py = clampVal(startY + (endY - startY) * t, -HALF_MAP + 22, HALF_MAP - 22);
+            hazardZones.push({
+                type: 'boss_flame_trail',
+                x: px,
+                y: py,
+                radius: 45,
+                damagePerSec: tickDmg,
+                sharedHitTimes,
+                seed: Math.random() * 100,
+                timer: 0,
+                duration: 3.0
+            });
+        }
+        sfx.playTone({ type: 'sawtooth', freq: 280, endFreq: 130, duration: 0.14, gain: 0.065 });
+        spawnPixelParticles(startX, startY, '#fb923c', 12, 130, 3.2, 0.28);
+        spawnFloatingText(startX, startY - 46, '烬火踏炎!', '#fb923c', 12, -40);
+    }
+
+    function triggerBossSeraphimWingSalvo(p, focusZombie) {
+        if (!p || !p.trinkets || (p.trinkets.trinket_boss_seraphim || 0) <= 0 || (p.bossSeraphimCdTimer || 0) > 0) return;
+        p.bossSeraphimCdTimer = 5.0;
+        const stats = getPlayerStats(p);
+        const dmgPerBolt = Math.max(1, round1((stats.damage * 0.50 + (p.maxHp || 100) * 0.03) * (stats.dmgBonusMult || 1)));
+        const tUid = focusZombie ? focusZombie.uid : null;
+        hazardZones.push({
+            type: 'boss_seraphim_wing_fx',
+            x: p.x - 24,
+            y: p.y - 22,
+            colorMode: 'cyan',
+            side: -1,
+            shotsFired: 0,
+            totalShots: 2,
+            dmgPerBolt,
+            targetUid: tUid,
+            timer: 0,
+            duration: 0.62
+        });
+        hazardZones.push({
+            type: 'boss_seraphim_wing_fx',
+            x: p.x + 24,
+            y: p.y - 22,
+            colorMode: 'violet',
+            side: 1,
+            shotsFired: 0,
+            totalShots: 2,
+            dmgPerBolt,
+            targetUid: tUid,
+            timer: 0,
+            duration: 0.62
+        });
+        sfx.playTone({ type: 'triangle', freq: 720, endFreq: 1320, duration: 0.11, gain: 0.055 });
     }
 
     function getPlayerShieldMult(p) {
@@ -21199,20 +21741,32 @@
         return ftObj;
     }
 
+    const MAX_PARTICLES = 260;
+    let particleOverwriteIdx = 0;
+    function pushParticleFast(x, y, vx, vy, color, size, life, maxLife) {
+        if (particles.length < MAX_PARTICLES) {
+            particles.push({ x, y, vx, vy, color, size, life, maxLife });
+        } else {
+            const idx = particleOverwriteIdx % particles.length;
+            particleOverwriteIdx = idx + 1;
+            const pt = particles[idx];
+            pt.x = x; pt.y = y; pt.vx = vx; pt.vy = vy;
+            pt.color = color; pt.size = size; pt.life = life; pt.maxLife = maxLife;
+        }
+    }
+
     function spawnPixelParticles(x, y, color, count = 8, speed = 110, size = 4, life = 0.38) {
         for (let i = 0; i < count; i++) {
-            if (particles.length > 260) particles.shift();
             const ang = Math.random() * Math.PI * 2, spd = (0.3 + Math.random() * 0.7) * speed;
-            particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, color, size: Math.max(2, Math.round(size * (0.75 + Math.random() * 0.5))), life: life * (0.7 + Math.random() * 0.5), maxLife: life });
+            pushParticleFast(x, y, Math.cos(ang) * spd, Math.sin(ang) * spd, color, Math.max(2, Math.round(size * (0.75 + Math.random() * 0.5))), life * (0.7 + Math.random() * 0.5), life);
         }
     }
 
     function spawnDirectionalParticles(x, y, dirAngle, spread, color, count = 5, speed = 150, size = 3.2, life = 0.24) {
         for (let i = 0; i < count; i++) {
-            if (particles.length > 260) particles.shift();
             const ang = dirAngle + (Math.random() - 0.5) * spread;
             const spd = (0.45 + Math.random() * 0.65) * speed;
-            particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, color, size: Math.max(2, Math.round(size * (0.75 + Math.random() * 0.45))), life: life * (0.75 + Math.random() * 0.4), maxLife: life });
+            pushParticleFast(x, y, Math.cos(ang) * spd, Math.sin(ang) * spd, color, Math.max(2, Math.round(size * (0.75 + Math.random() * 0.45))), life * (0.75 + Math.random() * 0.4), life);
         }
     }
 
@@ -21882,12 +22436,11 @@
             hazardZones.push({ type: 'hero_hit_confirm_fx', hitType: 'frost', x, y, angle: awayAng, radius: 30, timer: 0, duration: 0.22 });
         } else if (hitType === 'flame') {
             for (let k = 0; k < 8; k++) {
-                if (particles.length > 260) particles.shift();
-                particles.push({
-                    x: x + (Math.random() - 0.5) * 16, y: y + (Math.random() - 0.5) * 10,
-                    vx: (Math.random() - 0.5) * 95, vy: -85 - Math.random() * 115,
-                    color: k % 2 === 0 ? '#fef08a' : '#f97316', size: 3 + (k % 2), life: 0.22, maxLife: 0.22
-                });
+                pushParticleFast(
+                    x + (Math.random() - 0.5) * 16, y + (Math.random() - 0.5) * 10,
+                    (Math.random() - 0.5) * 95, -85 - Math.random() * 115,
+                    k % 2 === 0 ? '#fef08a' : '#f97316', 3 + (k % 2), 0.22, 0.22
+                );
             }
             hazardZones.push({ type: 'hero_hit_confirm_fx', hitType: 'flame', x, y, angle: awayAng, radius: 28, timer: 0, duration: 0.20 });
         } else if (hitType === 'void') {
@@ -24462,6 +25015,7 @@
             sfx.sniperUltDeploy();
             spawnPixelParticles(player.x, player.y, '#38bdf8', 22, 185, 4, 0.4);
             hazardZones.push({ type: 'explosion_ring_fx', x: player.x, y: player.y, radius: 68, timer: 0, duration: 0.28, color: '#38bdf8' });
+            onPlayerCastAnySkillForBossTrinkets(player);
             if (aimOverride && aimOverride.fireImmediate) {
                 fireLingxiUltRailShot(aimOverride);
                 return;
@@ -24505,6 +25059,7 @@
                     timer: 0, duration: 0.36
                 });
                 if (sfx && typeof sfx.werewolfRoar === 'function') sfx.werewolfRoar();
+                onPlayerCastAnySkillForBossTrinkets(player);
                 spawnFloatingText(wolf.x, wolf.y - 42, '狂暴扑杀!', '#fb7185', 13, -40);
                 updateHUD(true);
                 return;
@@ -24558,6 +25113,7 @@
                 spawnPixelParticles(wolf.x, wolf.y, '#facc15', 10, 155, 3.0, 0.30);
                 spawnFloatingText(wolf.x, wolf.y - 48, '血月狂暴! 狼人觉醒(7s)', '#fb7185', 14, -48);
             }
+            onPlayerCastAnySkillForBossTrinkets(player);
             updateHeroSpecificUIButtons('kohaku');
             updateHUD(true);
             return;
@@ -24624,6 +25180,7 @@
             spawnPixelParticles(player.x, player.y, '#fde047', 16, 170, 3.6, 0.32);
             spawnPixelParticles(player.x, player.y, '#ffffff', 10, 140, 2.8, 0.26);
             spawnFloatingText(player.x, player.y - 48, '审判降临!', '#fde047', 15, -50);
+            onPlayerCastAnySkillForBossTrinkets(player);
             updateHUD(true);
             return;
         }
@@ -24709,6 +25266,7 @@
                 duration: 0.72
             });
             spawnFloatingText(player.x, player.y - 46, '双凰焚天!', '#f59e0b', 15, -50);
+            onPlayerCastAnySkillForBossTrinkets(player);
             updateHUD(true);
             return;
         }
@@ -24802,6 +25360,7 @@
             sfx.airstrikeInbound(isEmpowered);
             spawnPixelParticles(player.x, player.y, '#38bdf8', 14, 155, 3.2, 0.28);
             spawnFloatingText(player.x, player.y - 46, isEmpowered ? '强化·三线汇聚空袭! 火箭弹就绪(4s)' : '精确空袭! 火箭弹就绪(4s)', isEmpowered ? '#f97316' : '#38bdf8', 13, -48);
+            onPlayerCastAnySkillForBossTrinkets(player);
             updateHUD(true);
             return;
         }
@@ -24831,16 +25390,19 @@
                     player.yomiSkillState.active = false; player.yomiSkillState.timer = 0; player.yomiSkillState.targetUid = null;
                     player.grenadeCdTimer = stats.grenadeMaxCd;
                     sfx.playTone({ type: 'triangle', freq: 540, endFreq: 1080, duration: 0.14, gain: 0.08 });
+                    onPlayerCastAnySkillForBossTrinkets(player);
                     spawnFloatingText(player.x, player.y - 44, '冥狱顺链突进!', '#e879f9', 13, -44);
                     updateHUD(true);
                     return;
                 }
             }
             player.ultCdTimer = stats.ultMaxCd;
+            onPlayerCastAnySkillForBossTrinkets(player);
             activateYomiUltimateNow(false);
             return;
         }
         player.ultCdTimer = stats.ultMaxCd; player.ultActiveTimer = player.ultDuration;
+        onPlayerCastAnySkillForBossTrinkets(player);
         if (player.heroId === 'sakura') {
             player.slowTimer = 0; player.slowFactor = 1.0;
             sfx.levelUp(); sfx.swordSlash(true);
@@ -24890,6 +25452,7 @@
         const stats = getPlayerStats(player);
         const applyQuantumWatchSkillCast = () => {
             applyQuantumWatchCooldownReduction(player, 'skill', -1);
+            onPlayerCastAnySkillForBossTrinkets(player);
             const aftershockStacks = (player.trinkets && player.trinkets.trinket_aftershock_spring) || 0;
             if (aftershockStacks > 0) {
                 player.aftershockTimer = 2.5;
@@ -25574,6 +26137,7 @@
                 };
                 player.yomiSkillState.active = false; player.yomiSkillState.timer = 0; player.yomiSkillState.targetUid = null;
                 player.grenadeCdTimer = stats.grenadeMaxCd;
+                triggerBossFlameDodgeTrail(player, prevX, prevY, marked.x, marked.y);
                 sfx.playTone({ type: 'triangle', freq: 540, endFreq: 1080, duration: 0.14, gain: 0.08 });
                 spawnFloatingText(player.x, player.y - 44, '锁链突进!', '#e879f9', 13, -44);
                 updateHUD(true);
@@ -25607,6 +26171,7 @@
         player.dodgeTimer = dashDur; player.dodgeDuration = dashDur;
         player.dodgeVx = (dx * dashDist) / dashDur; player.dodgeVy = (dy * dashDist) / dashDur;
         player.dodgeInvulnTimer = dashDur;
+        triggerBossFlameDodgeTrail(player, player.x, player.y, player.x + dx * dashDist, player.y + dy * dashDist);
         dodgeAfterimages.push({ x: player.x, y: player.y, facing: player.facing, frame: player.animFrame, life: 0.18, maxLife: 0.18 });
         sfx.playTone({ type: 'triangle', freq: 520, endFreq: 960, duration: 0.09, gain: 0.07 });
         spawnPixelParticles(player.x, player.y, '#38bdf8', 8, 120, 3, 0.22);
@@ -25947,6 +26512,13 @@
 
     function applyNormalBulletOnHitEffects(hitZombie, isFirstHitOfBullet = true, gunIndex = 1, salvoState = null) {
         if (!player || !hitZombie) return;
+        // 首领 2 · 极寒冰脉拳：技能后强化普攻触发冰晶力场；首领 5 · 炽羽浮游翼：攻击召唤追踪光弹
+        if (player.trinkets && (player.trinkets.trinket_boss_frost || 0) > 0 && player.bossFrostReady && hitZombie.hp > 0) {
+            triggerBossFrostIcebornField(player, hitZombie);
+        }
+        if (player.trinkets && (player.trinkets.trinket_boss_seraphim || 0) > 0 && (player.bossSeraphimCdTimer || 0) <= 0) {
+            triggerBossSeraphimWingSalvo(player, hitZombie);
+        }
         const burnLv = player.skills.burn_mark || 0;
         const hasFissionCatalystBuff = (player.relicFissionBuffTimer || 0) > 0;
         if (hasFissionCatalystBuff && hitZombie.hp > 0) {
@@ -28726,6 +29298,7 @@
             const blueChance = (probs.w1 + probs.w2 + probs.w3) / Math.max(0.01, probs.w0 + probs.w1 + probs.w2 + probs.w3);
             const targetRarity = Math.random() < blueChance ? 1 : 0;
             const validPool = SHOP_TRINKET_POOL.filter(t => {
+                if (t.bossExclusive) return false;
                 if (t.rarity !== 0 && t.rarity !== 1) return false;
                 if (t.perWaveContract) return false;
                 if (t.onlyEndless && waveState && waveState.mode !== 'endless') return false;
@@ -28991,6 +29564,24 @@
             spawnFloatingText(player.x, player.y - 54, '高风险对赌失败! 本波已受击', '#f43f5e', 13, -44);
         }
 
+        // 首领 4 · 虚空冥骨匣：受击即将使生命跌破30%时先生成护盾吸收本次伤害（持续4秒，每波限1次，优先于蜃影幻镜）
+        if (player.trinkets && (player.trinkets.trinket_boss_void || 0) > 0 && !player.bossVoidShieldUsedThisWave) {
+            const projHpDmg = Math.max(0, round1(finalDmg - (player.shield || 0)));
+            const projHpAfter = round1((player.hp || 0) - projHpDmg);
+            if (projHpDmg > 0 && projHpAfter < (player.maxHp || 100) * 0.30) {
+                player.bossVoidShieldUsedThisWave = true;
+                const baseVoidShield = round1(stats.damage * 0.50 + (player.maxHp || 100) * 0.20);
+                const grantedVoidShield = grantTimedPlayerShield(player, 'boss_void_shield', baseVoidShield, 4.0);
+                if (grantedVoidShield > 0) {
+                    hazardZones.push({ type: 'boss_void_shield_fx', x: player.x, y: player.y, radius: 68, timer: 0, duration: 0.55 });
+                    sfx.playTone({ type: 'triangle', freq: 240, endFreq: 560, duration: 0.18, gain: 0.08 });
+                    spawnPixelParticles(player.x, player.y, '#c084fc', 18, 165, 3.8, 0.34);
+                    spawnPixelParticles(player.x, player.y, '#ef4444', 10, 130, 3.0, 0.28);
+                    spawnFloatingText(player.x, player.y - 56, `虚空冥骨护盾 +${fmt1(grantedVoidShield)}!`, '#e879f9', 14, -46);
+                }
+            }
+        }
+
         if ((player.shield || 0) > 0) {
             if (player.shield > finalDmg) {
                 player.shield = round1(player.shield - finalDmg);
@@ -29227,6 +29818,47 @@
         return dmg;
     }
 
+    let minimapRedrawAccum = 0;
+
+    function spawnXpGemMerged(rawX, rawY, val = 1) {
+        const gx = clampVal(rawX, -HALF_MAP + 25, HALF_MAP - 25);
+        const gy = clampVal(rawY, -HALF_MAP + 25, HALF_MAP - 25);
+        const addVal = Math.max(1, Math.round(val || 1));
+        if (xpGems.length >= 60) {
+            const mergeR = xpGems.length >= 95 ? 92 : 44;
+            const mergeR2 = mergeR * mergeR;
+            let bestGem = null, bestD2 = mergeR2;
+            for (let i = 0; i < xpGems.length; i++) {
+                const g = xpGems[i];
+                if (!g || g.forceMagnet) continue;
+                const dx = g.x - gx, dy = g.y - gy;
+                const d2 = dx * dx + dy * dy;
+                if (d2 <= bestD2) { bestD2 = d2; bestGem = g; }
+            }
+            if (bestGem) {
+                bestGem.value = (bestGem.value || 1) + addVal;
+                bestGem.radius = bestGem.value >= 10 ? 6 : (bestGem.value >= 4 ? 5 : 4);
+                return;
+            }
+            if (xpGems.length >= 140) {
+                let nearGem = null, nearD2 = Infinity;
+                for (let i = 0; i < xpGems.length; i++) {
+                    const g = xpGems[i];
+                    if (!g || g.forceMagnet) continue;
+                    const dx = g.x - gx, dy = g.y - gy;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < nearD2) { nearD2 = d2; nearGem = g; }
+                }
+                if (nearGem) {
+                    nearGem.value = (nearGem.value || 1) + addVal;
+                    nearGem.radius = nearGem.value >= 10 ? 6 : (nearGem.value >= 4 ? 5 : 4);
+                    return;
+                }
+            }
+        }
+        xpGems.push({ x: gx, y: gy, value: addVal, radius: addVal >= 10 ? 6 : (addVal >= 4 ? 5 : 4), forceMagnet: false });
+    }
+
     function handleZombieDeath(z) {
         z.hp = 0;
         waveState.totalKills++;
@@ -29255,7 +29887,7 @@
             for (let i = 0; i < count; i++) {
                 const ang = Math.random() * Math.PI * 2;
                 const dist = count === 1 ? 0 : Math.random() * (z.isBoss ? 34 : 14);
-                xpGems.push({ x: clampVal(z.x + Math.cos(ang) * dist, -HALF_MAP + 25, HALF_MAP - 25), y: clampVal(z.y + Math.sin(ang) * dist, -HALF_MAP + 25, HALF_MAP - 25), value: 1, radius: 4, forceMagnet: false });
+                spawnXpGemMerged(z.x + Math.cos(ang) * dist, z.y + Math.sin(ang) * dist, 1);
             }
         }
 
@@ -29390,6 +30022,26 @@
             if (waveState.mode === 'endless' || waveState.mode === 'boss_rush') {
                 waveState.careerBossKillsThisRun = Math.max(0, Math.floor(waveState.careerBossKillsThisRun || 0)) + 1;
                 flushRunCareerProgress({ waveOverride: waveState.wave });
+                // 击败首领 1~5 掉落首领战利品箱（无尽模式仅 1~20 波掉落，21 波以后不再掉落与二选一；首领挑战非极限模式 1~4 关掉落）
+                const curBossWave = Math.max(1, Number(waveState.wave) || 1);
+                const canDropBossChest = Boolean(
+                    BOSS_KIND_TO_TRINKET_ID[z.kind] &&
+                    (
+                        (waveState.mode === 'endless' && curBossWave <= 20) ||
+                        (waveState.mode === 'boss_rush' && !getActiveBossRushRules().noUpgradeNoShop && curBossWave < BOSS_RUSH_TOTAL_BOSSES)
+                    )
+                );
+                if (canDropBossChest) {
+                    if (!Array.isArray(waveState.pendingBossLootChests)) waveState.pendingBossLootChests = [];
+                    const dupChest = waveState.pendingBossLootChests.some(c => c && c.droppedWave === curBossWave && c.bossKind === z.kind);
+                    if (!dupChest) {
+                        waveState.pendingBossLootChests.push({ bossKind: z.kind, droppedWave: curBossWave });
+                        hazardZones.push({ type: 'boss_loot_drop_fx', x: z.x, y: z.y, radius: 52, timer: 0, duration: 1.45 });
+                        spawnPixelParticles(z.x, z.y, '#ef4444', 18, 170, 3.8, 0.38);
+                        spawnPixelParticles(z.x, z.y, '#facc15', 12, 145, 3.2, 0.32);
+                        spawnFloatingText(z.x, z.y - 60, '首领战利品箱掉落!', '#f87171', 15, -42);
+                    }
+                }
             }
             for (let k = zombies.length - 1; k >= 0; k--) {
                 if (zombies[k] && (zombies[k].kind === 'void_obelisk' || zombies[k].kind === 'seraphim_guard') && (zombies[k].parentBossUid === z.uid || zombies[k].bossUid === z.uid)) {
@@ -29619,6 +30271,9 @@
         p.xinglanReturningSwords = [];
         p.pendingRelicEchoes = [];
         p.pendingRelicAftershocks = [];
+        p.bossDoomWindupTimer = 0;
+        p.bossFrostReady = false;
+        p.bossFrostReadyTimer = 0;
 
         // 仅普通难度重置全部主动技能、闪避、被动内置冷却与遗物CD；困难/噩梦/极限保留当前CD进度
         if (rushRules.resetCooldowns) {
@@ -29627,6 +30282,10 @@
             p.ultActiveTimer = 0;
             p.dodgeCdTimer = 0;
             p.sgPassiveCdTimer = 0;
+            p.bossDoomCdTimer = 0;
+            p.bossFrostCdTimer = 0;
+            p.bossFlameCdTimer = 0;
+            p.bossSeraphimCdTimer = 0;
             p.sniperSkillCharges = p.sniperSkillMaxCharges || 2;
             p.sniperSkillChargeTimer = 0;
             p.sniperSkillCastCdTimer = 0;
@@ -29712,6 +30371,10 @@
             resetChronoRewindState();
             player.detectorHealThisWave = 0;
             player.pacemakerUsedThisWave = false;
+            player.bossVoidShieldUsedThisWave = false;
+            player.bossDoomWindupTimer = 0;
+            player.bossFrostReady = false;
+            player.bossFrostReadyTimer = 0;
             player.tavernPotionLockedThisWave = false;
             settleWaveContractsOnWaveEnd(player);
             player.gold = Math.floor((player.gold || 0) + stageBounty);
@@ -29749,6 +30412,10 @@
             resetChronoRewindState();
             player.detectorHealThisWave = 0;
             player.pacemakerUsedThisWave = false;
+            player.bossVoidShieldUsedThisWave = false;
+            player.bossDoomWindupTimer = 0;
+            player.bossFrostReady = false;
+            player.bossFrostReadyTimer = 0;
             player.tavernPotionLockedThisWave = false;
             settleWaveContractsOnWaveEnd(player);
             const clearBounty = Math.floor(20 + completedWave * 4.5);
@@ -30054,6 +30721,7 @@
         const isMelee = isCloseRangeHero(player.heroId);
         const hasUpgradableRelic = Array.isArray(player.activeRelics) && player.activeRelics.some(r => r && (r.rarity || 0) < 3);
         const availableTrinkets = SHOP_TRINKET_POOL.filter(t => {
+            if (t.bossExclusive) return false;
             if (t.rarity > maxAllowedRarity) return false;
             if (t.onlyEndless && waveState && waveState.mode !== 'endless') return false;
             if (t.excludeBossRush && waveState && waveState.mode === 'boss_rush') return false;
@@ -30254,13 +30922,22 @@
             startMysteryTavernSequence(false);
             return;
         }
-        // 进入黑市商店前，先通过 shopRevealQueue 顺序弹出横幅确认全部战中截获的战术空投奖励
-        if (Array.isArray(pendingAirdropRewards) && pendingAirdropRewards.length > 0) {
+        // 进入黑市商店前，先通过 shopRevealQueue 顺序弹出首领战利品箱二选一与战中截获的战术空投奖励
+        const hasBossChests = Array.isArray(waveState && waveState.pendingBossLootChests) && waveState.pendingBossLootChests.length > 0;
+        const hasAirdrops = Array.isArray(pendingAirdropRewards) && pendingAirdropRewards.length > 0;
+        if (hasBossChests || hasAirdrops) {
             waveState.pendingWaveShop = true;
             snapshotAutoCruiseBeforeModal();
             gameState = 'SHOP';
-            shopRevealQueue = pendingAirdropRewards.map(entry => ({ type: 'airdrop_reward', entry }));
-            pendingAirdropRewards = [];
+            shopRevealQueue = [];
+            if (hasBossChests) {
+                waveState.pendingBossLootChests.forEach(entry => shopRevealQueue.push({ type: 'boss_loot', entry }));
+                waveState.pendingBossLootChests = [];
+            }
+            if (hasAirdrops) {
+                pendingAirdropRewards.forEach(entry => shopRevealQueue.push({ type: 'airdrop_reward', entry }));
+                pendingAirdropRewards = [];
+            }
             pendingShopContinuation = 'wave_shop';
             sfx.levelUp();
             showNextShopRevealFromQueue();
@@ -30373,7 +31050,7 @@
             const blockedByDuplicateRelic = offer.isRelic && Boolean(existingSameRelic) && !isRelicReplace && !offer.bought;
             const canAfford = !offer.bought && !blockedByFullRelic && !blockedByDuplicateRelic && curGold >= effectiveBuyCost;
             const card = document.createElement('div');
-            card.className = `skill-card p-2 sm:p-2.5 flex flex-col justify-between text-left relative select-none border-2 ${offer.bought ? 'border-slate-700 opacity-50' : (offer.locked ? 'border-amber-400' : rMeta.borderCls)}`;
+            card.className = `skill-card !cursor-default p-2 sm:p-2.5 flex flex-col justify-between text-left relative select-none border-2 ${offer.bought ? 'border-slate-700 opacity-50' : (offer.locked ? 'border-amber-400' : rMeta.borderCls)}`;
             if (!offer.bought && rMeta.glow) card.style.boxShadow = `0 6px 0 #07090f, ${rMeta.glow}`;
 
             let subInfoHtml = '';
@@ -30446,10 +31123,13 @@
                     ${subInfoHtml}
                 </div>
                 <div class="mt-2 flex items-center gap-1">
-                    <button id="btnBuyOffer_${idx}" class="flex-1 h-6 sm:h-7 text-[11px] sm:text-xs font-bold truncate px-1 ${offer.bought ? 'bg-slate-800 text-slate-500' : (canAfford ? 'pixel-btn text-white' : 'pixel-icon-btn text-rose-300 opacity-60')}">${btnLabel}</button>
+                    <button id="btnBuyOffer_${idx}" class="flex-1 h-6 sm:h-7 text-[11px] sm:text-xs font-bold truncate px-1 ${offer.bought ? 'bg-slate-800 text-slate-500 cursor-default' : (canAfford ? 'pixel-btn text-white cursor-pointer' : 'pixel-icon-btn text-rose-300 opacity-60 cursor-not-allowed')}">${btnLabel}</button>
                     ${lockBtnHtml}
                 </div>`;
-            if (!offer.bought && canAfford) card.onclick = () => buyWaveShopOffer(idx);
+            const buyBtnEl = card.querySelector(`#btnBuyOffer_${idx}`);
+            if (buyBtnEl && !offer.bought && canAfford) {
+                buyBtnEl.onclick = (ev) => { ev.stopPropagation(); buyWaveShopOffer(idx); };
+            }
             container.appendChild(card);
         });
 
@@ -30518,15 +31198,17 @@
                     const count = player.trinkets[t.id] || 0;
                     if (count <= 0) return;
                     hasOwnedTrinket = true;
-                    const rMeta = STAT_RARITY_META[t.rarity];
+                    const rMeta = getTrinketRarityMeta(t.rarity);
                     const iconUrl = t.iconUrl || (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
                     const cell = document.createElement('div');
-                    cell.className = `pixel-icon-btn p-1 flex flex-col items-center justify-center gap-0.5 relative border ${rMeta.borderCls}`;
-                    const stackTag = t.perWaveContract ? '本波契约' : (t.unlimitedStacks ? `x${count}` : `x${count}/${t.maxStacks || 1}`);
-                    cell.innerHTML = `<img src="${iconUrl}" class="w-5 h-5 sm:w-6 sm:h-6 pointer-events-none" alt="${t.name}" /><span class="text-[9px] ${rMeta.textCls} truncate w-full text-center leading-tight">${t.name}</span><span class="bg-slate-950/95 border border-sky-400/60 text-sky-300 font-pixel-en text-[7px] px-1 py-0.5 leading-none font-bold">${stackTag}</span>`;
+                    cell.className = t.bossExclusive
+                        ? `pixel-icon-btn p-1 flex flex-col items-center justify-center gap-0.5 relative border-2 ${rMeta.borderCls} bg-gradient-to-b from-red-950/90 to-[#1f070c] shadow-[0_0_10px_rgba(239,68,68,0.35)]`
+                        : `pixel-icon-btn p-1 flex flex-col items-center justify-center gap-0.5 relative border ${rMeta.borderCls}`;
+                    const stackTag = t.perWaveContract ? '本波契约' : (t.bossExclusive ? '唯一' : (t.unlimitedStacks ? `x${count}` : `x${count}/${t.maxStacks || 1}`));
+                    cell.innerHTML = `<img src="${iconUrl}" class="w-5 h-5 sm:w-6 sm:h-6 pointer-events-none" alt="${t.name}" /><span class="text-[9px] ${rMeta.textCls} truncate w-full text-center leading-tight">${t.name}</span><span class="bg-slate-950/95 border ${t.bossExclusive ? 'border-red-400/75 text-red-200' : 'border-sky-400/60 text-sky-300'} font-pixel-en text-[7px] px-1 py-0.5 leading-none font-bold">${stackTag}</span>`;
                     bindLongPressSkillIcon(cell, {
-                        title: t.perWaveContract ? `${t.name} (本波契约)` : (t.unlimitedStacks ? `${t.name} (x${count} · 无限叠加)` : `${t.name} (x${count}/${t.maxStacks || 1})`),
-                        badge: `${rMeta.badge} · 已购被动饰品`,
+                        title: t.perWaveContract ? `${t.name} (本波契约)` : (t.bossExclusive ? `${t.name} (首领专属·唯一)` : (t.unlimitedStacks ? `${t.name} (x${count} · 无限叠加)` : `${t.name} (x${count}/${t.maxStacks || 1})`)),
+                        badge: t.bossExclusive ? `${rMeta.badge} · 首领专属【唯一】` : `${rMeta.badge} · 已购被动饰品`,
                         desc: getTrinketDisplayDesc(t, player, true),
                         iconUrl
                     });
@@ -31297,6 +31979,7 @@
         }
         // 量子怀表：释放主动遗物时，其他小技能与另一主动遗物剩余冷却立即减少 1.2 秒（不含大招）
         applyQuantumWatchCooldownReduction(player, 'relic', slotIdx);
+        onPlayerCastAnySkillForBossTrinkets(player);
         spawnFloatingText(player.x, player.y - 38, `释放遗物: ${rel.name}!`, '#c084fc', 13, -44);
         updateHUD(true);
     };
@@ -32156,11 +32839,12 @@
                 const count = player.trinkets[t.id] || 0;
                 if (count <= 0) return;
                 hasAnyShopItem = true;
-                const rMeta = STAT_RARITY_META[t.rarity], iconUrl = t.iconUrl || (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
+                const rMeta = getTrinketRarityMeta(t.rarity), iconUrl = t.iconUrl || (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
                 const cell = document.createElement('div');
-                cell.className = `pixel-icon-btn p-1.5 flex flex-col items-center justify-center gap-0.5 relative border ${rMeta.borderCls}`;
-                cell.innerHTML = `<img src="${iconUrl}" class="w-7 h-7 pointer-events-none" alt="${t.name}" /><span class="text-[9px] ${rMeta.textCls} truncate w-full text-center leading-tight">${t.name}</span><span class="bg-slate-950/95 border border-sky-400/60 text-sky-300 font-pixel-en text-[7px] px-1 py-0.5 leading-none font-bold">x${count}</span>`;
-                bindLongPressSkillIcon(cell, { title: `${t.name} (x${count})`, badge: `${rMeta.badge} · 被动饰品`, desc: getTrinketDisplayDesc(t, player, true), iconUrl });
+                const bossBg = t.bossExclusive ? `${rMeta.cellBgCls} shadow-[0_0_10px_rgba(239,68,68,0.28)]` : '';
+                cell.className = `pixel-icon-btn p-1.5 flex flex-col items-center justify-center gap-0.5 relative border ${rMeta.borderCls} ${bossBg}`;
+                cell.innerHTML = `<img src="${iconUrl}" class="w-7 h-7 pointer-events-none" alt="${t.name}" /><span class="text-[9px] ${rMeta.textCls} truncate w-full text-center leading-tight">${t.name}</span><span class="bg-slate-950/95 border ${t.bossExclusive ? 'border-red-400/80 text-red-300' : 'border-sky-400/60 text-sky-300'} font-pixel-en text-[7px] px-1 py-0.5 leading-none font-bold">${t.bossExclusive ? 'BOSS' : `x${count}`}</span>`;
+                bindLongPressSkillIcon(cell, { title: t.bossExclusive ? `${t.name} (首领专属)` : `${t.name} (x${count})`, badge: `${rMeta.badge} · ${t.bossExclusive ? '首领专属饰品' : '被动饰品'}`, desc: getTrinketDisplayDesc(t, player, true), iconUrl });
                 shopBox.appendChild(cell);
             });
         }
@@ -32542,6 +33226,8 @@
         player.maxHp = 100;
         player.appliedMarauderHpBonus = 0;
         player.appliedCurioBoxHpBonus = 0;
+        player.appliedBossVoidResHpBonus = 0;
+        player.bossVoidShieldUsedThisWave = false;
         player.barrierShieldRemaining = 0;
         player.blastFilmShieldRemaining = 0;
         player.fieldInsuranceActive = Boolean(player.trinkets && (player.trinkets.trinket_field_insurance || 0) > 0);
@@ -33231,12 +33917,12 @@
     function showTrainingTrinketDetail(trinketId) {
         const t = SHOP_TRINKET_POOL.find(item => item.id === trinketId);
         if (!t || !player) return;
-        const rMeta = STAT_RARITY_META[t.rarity] || STAT_RARITY_META[0];
+        const rMeta = getTrinketRarityMeta(t.rarity);
         const count = (player.trinkets && player.trinkets[t.id]) || 0;
         const maxSt = t.perWaveContract ? 1 : (t.unlimitedStacks ? '∞' : (t.maxStacks || 1));
         const iconUrl = t.iconUrl || (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
-        const fullDesc = `持有数量：${count} / ${maxSt}${t.perWaveContract ? '（同波限1份）' : (t.unlimitedStacks ? '（无限叠加）' : '')}\n\n【商品效果】：\n${getTrinketDisplayDesc(t, player, count > 0)}`;
-        window.showSkillDetailTooltip(t.name, `黑市饰品 · ${rMeta.name}`, fullDesc, iconUrl);
+        const fullDesc = `持有数量：${count} / ${maxSt}${t.bossExclusive ? '（首领专属 · 不进黑市）' : (t.perWaveContract ? '（同波限1份）' : (t.unlimitedStacks ? '（无限叠加）' : ''))}\n\n【商品效果】：\n${getTrinketDisplayDesc(t, player, count > 0)}`;
+        window.showSkillDetailTooltip(t.name, `${t.bossExclusive ? '首领专属饰品' : '黑市饰品'} · ${rMeta.name}`, fullDesc, iconUrl);
     }
 
     function getAllowedTrainingCustomAffixes(rarity) {
@@ -33330,10 +34016,11 @@
                 if (isNoReload && t.excludeNoReload) return;
                 const count = (player.trinkets && player.trinkets[t.id]) || 0;
                 const maxSt = t.perWaveContract ? 1 : (t.unlimitedStacks ? '∞' : (t.maxStacks || 1));
-                const rMeta = STAT_RARITY_META[t.rarity];
+                const rMeta = getTrinketRarityMeta(t.rarity);
                 const iconUrl = t.iconUrl || (SKILL_MAP[t.iconSkillId] ? SKILL_MAP[t.iconSkillId].iconUrl : '');
                 const card = document.createElement('div');
-                card.className = `p-2 bg-[#111726] hover:bg-[#162036] border-2 ${count > 0 ? 'border-emerald-400' : rMeta.borderCls} flex flex-col justify-between gap-1.5 select-none cursor-pointer transition`;
+                const cardBg = t.bossExclusive ? `${rMeta.cardBgCls} hover:brightness-110` : 'bg-[#111726] hover:bg-[#162036]';
+                card.className = `p-2 ${cardBg} border-2 ${count > 0 ? 'border-emerald-400' : rMeta.borderCls} flex flex-col justify-between gap-1.5 select-none cursor-pointer transition`;
                 card.onclick = () => showTrainingTrinketDetail(t.id);
                 card.innerHTML = `
                     <div class="flex items-center gap-1.5 min-w-0">
@@ -34553,7 +35240,14 @@
             aftershock: 'trinket_aftershock_spring',
             gale_rotor: 'trinket_gale_rotor',
             pacemaker_hot: 'trinket_pacemaker',
-            shield_resonance: 'trinket_shield_resonance'
+            shield_resonance: 'trinket_shield_resonance',
+            boss_doom_aftershock: 'trinket_boss_doom',
+            boss_doom_cd: 'trinket_boss_doom',
+            boss_frost_sheen: 'trinket_boss_frost',
+            boss_frost_cd: 'trinket_boss_frost',
+            boss_flame_cd: 'trinket_boss_flame',
+            boss_void_ready: 'trinket_boss_void',
+            boss_seraphim_cd: 'trinket_boss_seraphim'
         };
         const relicMap = {
             titan_serum: 'relic_titan_serum'
@@ -34619,6 +35313,7 @@
         const metaParts = [];
         if (buff.stacks > 0) metaParts.push(`${buff.stacks}层`);
         if (buff.kind === 'ready') metaParts.push('就绪');
+        else if (buff.kind === 'cd' && buff.rem > 0) metaParts.push(`冷却 ${buff.rem.toFixed(1)}s`);
         else if (buff.rem > 0 && buff.max > 0) metaParts.push(`${buff.rem.toFixed(1)}s`);
         else if (buff.metaTag) metaParts.push(buff.metaTag);
         metaEl.textContent = metaParts.join(' · ');
@@ -34895,6 +35590,57 @@
                 desc: `攻击速度 +${aftershockStk * 10}%（释放技能触发）`
             });
         }
+        if ((tr.trinket_boss_doom || 0) > 0) {
+            if ((player.bossDoomWindupTimer || 0) > 0.02) {
+                list.push({
+                    id: 'boss_doom_aftershock', kind: 'buff', name: '末日余震', stacks: 0,
+                    rem: player.bossDoomWindupTimer, max: 2.5,
+                    desc: '防御 +15；倒计时结束时围绕自身爆发大范围震爆（160% 攻击力 + 12% 最大生命）'
+                });
+            } else if ((player.bossDoomCdTimer || 0) > 0.05) {
+                list.push({
+                    id: 'boss_doom_cd', kind: 'cd', name: '末日余震甲', stacks: 0,
+                    rem: player.bossDoomCdTimer, max: 10.0,
+                    desc: '冷却中：就绪后使用任意技能将提供2.5秒防御+15并触发大范围震爆'
+                });
+            }
+        }
+        if ((tr.trinket_boss_frost || 0) > 0) {
+            if (player.bossFrostReady && (player.bossFrostReadyTimer || 0) > 0.02) {
+                list.push({
+                    id: 'boss_frost_sheen', kind: 'ready', name: '极寒冰脉', stacks: 0,
+                    rem: player.bossFrostReadyTimer, max: 6.0,
+                    desc: '下次普攻命中目标时生成 2 秒圆形极寒冰域，造成 120% 攻击力 + 8% 最大生命范围伤害并减速 30%'
+                });
+            } else if ((player.bossFrostCdTimer || 0) > 0.05) {
+                list.push({
+                    id: 'boss_frost_cd', kind: 'cd', name: '极寒冰脉拳', stacks: 0,
+                    rem: player.bossFrostCdTimer, max: 5.0,
+                    desc: '冷却中：就绪后使用任意技能将强化下次普攻，命中时展开圆形减速冰域'
+                });
+            }
+        }
+        if ((tr.trinket_boss_flame || 0) > 0 && (player.bossFlameCdTimer || 0) > 0.05) {
+            list.push({
+                id: 'boss_flame_cd', kind: 'cd', name: '烬火踏炎履', stacks: 0,
+                rem: player.bossFlameCdTimer, max: 5.0,
+                desc: '冷却中：就绪后使用闪避将在位移路径留下持续3秒的烈焰火径与灼烧'
+            });
+        }
+        if ((tr.trinket_boss_void || 0) > 0 && !player.bossVoidShieldUsedThisWave) {
+            list.push({
+                id: 'boss_void_ready', kind: 'ready', name: '虚空冥骨匣', stacks: 0,
+                rem: 0, max: 0, metaTag: '就绪',
+                desc: '本波保命护盾已就绪：受到伤害即将跌破 30% 生命时，先生成「50% 攻击力 + 20% 最大生命」护盾吸收本次伤害'
+            });
+        }
+        if ((tr.trinket_boss_seraphim || 0) > 0 && (player.bossSeraphimCdTimer || 0) > 0.05) {
+            list.push({
+                id: 'boss_seraphim_cd', kind: 'cd', name: '炽羽浮游翼', stacks: 0,
+                rem: player.bossSeraphimCdTimer, max: 5.0,
+                desc: '冷却中：就绪后攻击时在双肩展开青/紫双浮游翼，共发射4枚细长追踪光针'
+            });
+        }
         if ((player.galeRotorTimer || 0) > 0.02 && (tr.trinket_gale_rotor || 0) > 0) {
             list.push({
                 id: 'gale_rotor', kind: 'buff', name: '狂风转子', stacks: 0,
@@ -35076,8 +35822,10 @@
 
             if (slot._lastKind !== b.kind) {
                 slot._lastKind = b.kind;
+                slot._lastDeg = -999;
                 slot.classList.toggle('buff-ready', b.kind === 'ready');
                 slot.classList.toggle('buff-debuff', b.kind === 'debuff');
+                slot.classList.toggle('buff-cd', b.kind === 'cd');
             }
 
             const stackStr = b.stacks > 0 ? String(b.stacks) : '';
@@ -35096,7 +35844,9 @@
                 const elapsedDeg = Math.round(((1 - remRatio) * 360) / 3) * 3;
                 if (slot._lastDeg !== elapsedDeg) {
                     slot._lastDeg = elapsedDeg;
-                    const shade = b.kind === 'debuff' ? 'rgba(48, 6, 18, 0.62)' : 'rgba(6, 10, 20, 0.56)';
+                    const shade = b.kind === 'debuff'
+                        ? 'rgba(48, 6, 18, 0.62)'
+                        : (b.kind === 'cd' ? 'rgba(4, 8, 16, 0.72)' : 'rgba(6, 10, 20, 0.56)');
                     slot._sweepEl.style.background = `conic-gradient(transparent 0deg ${elapsedDeg}deg, ${shade} ${elapsedDeg}deg 360deg)`;
                 }
             } else if (slot._lastDeg !== -2) {
@@ -35330,6 +36080,20 @@
         if ((player.galeRotorTimer || 0) > 0) player.galeRotorTimer = Math.max(0, player.galeRotorTimer - dt);
         if ((player.phantomHuskCdTimer || 0) > 0) player.phantomHuskCdTimer = Math.max(0, player.phantomHuskCdTimer - dt);
         if ((player.aftershockTimer || 0) > 0) player.aftershockTimer = Math.max(0, player.aftershockTimer - dt);
+        if ((player.bossDoomCdTimer || 0) > 0) player.bossDoomCdTimer = Math.max(0, player.bossDoomCdTimer - dt);
+        if ((player.bossFrostCdTimer || 0) > 0) player.bossFrostCdTimer = Math.max(0, player.bossFrostCdTimer - dt);
+        if ((player.bossFlameCdTimer || 0) > 0) player.bossFlameCdTimer = Math.max(0, player.bossFlameCdTimer - dt);
+        if ((player.bossSeraphimCdTimer || 0) > 0) player.bossSeraphimCdTimer = Math.max(0, player.bossSeraphimCdTimer - dt);
+        if ((player.bossFrostReadyTimer || 0) > 0) {
+            player.bossFrostReadyTimer = Math.max(0, player.bossFrostReadyTimer - dt);
+            if (player.bossFrostReadyTimer <= 0) player.bossFrostReady = false;
+        }
+        if ((player.bossDoomWindupTimer || 0) > 0) {
+            player.bossDoomWindupTimer = Math.max(0, player.bossDoomWindupTimer - dt);
+            if (player.bossDoomWindupTimer <= 0 && player.hp > 0) {
+                triggerBossDoomQuakeExplosion(player);
+            }
+        }
         if ((player.spikedArmorCdTimer || 0) > 0) player.spikedArmorCdTimer = Math.max(0, player.spikedArmorCdTimer - dt);
         if ((player.pacemakerVisualTimer || 0) > 0) player.pacemakerVisualTimer = Math.max(0, player.pacemakerVisualTimer - dt);
         if ((player.aureliaAttackVisualTimer || 0) > 0) player.aureliaAttackVisualTimer = Math.max(0, player.aureliaAttackVisualTimer - dt);
@@ -37192,18 +37956,34 @@
                     }
                 }
                 if (!seraphimArena.active && (waveState.spawnedCount || 0) < (waveState.totalQuota || 0)) {
+                    const MAX_ALIVE_WAVE_ZOMBIES = 85;
+                    let aliveWaveCount = 0;
+                    for (let zi = 0; zi < zombies.length; zi++) {
+                        const zz = zombies[zi];
+                        if (zz && zz.hp > 0 && !zz.isDummy) aliveWaveCount++;
+                    }
                     const baseInterval = Math.max(0.18, (waveState.spawnDuration || 25) / Math.max(1, waveState.totalQuota || 28));
                     waveState.spawnTimer -= dt;
                     if (waveState.spawnTimer <= 0) {
-                        waveState.spawnTimer = baseInterval * (0.85 + Math.random() * 0.30);
-                        spawnOneQuotaZombie();
+                        if (aliveWaveCount < MAX_ALIVE_WAVE_ZOMBIES) {
+                            waveState.spawnTimer = baseInterval * (0.85 + Math.random() * 0.30);
+                            spawnOneQuotaZombie();
+                            aliveWaveCount++;
+                        } else {
+                            waveState.spawnTimer = 0.08;
+                        }
                     }
                     if ((waveState.burstEvery || 0) > 0 && (waveState.burstSize || 0) > 0) {
                         waveState.burstTimer = (typeof waveState.burstTimer === 'number' ? waveState.burstTimer : waveState.burstEvery) - dt;
                         if (waveState.burstTimer <= 0) {
-                            waveState.burstTimer = waveState.burstEvery;
-                            const bCnt = Math.min(waveState.burstSize, (waveState.totalQuota || 0) - (waveState.spawnedCount || 0));
-                            for (let b = 0; b < bCnt; b++) spawnOneQuotaZombie();
+                            const room = Math.max(0, MAX_ALIVE_WAVE_ZOMBIES - aliveWaveCount);
+                            if (room > 0) {
+                                waveState.burstTimer = waveState.burstEvery;
+                                const bCnt = Math.min(waveState.burstSize, room, (waveState.totalQuota || 0) - (waveState.spawnedCount || 0));
+                                for (let b = 0; b < bCnt; b++) spawnOneQuotaZombie();
+                            } else {
+                                waveState.burstTimer = 0.15;
+                            }
                         }
                     }
                 } else {
@@ -37244,6 +38024,9 @@
             }
         }
 
+        if (bullets.length > 0 && zombies.length > 0) {
+            buildTargetableZombieGrid(zombies);
+        }
         for (let i = bullets.length - 1; i >= 0; i--) {
             const b = bullets[i];
             if (!b) continue;
@@ -37447,6 +38230,39 @@
                     const pCol = b.orbFlavor === 'frost' ? '#38bdf8' : (b.orbFlavor === 'arcane' ? '#c084fc' : '#f97316');
                     spawnPixelParticles(b.x, b.y, pCol, 1, 40, 2.3, 0.15);
                 }
+            } else if (b.type === 'boss_seraphim_bolt') {
+                let tgt = b.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === b.targetUid) : null;
+                if (!tgt) {
+                    let bestDist = 650;
+                    for (let k = 0; k < zombies.length; k++) {
+                        const zk = zombies[k];
+                        if (isEnemyTargetable(zk)) {
+                            const dk = Math.hypot(zk.x - b.x, zk.y - b.y);
+                            if (dk < bestDist) { bestDist = dk; tgt = zk; }
+                        }
+                    }
+                    b.targetUid = tgt ? tgt.uid : null;
+                }
+                if (tgt) {
+                    const curAng = Math.atan2(b.vy, b.vx);
+                    const wantAng = Math.atan2(tgt.y - b.y, tgt.x - b.x);
+                    let diff = wantAng - curAng;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    const maxTurn = 12.5 * dt;
+                    const newAng = curAng + clampVal(diff, -maxTurn, maxTurn);
+                    const spd = b.speed || 680;
+                    b.vx = Math.cos(newAng) * spd;
+                    b.vy = Math.sin(newAng) * spd;
+                }
+                if (!Array.isArray(b.trail)) b.trail = [];
+                b.trail.push({ x: b.x, y: b.y });
+                if (b.trail.length > 6) b.trail.shift();
+                b._trailT = (b._trailT || 0) + dt;
+                if (b._trailT >= 0.028) {
+                    b._trailT = 0;
+                    spawnPixelParticles(b.x, b.y, b.colorMode === 'cyan' ? '#38bdf8' : '#c084fc', 1, 36, 2.1, 0.14);
+                }
             }
             b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
             if (b.type === 'homura_phoenix_basic') {
@@ -37481,11 +38297,26 @@
                     if (resolveCircleRectCollision(b.x, b.y, b.radius, obstacles[k])) { hitWall = true; break; }
                 }
                 let hitEnemy = false;
-                if (!hitWall) {
-                    for (let j = 0; j < zombies.length; j++) {
-                        const z = zombies[j];
-                        if (isEnemyTargetable(z) && Math.hypot(z.x - b.x, z.y - b.y) <= z.radius + b.radius) {
-                            hitEnemy = true; break;
+                if (!hitWall && zombies.length > 0) {
+                    const qPadR = (b.radius || 6) + hitGridMaxRad;
+                    const cMinR = clampVal(Math.floor((b.x - qPadR + HALF_MAP) / HIT_CELL), 0, HIT_COLS - 1);
+                    const cMaxR = clampVal(Math.floor((b.x + qPadR + HALF_MAP) / HIT_CELL), 0, HIT_COLS - 1);
+                    const rMinR = clampVal(Math.floor((b.y - qPadR + HALF_MAP) / HIT_CELL), 0, HIT_ROWS - 1);
+                    const rMaxR = clampVal(Math.floor((b.y + qPadR + HALF_MAP) / HIT_CELL), 0, HIT_ROWS - 1);
+                    for (let gr = rMinR; gr <= rMaxR && !hitEnemy; gr++) {
+                        const rowOff = gr * HIT_COLS;
+                        for (let gc = cMinR; gc <= cMaxR && !hitEnemy; gc++) {
+                            let hIdx = hitHead[rowOff + gc];
+                            while (hIdx !== -1) {
+                                const z = hitRefs[hIdx];
+                                hIdx = hitNext[hIdx];
+                                if (!isEnemyTargetable(z)) continue;
+                                const dx = z.x - b.x, dy = z.y - b.y;
+                                const rSum = z.radius + b.radius;
+                                if (dx * dx + dy * dy <= rSum * rSum) {
+                                    hitEnemy = true; break;
+                                }
+                            }
                         }
                     }
                 }
@@ -37503,15 +38334,28 @@
                 continue;
             }
             let removed = false;
-            for (let j = 0; j < zombies.length; j++) {
-                const z = zombies[j];
+            if (zombies.length > 0) {
+            const qPad = (b.radius || 4) + hitGridMaxRad;
+            const cMin = clampVal(Math.floor((b.x - qPad + HALF_MAP) / HIT_CELL), 0, HIT_COLS - 1);
+            const cMax = clampVal(Math.floor((b.x + qPad + HALF_MAP) / HIT_CELL), 0, HIT_COLS - 1);
+            const rMin = clampVal(Math.floor((b.y - qPad + HALF_MAP) / HIT_CELL), 0, HIT_ROWS - 1);
+            const rMax = clampVal(Math.floor((b.y + qPad + HALF_MAP) / HIT_CELL), 0, HIT_ROWS - 1);
+            for (let gr = rMin; gr <= rMax && !removed; gr++) {
+                const rowOff = gr * HIT_COLS;
+                for (let gc = cMin; gc <= cMax && !removed; gc++) {
+                let hIdx = hitHead[rowOff + gc];
+                while (hIdx !== -1) {
+                const z = hitRefs[hIdx];
+                hIdx = hitNext[hIdx];
                 if (!isEnemyTargetable(z) || b.hitIds.has(z.uid)) continue;
-                if (Math.hypot(z.x - b.x, z.y - b.y) <= z.radius + b.radius) {
+                const hDx = z.x - b.x, hDy = z.y - b.y;
+                const hSum = z.radius + b.radius;
+                if (hDx * hDx + hDy * hDy <= hSum * hSum) {
                     const isFirstHitOfBullet = b.hitIds.size === 0;
                     const piercedCountBeforeHit = b.hitIds.size;
                     b.hitIds.add(z.uid);
                     const ang = Math.atan2(b.vy, b.vx);
-                    const color = b.type === 'elem_orb' ? (b.orbFlavor === 'frost' ? '#38bdf8' : (b.orbFlavor === 'arcane' ? '#c084fc' : '#fb923c')) : ((b.type === 'homura_bolt' || b.type === 'homura_phoenix_basic' || b.type === 'homura_fireball') ? '#f59e0b' : (b.type === 'kohaku_spear' ? '#34d399' : (b.type === 'summon_salvo' ? '#6ee7b7' : (b.isXinglanSword ? '#60a5fa' : (b.type === 'reload_strike' ? '#38bdf8' : (b.type === 'radial' ? '#c084fc' : (b.type === 'drone' || b.type === 'turret' ? '#38bdf8' : '#ffffff')))))));
+                    const color = b.type === 'boss_seraphim_bolt' ? (b.colorMode === 'cyan' ? '#38bdf8' : '#c084fc') : (b.type === 'elem_orb' ? (b.orbFlavor === 'frost' ? '#38bdf8' : (b.orbFlavor === 'arcane' ? '#c084fc' : '#fb923c')) : ((b.type === 'homura_bolt' || b.type === 'homura_phoenix_basic' || b.type === 'homura_fireball') ? '#f59e0b' : (b.type === 'kohaku_spear' ? '#34d399' : (b.type === 'summon_salvo' ? '#6ee7b7' : (b.isXinglanSword ? '#60a5fa' : (b.type === 'reload_strike' ? '#38bdf8' : (b.type === 'radial' ? '#c084fc' : (b.type === 'drone' || b.type === 'turret' ? '#38bdf8' : '#ffffff'))))))));
                     let isCrit = Boolean(b.isCrit);
                     let effectiveBulletDmg = b.damage;
                     // 绯焰小技能【炽球巡猎】与元素秘术【元素法球】：多枚命中同一目标时后续伤害依次衰减20%（最低保留40%）
@@ -37571,7 +38415,7 @@
                         applyKohakuWindowLifesteal(actualDealtDmg || effectiveBulletDmg, isCrit, stats);
                         applyNormalBulletOnHitEffects(z, true, 1, null);
                         hazardZones.push({ type: 'kohaku_spear_hit_fx', x: z.x, y: z.y, angle: ang, isCrit, timer: 0, duration: 0.22, radius: 24 });
-                    } else if (b.type !== 'homura_fireball' && b.type !== 'elem_orb') {
+                    } else if (b.type !== 'homura_fireball' && b.type !== 'elem_orb' && b.type !== 'boss_seraphim_bolt') {
                         applyRangedBulletLifestealOnHit(b, actualDealtDmg || effectiveBulletDmg);
                     }
                     if (b.isSummonDamage || b.type === 'drone' || b.type === 'turret' || b.type === 'summon_salvo') {
@@ -37597,6 +38441,11 @@
                         spawnPixelParticles(b.x, b.y, hitCol, 7, 115, 3.0, 0.22);
                         spawnPixelParticles(b.x, b.y, '#ffffff', 4, 85, 2.2, 0.16);
                         hazardZones.push({ type: 'explosion_ring_fx', x: b.x, y: b.y, radius: 22, timer: 0, duration: 0.18, color: hitCol });
+                    } else if (b.type === 'boss_seraphim_bolt') {
+                        const hitCol = b.colorMode === 'cyan' ? '#38bdf8' : '#c084fc';
+                        spawnPixelParticles(b.x, b.y, hitCol, 6, 110, 2.8, 0.20);
+                        spawnPixelParticles(b.x, b.y, '#ffffff', 4, 80, 2.0, 0.15);
+                        hazardZones.push({ type: 'explosion_ring_fx', x: b.x, y: b.y, radius: 20, timer: 0, duration: 0.16, color: hitCol });
                     } else if (b.type === 'homura_phoenix_basic') {
                         if (sfx && typeof sfx.homuraFlameHit === 'function') sfx.homuraFlameHit('phoenix', isCrit);
                         spawnPixelParticles(z.x, z.y, isCrit ? '#fbbf24' : '#d97706', isCrit ? 10 : 7, 135, 3.2, 0.24);
@@ -37639,6 +38488,9 @@
                         break;
                     }
                 }
+                }
+                }
+            }
             }
             if (removed) continue;
         }
@@ -37989,6 +38841,87 @@
                 if (!hz.persistent && typeof hz.duration === 'number' && hz.timer >= hz.duration) {
                     hazardZones.splice(i, 1);
                 }
+                continue;
+            }
+            if (hz.type === 'boss_frost_field') {
+                for (let j = 0; j < zombies.length; j++) {
+                    const z = zombies[j];
+                    if (isEnemyTargetable(z) && Math.hypot(z.x - hz.x, z.y - hz.y) <= hz.radius + (z.radius || 14)) {
+                        z.bossFrostSlowTimer = Math.max(z.bossFrostSlowTimer || 0, 0.20);
+                    }
+                }
+                if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
+                continue;
+            }
+            if (hz.type === 'boss_flame_trail') {
+                const snap = zombies.slice();
+                for (let j = 0; j < snap.length; j++) {
+                    const z = snap[j];
+                    if (!isEnemyTargetable(z)) continue;
+                    if (Math.hypot(z.x - hz.x, z.y - hz.y) <= hz.radius + (z.radius || 14)) {
+                        const lastHit = (hz.sharedHitTimes && hz.sharedHitTimes[z.uid]) || -10;
+                        if (globalTime - lastHit >= 1.0) {
+                            if (hz.sharedHitTimes) hz.sharedHitTimes[z.uid] = globalTime;
+                            damageZombie(z, hz.damagePerSec || 10, 0, 0, '#fb923c', false);
+                            if (z.hp > 0) applyBurnMarkStack(z, 1, true, false, false);
+                        }
+                    }
+                }
+                if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
+                continue;
+            }
+            if (hz.type === 'boss_seraphim_wing_fx') {
+                if (player && player.hp > 0) {
+                    const sideSign = hz.side || -1;
+                    hz.x = player.x + sideSign * 24;
+                    hz.y = player.y - 22 + Math.sin(globalTime * 11 + sideSign) * 2.5;
+                    const totalShots = hz.totalShots || 2;
+                    while ((hz.shotsFired || 0) < totalShots && hz.timer >= 0.05 + (hz.shotsFired || 0) * 0.12) {
+                        const sIdx = hz.shotsFired || 0;
+                        hz.shotsFired = sIdx + 1;
+                        let tgt = hz.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === hz.targetUid) : null;
+                        if (!tgt) {
+                            let bestD = 650;
+                            for (let k = 0; k < zombies.length; k++) {
+                                const zk = zombies[k];
+                                if (isEnemyTargetable(zk)) {
+                                    const dk = Math.hypot(zk.x - hz.x, zk.y - hz.y);
+                                    if (dk < bestD) { bestD = dk; tgt = zk; }
+                                }
+                            }
+                            hz.targetUid = tgt ? tgt.uid : null;
+                        }
+                        const baseAng = tgt ? Math.atan2(tgt.y - hz.y, tgt.x - hz.x) : (player.aimAngle || 0);
+                        const spread = (sIdx === 0 ? -0.10 : 0.10) + sideSign * 0.14;
+                        const ang = baseAng + spread;
+                        const spd = 780;
+                        bullets.push({
+                            type: 'boss_seraphim_bolt',
+                            colorMode: hz.colorMode || 'cyan',
+                            x: hz.x,
+                            y: hz.y,
+                            vx: Math.cos(ang) * spd,
+                            vy: Math.sin(ang) * spd,
+                            speed: spd,
+                            radius: 4.5,
+                            damage: hz.dmgPerBolt || 10,
+                            isCrit: false,
+                            knockback: 20,
+                            pierce: 1,
+                            life: 1.55,
+                            targetUid: tgt ? tgt.uid : null,
+                            hitIds: new Set(),
+                            trail: [{ x: hz.x, y: hz.y }]
+                        });
+                        spawnPixelParticles(hz.x, hz.y, hz.colorMode === 'cyan' ? '#38bdf8' : '#c084fc', 3, 75, 2.0, 0.12);
+                        sfx.playTone({ type: 'triangle', freq: hz.colorMode === 'cyan' ? 960 : 820, endFreq: hz.colorMode === 'cyan' ? 1480 : 1280, duration: 0.055, gain: 0.028 });
+                    }
+                }
+                if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
+                continue;
+            }
+            if (hz.type === 'boss_doom_quake_fx' || hz.type === 'boss_void_shield_fx' || hz.type === 'boss_loot_drop_fx') {
+                if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
                 continue;
             }
             if (hz.type === 'boss_hollow_fire_ring') {
@@ -39113,7 +40046,7 @@
                     if (dropXpCount > 0 && waveState.mode !== 'boss_rush') {
                         for (let gIdx = 0; gIdx < dropXpCount; gIdx++) {
                             const ang = Math.random() * Math.PI * 2, dist = Math.random() * 42;
-                            xpGems.push({ x: clampVal(hz.x + Math.cos(ang) * dist, -HALF_MAP + 25, HALF_MAP - 25), y: clampVal(hz.y + Math.sin(ang) * dist, -HALF_MAP + 25, HALF_MAP - 25), value: 1, radius: 4, forceMagnet: false });
+                            spawnXpGemMerged(hz.x + Math.cos(ang) * dist, hz.y + Math.sin(ang) * dist, 1);
                         }
                     }
                     const shouldAdvanceBossRush = Boolean(hz.triggerBossRushAdvance);
@@ -39251,6 +40184,7 @@
             if ((z.smokeSlowTimer || 0) > 0) z.smokeSlowTimer = Math.max(0, z.smokeSlowTimer - dt);
             if ((z.smokeVulnTimer || 0) > 0) z.smokeVulnTimer = Math.max(0, z.smokeVulnTimer - dt);
             if ((z.grenadeFireSlowTimer || 0) > 0) z.grenadeFireSlowTimer = Math.max(0, z.grenadeFireSlowTimer - dt);
+            if ((z.bossFrostSlowTimer || 0) > 0) z.bossFrostSlowTimer = Math.max(0, z.bossFrostSlowTimer - dt);
             if (z.inHomuraFlameTrail) {
                 z.inHomuraFlameTrail = false;
                 z.homuraTrailTick = (z.homuraTrailTick || 0) + dt;
@@ -39724,7 +40658,8 @@
             const lingxiSlow = (z.slowTimer || 0) > 0 ? (z.slowMult || 0.50) : 1.0;
             const smokeSlow = (z.smokeSlowTimer || 0) > 0 ? 0.75 : 1.0;
             const frostSlow = (z.frostSlowTimer || 0) > 0 ? Math.max(0.25, 1 - (z.frostSlowPct || 0.19)) : 1.0;
-            const slowMult = Math.min(lingxiSlow, smokeSlow, frostSlow, (z.grenadeFireSlowTimer || 0) > 0 ? 0.5 : 1.0, inYomiUltSlow ? Math.max(0.15, 1 - (stats.ymUltSlowPct || 0.20)) : 1.0);
+            const bossFrostSlow = (z.bossFrostSlowTimer || 0) > 0 ? 0.70 : 1.0;
+            const slowMult = Math.min(lingxiSlow, smokeSlow, frostSlow, bossFrostSlow, (z.grenadeFireSlowTimer || 0) > 0 ? 0.5 : 1.0, inYomiUltSlow ? Math.max(0.15, 1 - (stats.ymUltSlowPct || 0.20)) : 1.0);
             // 降低移速加成（预警期间 +8%，出刀期间 +14%），确保玩家反应及时可脱离三把实体长刃的攻击距离
             const triSpeedMult = isTriBladeUnsheathed ? 1.14 : (isTriBladeActive ? 1.08 : 1.0);
             const zEffSpeed = isRooted ? 0 : (z.speed * slowMult * triSpeedMult);
@@ -39814,36 +40749,65 @@
             }
         }
 
+        const pickupR = stats.pickupRadius;
+        const pickupR2 = pickupR * pickupR;
         for (let i = xpGems.length - 1; i >= 0; i--) {
-            const g = xpGems[i], d = Math.hypot(player.x - g.x, player.y - g.y);
-            if (g.forceMagnet || d <= stats.pickupRadius) {
-                const pullSpd = g.forceMagnet ? 760 : 420, ang = Math.atan2(player.y - g.y, player.x - g.x);
-                g.x += Math.cos(ang) * pullSpd * dt; g.y += Math.sin(ang) * pullSpd * dt;
-                if (d <= player.radius + g.radius + 10) { addPlayerXp(g.value); xpGems.splice(i, 1); }
+            const g = xpGems[i];
+            const dx = player.x - g.x, dy = player.y - g.y;
+            const dSq = dx * dx + dy * dy;
+            if (g.forceMagnet || dSq <= pickupR2) {
+                const d = Math.sqrt(dSq);
+                const pullSpd = g.forceMagnet ? 760 : 420;
+                if (d > 0.001) {
+                    const step = (pullSpd * dt) / d;
+                    g.x += dx * step; g.y += dy * step;
+                }
+                if (d <= player.radius + g.radius + 10) {
+                    addPlayerXp(g.value);
+                    const lastIdx = xpGems.length - 1;
+                    if (i !== lastIdx) xpGems[i] = xpGems[lastIdx];
+                    xpGems.pop();
+                }
             }
         }
         for (let i = goldCoins.length - 1; i >= 0; i--) {
-            const c = goldCoins[i], d = Math.hypot(player.x - c.x, player.y - c.y);
-            if (c.forceMagnet || d <= stats.pickupRadius) {
-                const pullSpd = c.forceMagnet ? 780 : 440, ang = Math.atan2(player.y - c.y, player.x - c.x);
-                c.x += Math.cos(ang) * pullSpd * dt; c.y += Math.sin(ang) * pullSpd * dt;
+            const c = goldCoins[i];
+            const dx = player.x - c.x, dy = player.y - c.y;
+            const dSq = dx * dx + dy * dy;
+            if (c.forceMagnet || dSq <= pickupR2) {
+                const d = Math.sqrt(dSq);
+                const pullSpd = c.forceMagnet ? 780 : 440;
+                if (d > 0.001) {
+                    const step = (pullSpd * dt) / d;
+                    c.x += dx * step; c.y += dy * step;
+                }
                 if (d <= player.radius + c.radius + 10) {
                     player.gold = Math.min(99999, Math.floor((player.gold || 0) + (c.value || 1)));
                     sfx.pickupXp();
                     spawnFloatingText(player.x, player.y - 30, `+${c.value}G`, '#facc15', 11, -36);
-                    goldCoins.splice(i, 1);
+                    const lastIdx = goldCoins.length - 1;
+                    if (i !== lastIdx) goldCoins[i] = goldCoins[lastIdx];
+                    goldCoins.pop();
                 }
             }
         }
         for (let i = shellCasings.length - 1; i >= 0; i--) {
             const sc = shellCasings[i];
             sc.x += sc.vx * dt; sc.y += sc.vy * dt; sc.vx *= 0.92; sc.vy *= 0.92; sc.life -= dt;
-            if (sc.life <= 0) shellCasings.splice(i, 1);
+            if (sc.life <= 0) {
+                const lastIdx = shellCasings.length - 1;
+                if (i !== lastIdx) shellCasings[i] = shellCasings[lastIdx];
+                shellCasings.pop();
+            }
         }
         for (let i = particles.length - 1; i >= 0; i--) {
             const pt = particles[i];
             pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
-            if (pt.life <= 0) particles.splice(i, 1);
+            if (pt.life <= 0) {
+                const lastIdx = particles.length - 1;
+                if (i !== lastIdx) particles[i] = particles[lastIdx];
+                particles.pop();
+            }
         }
         for (let i = floatingTexts.length - 1; i >= 0; i--) {
             const ft = floatingTexts[i];
@@ -39886,7 +40850,11 @@
 
         updateHUD(false);
         if (waveState.mode === 'training') updateTrainingDpsHud(false);
-        drawRadarMinimap();
+        minimapRedrawAccum += dt;
+        if (minimapRedrawAccum >= 0.066) {
+            minimapRedrawAccum = 0;
+            drawRadarMinimap();
+        }
     }
 
     function renderGame() {
@@ -39917,6 +40885,7 @@
         const punchY = (gameSettings.shake && !isEditPreview && !isTavernStaticCam) ? camPunchY : 0;
         const centerPx = isEditPreview ? 0 : player.x, centerPy = isEditPreview ? 0 : player.y;
         const camX = centerPx - viewW * 0.5 + shakeX + punchX, camY = centerPy - viewH * 0.5 + shakeY + punchY;
+        const vLeft = camX, vRight = camX + viewW, vTop = camY, vBottom = camY + viewH;
         _worldDomLabels.length = 0;
         _renderViewCtx.camX = camX;
         _renderViewCtx.camY = camY;
@@ -40342,6 +41311,92 @@
                 ctx.globalAlpha = Math.max(0, 1 - sparkPhase);
                 ctx.fillStyle = '#fef08a';
                 ctx.fillRect(spX - 1.5, spY - 1.5, 3, 3);
+                ctx.restore();
+            } else if (hz.type === 'boss_frost_field') {
+                // 首领2专属【极寒冰脉拳】：冰拳式纯圆形极寒冰域力场（瞬发寒冰冲击环 + 圆形冻土冰裂纹 + 清晰圆形减速边界）
+                ctx.save();
+                const rem = Math.max(0, hz.duration - hz.timer);
+                const appear = clampVal(hz.timer / 0.12, 0, 1);
+                const fade = rem < 0.35 ? clampVal(rem / 0.35, 0, 1) : 1.0;
+                const baseR = hz.radius || 92;
+                const r = baseR * (0.62 + 0.38 * appear);
+                ctx.globalAlpha = fade;
+                // 圆形寒冰冻土底垫（双层冰层）
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.28)';
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.20)';
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r * 0.68, 0, Math.PI * 2); ctx.fill();
+                // 中心冰核与8道辐射冰裂纹（纯圆范围贴合判定）
+                ctx.strokeStyle = 'rgba(224, 242, 254, 0.58)';
+                ctx.lineWidth = 1.3;
+                for (let k = 0; k < 8; k++) {
+                    const ang = (k * Math.PI) / 4 + 0.18;
+                    const midR = r * 0.54;
+                    const endR = r * 0.94;
+                    const bend = (k % 2 === 0 ? 0.11 : -0.11);
+                    ctx.beginPath();
+                    ctx.moveTo(hz.x + Math.cos(ang) * (r * 0.14), hz.y + Math.sin(ang) * (r * 0.14));
+                    ctx.lineTo(hz.x + Math.cos(ang + bend) * midR, hz.y + Math.sin(ang + bend) * midR);
+                    ctx.lineTo(hz.x + Math.cos(ang) * endR, hz.y + Math.sin(ang) * endR);
+                    ctx.stroke();
+                }
+                // 纯圆形高对比霜环外框 + 旋转霜雾虚线环
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.92)';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = 'rgba(224, 242, 254, 0.68)';
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([6, 5]);
+                ctx.lineDashOffset = -globalTime * 20;
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r * 0.86, 0, Math.PI * 2); ctx.stroke();
+                ctx.setLineDash([]);
+                // 瞬发圆形扩散冰爆冲击环（前 0.24 秒）
+                if (hz.timer < 0.24) {
+                    const shockP = clampVal(hz.timer / 0.24, 0, 1);
+                    ctx.save();
+                    ctx.globalAlpha = fade * (1 - shockP) * 0.9;
+                    ctx.strokeStyle = '#e0f2fe';
+                    ctx.lineWidth = 3.2 * (1 - shockP * 0.55);
+                    ctx.beginPath(); ctx.arc(hz.x, hz.y, baseR * (0.28 + 0.82 * shockP), 0, Math.PI * 2); ctx.stroke();
+                    ctx.restore();
+                }
+                // 环绕像素冰晶微粒
+                for (let k = 0; k < 6; k++) {
+                    const ang = globalTime * 1.0 + (k * Math.PI) / 3;
+                    const px = hz.x + Math.cos(ang) * r * 0.70;
+                    const py = hz.y + Math.sin(ang) * r * 0.70;
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+                }
+                ctx.restore();
+            } else if (hz.type === 'boss_flame_trail') {
+                // 首领3专属【烬火踏炎履】：闪避残焰路径（红橙像素火舌 + 灼烧余烬）
+                ctx.save();
+                const rem = Math.max(0, hz.duration - hz.timer);
+                if (rem < 0.45) ctx.globalAlpha = clampVal(rem / 0.45, 0, 1);
+                const r = hz.radius || 45;
+                const seed = hz.seed || (hz.x * 0.11 + hz.y * 0.19);
+                ctx.fillStyle = 'rgba(153, 27, 27, 0.36)';
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.30)';
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r * 0.72, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(251, 146, 60, 0.80)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r, 0, Math.PI * 2); ctx.stroke();
+                for (let tIdx = 0; tIdx < 5; tIdx++) {
+                    const ang = seed + tIdx * ((Math.PI * 2) / 5);
+                    const dist = tIdx === 0 ? 0 : r * 0.48;
+                    const tx = hz.x + Math.cos(ang) * dist;
+                    const ty = hz.y + Math.sin(ang) * dist;
+                    const wave = Math.sin(globalTime * 14 + seed + tIdx * 1.9);
+                    const h = 8 + (tIdx === 0 ? 4 : 0) + wave * 3.0;
+                    ctx.fillStyle = '#dc2626';
+                    ctx.fillRect(tx - 4, ty - h, 8, h + 2);
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillRect(tx - 2.5, ty - h * 0.76, 5, h * 0.76 + 1);
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(tx - 1.2, ty - h * 0.44, 2.4, h * 0.44);
+                }
                 ctx.restore();
             } else if (hz.type === 'kuroha_smoke_zone') {
                 // 玄羽【战术烟雾弹 · 纯正街机像素风】：阶梯像素体积烟幕（像素阴影云垫 + 28团三阶像素烟云 + 像素升腾烟粒 + 像素虚线边界与倒计时环 + 中心像素烟雾罐）
@@ -42668,6 +43723,116 @@
                     ctx.restore();
                 }
                 ctx.restore();
+            } else if (hz.type === 'boss_doom_quake_fx') {
+                // 首领1专属【末日余震核】：余震震爆扩散波 + 辐射熔岩地裂
+                ctx.save();
+                const alpha = Math.max(0, 1 - progress);
+                const r = (hz.radius || 160) * (0.28 + 0.72 * Math.min(1, progress * 1.35));
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = 'rgba(220, 38, 38, 0.24)';
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 4.2 * alpha + 1.2;
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2.0 * alpha + 0.8;
+                ctx.beginPath(); ctx.arc(hz.x, hz.y, r * 0.74, 0, Math.PI * 2); ctx.stroke();
+                // 8向熔岩裂纹
+                ctx.strokeStyle = '#fca5a5';
+                ctx.lineWidth = 2.2;
+                for (let k = 0; k < 8; k++) {
+                    const ang = (k * Math.PI) / 4 + 0.2;
+                    const len = r * (0.72 + (k % 2) * 0.22);
+                    ctx.beginPath();
+                    ctx.moveTo(hz.x + Math.cos(ang) * 18, hz.y + Math.sin(ang) * 18);
+                    ctx.lineTo(hz.x + Math.cos(ang + 0.08) * (len * 0.56), hz.y + Math.sin(ang + 0.08) * (len * 0.56));
+                    ctx.lineTo(hz.x + Math.cos(ang) * len, hz.y + Math.sin(ang) * len);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            } else if (hz.type === 'boss_void_shield_fx') {
+                // 首领4专属【虚空冥骨匣】：濒危冥骨护盾展开特效
+                ctx.save();
+                const cx = player ? player.x : hz.x, cy = player ? player.y : hz.y;
+                const alpha = Math.max(0, 1 - progress);
+                const r = (hz.radius || 46) * (0.55 + 0.55 * progress);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = 'rgba(168, 85, 247, 0.24)';
+                ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#c084fc';
+                ctx.lineWidth = 3.0;
+                ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = '#f87171';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.arc(cx, cy, r * 0.76, 0, Math.PI * 2); ctx.stroke();
+                for (let k = 0; k < 6; k++) {
+                    const ang = progress * 2.2 + (k * Math.PI) / 3;
+                    ctx.fillStyle = '#f3e8ff';
+                    ctx.fillRect(cx + Math.cos(ang) * r - 2.5, cy + Math.sin(ang) * r - 2.5, 5, 5);
+                }
+                ctx.restore();
+            } else if (hz.type === 'boss_seraphim_wing_fx') {
+                // 首领5专属【炽羽浮游翼】：青/紫机械天使浮游翼悬停伴随
+                ctx.save();
+                const fadeIn = clampVal(hz.timer / 0.08, 0, 1);
+                const fadeOut = clampVal((hz.duration - hz.timer) / 0.18, 0, 1);
+                ctx.globalAlpha = Math.min(fadeIn, fadeOut);
+                const isCyan = hz.colorMode === 'cyan';
+                const primary = isCyan ? '#38bdf8' : '#c084fc';
+                const glow = isCyan ? 'rgba(56, 189, 248, 0.34)' : 'rgba(192, 132, 252, 0.34)';
+                const core = isCyan ? '#e0f2fe' : '#f3e8ff';
+                ctx.translate(hz.x, hz.y);
+                if ((hz.side || -1) > 0) ctx.scale(-1, 1);
+                ctx.fillStyle = glow;
+                ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+                // 像素浮游翼羽刃轮廓
+                ctx.fillStyle = '#090d16';
+                ctx.beginPath();
+                ctx.moveTo(-12, -10); ctx.lineTo(10, -4); ctx.lineTo(13, 0);
+                ctx.lineTo(8, 5); ctx.lineTo(-10, 10); ctx.lineTo(-6, 0);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = primary;
+                ctx.fillRect(-9, -7, 15, 4);
+                ctx.fillRect(-7, -2, 17, 4);
+                ctx.fillRect(-8, 3, 13, 4);
+                ctx.fillStyle = core;
+                ctx.fillRect(-3, -2, 10, 3);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(3, -1, 4, 2);
+                ctx.restore();
+            } else if (hz.type === 'boss_loot_drop_fx') {
+                // 首领战利品箱掉落：绯红金光柱 + 弹跳像素首领宝箱
+                ctx.save();
+                const rem = Math.max(0, hz.duration - hz.timer);
+                const fade = rem < 0.30 ? clampVal(rem / 0.30, 0, 1) : 1.0;
+                const hop = Math.abs(Math.sin(Math.min(1, hz.timer / 0.65) * Math.PI * 2)) * Math.max(0, 1 - hz.timer / 0.70) * 18;
+                ctx.globalAlpha = fade;
+                // 绯红光柱
+                const beamW = 24 * (1 - progress * 0.35);
+                const grad = ctx.createLinearGradient(hz.x, hz.y - 110, hz.x, hz.y + 8);
+                grad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+                grad.addColorStop(0.6, 'rgba(239, 68, 68, 0.42)');
+                grad.addColorStop(1, 'rgba(250, 204, 21, 0.55)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(hz.x - beamW * 0.5, hz.y - 110, beamW, 118);
+                // 地面光环
+                ctx.strokeStyle = '#f87171';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.ellipse(hz.x, hz.y + 6, 22 + progress * 14, 9 + progress * 5, 0, 0, Math.PI * 2); ctx.stroke();
+                // 像素首领战利品箱
+                const cy = hz.y - 6 - hop;
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(hz.x - 13, cy - 10, 26, 20);
+                ctx.fillStyle = '#991b1b';
+                ctx.fillRect(hz.x - 11, cy - 8, 22, 16);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(hz.x - 11, cy - 8, 22, 6);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(hz.x - 11, cy - 2, 22, 3);
+                ctx.fillRect(hz.x - 3, cy - 4, 6, 7);
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(hz.x - 1.5, cy - 2.5, 3, 3);
+                ctx.restore();
             } else if (hz.type === 'pacemaker_pulse_fx') {
                 // 应急起搏器：翠绿心电图折线脉冲波 + 医疗十字光环
                 ctx.save();
@@ -44799,18 +45964,29 @@
 
         for (let i = 0; i < xpGems.length; i++) {
             const g = xpGems[i];
-            ctx.fillStyle = '#0284c7'; ctx.fillRect(g.x - 3, g.y - 3, 6, 6);
-            ctx.fillStyle = '#38bdf8'; ctx.fillRect(g.x - 2, g.y - 2, 4, 4);
-            ctx.fillStyle = '#e0f2fe'; ctx.fillRect(g.x - 1.5, g.y - 1.5, 2, 2);
+            if (g.x < vLeft - 18 || g.x > vRight + 18 || g.y < vTop - 18 || g.y > vBottom + 18) continue;
+            if ((g.value || 1) >= 4) {
+                const isBig = g.value >= 10;
+                const r = isBig ? 5 : 4;
+                ctx.fillStyle = isBig ? '#0f766e' : '#0369a1'; ctx.fillRect(g.x - r, g.y - r, r * 2, r * 2);
+                ctx.fillStyle = isBig ? '#2dd4bf' : '#38bdf8'; ctx.fillRect(g.x - (r - 1), g.y - (r - 1), (r - 1) * 2, (r - 1) * 2);
+                ctx.fillStyle = isBig ? '#fef08a' : '#e0f2fe'; ctx.fillRect(g.x - 1.5, g.y - 1.5, 3, 3);
+            } else {
+                ctx.fillStyle = '#0284c7'; ctx.fillRect(g.x - 3, g.y - 3, 6, 6);
+                ctx.fillStyle = '#38bdf8'; ctx.fillRect(g.x - 2, g.y - 2, 4, 4);
+                ctx.fillStyle = '#e0f2fe'; ctx.fillRect(g.x - 1.5, g.y - 1.5, 2, 2);
+            }
         }
         for (let i = 0; i < goldCoins.length; i++) {
             const c = goldCoins[i];
+            if (c.x < vLeft - 18 || c.x > vRight + 18 || c.y < vTop - 18 || c.y > vBottom + 18) continue;
             ctx.fillStyle = '#ca8a04'; ctx.fillRect(c.x - 4, c.y - 4, 8, 8);
             ctx.fillStyle = '#facc15'; ctx.fillRect(c.x - 3, c.y - 3, 6, 6);
             ctx.fillStyle = '#fef08a'; ctx.fillRect(c.x - 1.5, c.y - 2, 2, 3);
         }
         for (let i = 0; i < shellCasings.length; i++) {
             const sc = shellCasings[i];
+            if (sc.x < vLeft - 18 || sc.x > vRight + 18 || sc.y < vTop - 18 || sc.y > vBottom + 18) continue;
             if (sc.isSniperShell) {
                 // 凌汐重型 .50 BMG 黄铜蓝颈狙击退壳弹壳
                 ctx.fillStyle = '#090d16';
@@ -44882,6 +46058,8 @@
         for (let i = 0; i < zombies.length; i++) {
             const z = zombies[i];
             if (z.hp <= 0 || z.isHidden) continue;
+            const zPad = z.isBoss ? 150 : 76;
+            if (z.x < vLeft - zPad || z.x > vRight + zPad || z.y < vTop - zPad || z.y > vBottom + zPad) continue;
             renderQueue.push({ kind: 'zombie', sortY: z.y + z.radius, z });
         }
         if (player.heroId === 'kohaku' && player.kohakuWolf && (player.kohakuMountTimer || 0) <= 0) {
@@ -44892,7 +46070,9 @@
 
         const heroSprArr = player.heroId === 'aurelia' ? SPRITES.aurelia : (player.heroId === 'homura' ? SPRITES.homura : (player.heroId === 'kohaku' ? ((player.kohakuMountTimer || 0) > 0 ? SPRITES.kohakuMount : SPRITES.kohaku) : (player.heroId === 'kuroha' ? SPRITES.kuroha : (player.heroId === 'lingxi' ? SPRITES.lingxi : (player.heroId === 'xinglan' ? SPRITES.xinglan : (player.heroId === 'yomi' ? SPRITES.yomi : (isSakura ? SPRITES.sakura : (isChinatsu ? SPRITES.chinatsu : SPRITES.rinne))))))));
         for (let i = 0; i < dodgeAfterimages.length; i++) {
-            const img = dodgeAfterimages[i], spr = img.heroId === 'seraphim_p2' ? (SPRITES.seraphim_boss_p2 && SPRITES.seraphim_boss_p2[0] || heroSprArr[0]) : heroSprArr[(img.frame || 0) % 2];
+            const img = dodgeAfterimages[i];
+            if (img.x < vLeft - 80 || img.x > vRight + 80 || img.y < vTop - 80 || img.y > vBottom + 80) continue;
+            const spr = img.heroId === 'seraphim_p2' ? (SPRITES.seraphim_boss_p2 && SPRITES.seraphim_boss_p2[0] || heroSprArr[0]) : heroSprArr[(img.frame || 0) % 2];
             ctx.save();
             const ratio = Math.max(0, img.life / img.maxLife);
             ctx.globalAlpha = img.isPhantomClone ? Math.min(0.92, ratio * 0.90) : ratio * 0.48;
@@ -47025,6 +48205,41 @@
                         }
                         ctx.restore();
                     }
+                    if ((player.bossDoomWindupTimer || 0) > 0) {
+                        ctx.save();
+                        const frac = clampVal(1 - (player.bossDoomWindupTimer / 2.5), 0, 1);
+                        const quakeR = 160;
+                        // 160px 余震爆发外圈虚线预览 + 蓄能扩散内圈
+                        ctx.strokeStyle = `rgba(239, 68, 68, ${(0.28 + frac * 0.42).toFixed(2)})`;
+                        ctx.lineWidth = 1.8;
+                        ctx.setLineDash([8, 6]);
+                        ctx.lineDashOffset = -globalTime * 28;
+                        ctx.beginPath(); ctx.arc(player.x, player.y, quakeR, 0, Math.PI * 2); ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.fillStyle = `rgba(220, 38, 38, ${(0.06 + frac * 0.10).toFixed(2)})`;
+                        ctx.beginPath(); ctx.arc(player.x, player.y, quakeR * frac, 0, Math.PI * 2); ctx.fill();
+                        // 角色周身抗性岩甲光环（防御+15 期间）
+                        ctx.strokeStyle = '#f87171';
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath(); ctx.arc(player.x, player.y - 2, 22 + Math.sin(globalTime * 14) * 1.5, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * (1 - frac)); ctx.stroke();
+                        ctx.restore();
+                    }
+                    if (player.bossFrostReady && (player.bossFrostReadyTimer || 0) > 0) {
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(125, 211, 252, 0.78)';
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath(); ctx.ellipse(player.x, player.y + 11, 20, 8.5, 0, 0, Math.PI * 2); ctx.stroke();
+                        for (let s = 0; s < 4; s++) {
+                            const ang = globalTime * 4.5 + (s * Math.PI) / 2;
+                            const sx = player.x + Math.cos(ang) * 20;
+                            const sy = player.y - 4 + Math.sin(ang) * 11;
+                            ctx.fillStyle = '#e0f2fe';
+                            ctx.fillRect(sx - 2.2, sy - 2.2, 4.4, 4.4);
+                            ctx.fillStyle = '#38bdf8';
+                            ctx.fillRect(sx - 1.2, sy - 1.2, 2.4, 2.4);
+                        }
+                        ctx.restore();
+                    }
                     if ((player.pacemakerVisualTimer || 0) > 0) {
                         ctx.save();
                         const beat = Math.abs(Math.sin(globalTime * 8));
@@ -48427,6 +49642,7 @@
 
         for (let i = 0; i < bullets.length; i++) {
             const b = bullets[i];
+            if (b.x < vLeft - 120 || b.x > vRight + 120 || b.y < vTop - 120 || b.y > vBottom + 120) continue;
             if (b.type === 'summon_salvo' && Array.isArray(b.trail) && b.trail.length >= 2) {
                 // 协同齐射：高辨识度弧形翡翠灵能彗尾（世界坐标平滑追踪拖带）
                 ctx.save();
@@ -48480,6 +49696,24 @@
                     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
                     ctx.strokeStyle = `rgba(${innerRgb}, ${(0.28 + frac * 0.66).toFixed(2)})`;
                     ctx.lineWidth = 1.0 + frac * 2.6;
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                }
+                ctx.restore();
+            } else if (b.type === 'boss_seraphim_bolt' && Array.isArray(b.trail) && b.trail.length >= 2) {
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                const tr = b.trail;
+                const outerRgb = b.colorMode === 'cyan' ? '56, 189, 248' : '192, 132, 252';
+                const innerRgb = b.colorMode === 'cyan' ? '224, 242, 254' : '243, 232, 255';
+                for (let t = 1; t < tr.length; t++) {
+                    const frac = t / (tr.length - 1);
+                    const p0 = tr[t - 1], p1 = tr[t];
+                    ctx.strokeStyle = `rgba(${outerRgb}, ${(0.18 + frac * 0.60).toFixed(2)})`;
+                    ctx.lineWidth = 0.9 + frac * 2.4;
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                    ctx.strokeStyle = `rgba(${innerRgb}, ${(0.28 + frac * 0.68).toFixed(2)})`;
+                    ctx.lineWidth = 0.5 + frac * 1.1;
                     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
                 }
                 ctx.restore();
@@ -48665,6 +49899,19 @@
                 ctx.beginPath(); ctx.arc(1.2, -0.8, 3.4, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(-1.2, -1.2, 2.8, 2.8);
+            } else if (b.type === 'boss_seraphim_bolt') {
+                // 炽羽浮游翼：细长锋锐的天使光针（窄长梭刃 + 炽白针芯）
+                const isCyan = b.colorMode === 'cyan';
+                ctx.fillStyle = isCyan ? 'rgba(56, 189, 248, 0.30)' : 'rgba(192, 132, 252, 0.30)';
+                ctx.beginPath(); ctx.ellipse(0, 0, 13.5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = isCyan ? '#38bdf8' : '#c084fc';
+                ctx.beginPath();
+                ctx.moveTo(13.5, 0); ctx.lineTo(2.5, -2.2); ctx.lineTo(-11.5, 0); ctx.lineTo(2.5, 2.2);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.moveTo(10.5, 0); ctx.lineTo(1.5, -1.0); ctx.lineTo(-7.5, 0); ctx.lineTo(1.5, 1.0);
+                ctx.closePath(); ctx.fill();
             } else if (b.type === 'kuroha_rocket') {
                 // 玄羽单兵火箭弹（纯正阶梯像素风：阶梯弹头 + 稳定尾翼 + 闪烁像素推进尾焰）
                 const flick = (Math.floor(globalTime * 24) % 2 === 0) ? 4 : 0;
@@ -49011,6 +50258,7 @@
 
         for (let i = 0; i < enemyProjectiles.length; i++) {
             const ep = enemyProjectiles[i];
+            if (ep.x < vLeft - 80 || ep.x > vRight + 80 || ep.y < vTop - 80 || ep.y > vBottom + 80) continue;
             if (ep.kind === 'boss_snowball') {
                 ctx.save();
                 const spd = Math.hypot(ep.vx || 0, ep.vy || 0) || 1;
@@ -49187,6 +50435,7 @@
 
         for (let i = 0; i < particles.length; i++) {
             const pt = particles[i];
+            if (pt.x < vLeft - 20 || pt.x > vRight + 20 || pt.y < vTop - 20 || pt.y > vBottom + 20) continue;
             ctx.fillStyle = pt.color; ctx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
         }
 
@@ -50286,7 +51535,7 @@
             waveTimer: 0, spawnTimer: 0.35, bossSpawned: false, bossKilled: false, bossEnraged: false,
             postBossSpawnedCount: 0, maxPostBossSpawns: 50, waveClearBannerTimer: 0, totalKills: 0, totalTime: 0,
             reviveCount: 0, pendingWaveStartSnapshot: false, pendingBossRushAdvance: false,
-            eliteGlobalCastLock: 0, pendingWaveShop: isBossRush && !isExtremeBossRush, shopRerollCount: 0, shopOffers: [], endlessContinued: false,
+            eliteGlobalCastLock: 0, pendingWaveShop: isBossRush && !isExtremeBossRush, shopRerollCount: 0, shopOffers: [], pendingBossLootChests: [], endlessContinued: false,
             lastCompletedWave: 0, lastCompletedWaveWasBoss: false, tavernCooldownWaves: 0, tavernMissStreak: 0, tavernEvaluatedForWave: 0,
             careerReportedKills: 0, careerReportedBossKills: 0, careerReportedTime: 0, careerBossKillsThisRun: 0, careerW20Recorded: false, careerBossRushClearedRecorded: false
         };
@@ -52898,6 +54147,7 @@
         if (!p.trinkets) p.trinkets = {};
         const isMelee = isCloseRangeHero(p.heroId);
         const candidates = SHOP_TRINKET_POOL.filter(t => {
+            if (t.bossExclusive) return false;
             if (t.rarity !== targetRarity) return false;
             if (t.perWaveContract || TAVERN_DICE_EXCLUDED_TRINKET_IDS.has(t.id)) return false;
             if (t.onlyEndless && waveState && waveState.mode !== 'endless' && waveState.mode !== 'training') return false;
