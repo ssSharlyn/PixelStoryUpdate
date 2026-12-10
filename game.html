@@ -638,7 +638,7 @@
             if (mode === 'big') {
                 if (smallBox) smallBox.style.display = 'none';
                 if (bigM) bigM.style.display = 'flex';
-                if (logEl) logEl.innerText = "【V0.8.0 版本更新】\n· 新增英雄：元素法师「绯焰」与重剑盾卫「晨曦」，同步实装法师/坦克职业战技\n· 新增装备：实装饰品「星露松鼠」「护盾共振核」「异常增幅器」「万象元素核」与主动遗物「巨神血清」，焕新召唤装备";
+                if (logEl) logEl.innerText = "【V0.8.0 版本更新】\n· 新增英雄：元素法师「绯焰」与重剑盾卫「晨曦」，同步实装法师/坦克职业战技\n· 新增饰品：实装首领专属饰品、高风险黑约与「命运三骰」等全新饰品，「蜃影幻镜」调整为史诗品质\n· 优化修复：大幅优化多怪与技能密集场景帧率，修复显示与文本细节问题";
                 if (pWrap) pWrap.style.display = 'none';
                 if (cBtn) {
                     cBtn.disabled = false;
@@ -1901,6 +1901,7 @@
         <div id="shopTavernCurseBanner" class="hidden mt-1.5 px-2.5 py-1 bg-rose-950/90 border border-rose-500/90 text-rose-200 text-[11px] sm:text-xs font-bold flex items-center justify-between gap-2 shrink-0">
             <span>⚠ 左轮枪伤诅咒生效中：下一波开局生命将强制降至 20%，整波禁用血瓶，且前 10 秒全禁疗！</span>
         </div>
+        <div id="shopBlackPactBanner" class="hidden mt-1 px-2.5 py-1 bg-red-950/90 border border-red-400/90 text-rose-200 text-[11px] sm:text-xs font-bold flex items-center justify-between gap-2 shrink-0"></div>
         <div id="shopMirrorPrinterBanner" class="hidden mt-1 px-2.5 py-1 bg-cyan-950/90 border border-cyan-400/90 text-cyan-200 text-[11px] sm:text-xs font-bold flex items-center justify-between gap-2 shrink-0">
             <span>✦ 镜像打印卡生效中：你在黑市购买的下一件饰品将额外获得 1 个（唯一或已满层返还 50% 金币）！</span>
         </div>
@@ -2555,8 +2556,9 @@
                     <ul class="text-xs text-slate-200 space-y-1 list-disc list-inside">
                         <li><b>新增英雄「绯焰」</b>：元素法师，主打炽焰灼烧、火凤贯穿与双凤焚天，同步实装 4 项法师职业战技。</li>
                         <li><b>新增英雄「晨曦」</b>：重剑盾卫，主打光晕巨盾格挡、盾剑切换强化与审判降临，同步实装 4 项坦克职业战技。</li>
-                        <li><b>新增装备</b>：实装饰品「星露松鼠」「护盾共振核」「异常增幅器」「万象元素核」与主动遗物「巨神血清」。</li>
-                        <li><b>装备焕新</b>：召唤装备焕新为「星羽灵雀」「烈焰幼龙」「治愈灵兔」；「瘟疫溶剂」重做为周期传染异常层数。</li>
+                        <li><b>新增饰品与遗物</b>：实装饰品「星露松鼠」「护盾共振核」「异常增幅器」「万象元素核」、首领专属饰品、稀有饰品「命运三骰」「狂潮黑约」「魔神黑约」及主动遗物「巨神血清」。</li>
+                        <li><b>装备焕新与调整</b>：召唤装备焕新为「星羽灵雀」「烈焰幼龙」「治愈灵兔」；「瘟疫溶剂」重做为周期传染异常；「蜃影幻镜」下调为史诗品质并拉长时停回溯观感。</li>
+                        <li><b>性能与体验优化</b>：重构多怪混战与密集技能场景的渲染与运算管线以稳帧降卡，修复经验球颜色及饰品文本着色异常。</li>
                     </ul>
                 </div>
 
@@ -3780,6 +3782,9 @@
                 if (liveDef) {
                     out.trinket = liveDef;
                     out.iconUrl = liveDef.iconUrl || '';
+                    if (out.pactRoll && typeof formatBlackPactOfferDesc === 'function') {
+                        out.desc = formatBlackPactOfferDesc(out.pactRoll);
+                    }
                 }
             }
             return out;
@@ -10501,7 +10506,7 @@
             return '';
         }
         if (id === 'trinket_curio_box') {
-            const distinctCount = Object.keys(tr).filter(k => (tr[k] || 0) > 0 && k !== 'trinket_high_stakes_bet' && k !== 'trinket_field_insurance').length;
+            const distinctCount = Object.keys(tr).filter(k => (tr[k] || 0) > 0 && k !== 'trinket_high_stakes_bet' && k !== 'trinket_field_insurance' && k !== 'trinket_horde_pact' && k !== 'trinket_demon_pact').length;
             const showCount = ownedStacks > 0 ? distinctCount : (distinctCount + 1);
             const showHp = Math.min(15, round1(showCount * 0.5));
             return `（${prefix}最大生命+${fmt1(showHp)}/15）`;
@@ -10553,6 +10558,120 @@
         return '';
     }
 
+    const BLACK_PACT_MOD_CONFIGS = {
+        count_50: {
+            modType: 'count_50',
+            label: '怪物数量+50%',
+            desc: '下波普通与精英怪物数量+50%（刷新节奏同步加快）',
+            pool: [
+                { text: '攻击力+3.2', bonuses: { flatDamage: 3.2 } },
+                { text: '伤害加成+8.5%', bonuses: { dmgBonusPct: 8.5 } },
+                { text: '攻击速度+12%', bonuses: { aspdPct: 12 } },
+                { text: '暴击率+8%', bonuses: { critRatePct: 8 } },
+                { text: '防御+8', bonuses: { defense: 8 } },
+                { text: '最大生命+12', bonuses: { maxHpFlat: 12 } },
+                { text: '技能急速+10', bonuses: { abilityHaste: 10 } }
+            ]
+        },
+        speed_50: {
+            modType: 'speed_50',
+            label: '怪物移速+50%(含首领)',
+            desc: '下波所有怪物（含首领）移动速度+50%',
+            pool: [
+                { text: '攻击力+3.8', bonuses: { flatDamage: 3.8 } },
+                { text: '伤害加成+10%', bonuses: { dmgBonusPct: 10 } },
+                { text: '攻击速度+14%', bonuses: { aspdPct: 14 } },
+                { text: '暴击率+9.5%', bonuses: { critRatePct: 9.5 } },
+                { text: '移动速度+7%', bonuses: { moveSpeedPct: 7 } },
+                { text: '闪避率+4.5%', bonuses: { dodgePct: 4.5 } },
+                { text: '技能急速+12', bonuses: { abilityHaste: 12 } }
+            ]
+        },
+        dmg_50: {
+            modType: 'dmg_50',
+            label: '怪物伤害+50%(含首领)',
+            desc: '下波所有怪物（含首领）造成的伤害+50%',
+            pool: [
+                { text: '攻击力+4.5', bonuses: { flatDamage: 4.5 } },
+                { text: '伤害加成+11.5%', bonuses: { dmgBonusPct: 11.5 } },
+                { text: '暴击率+10.5%', bonuses: { critRatePct: 10.5 } },
+                { text: '暴击效果+24%', bonuses: { critDmgPct: 24 } },
+                { text: '免伤率+8.5%', bonuses: { specialDrPct: 8.5 } },
+                { text: '防御+10', bonuses: { defense: 10 } },
+                { text: '每5秒恢复+3', bonuses: { regenFlat: 3 } }
+            ]
+        },
+        hp_100: {
+            modType: 'hp_100',
+            label: '怪物血量+100%(含首领)',
+            desc: '下波所有怪物（含首领）最大生命+100%',
+            pool: [
+                { text: '攻击力+5.2', bonuses: { flatDamage: 5.2 } },
+                { text: '伤害加成+13.5%', bonuses: { dmgBonusPct: 13.5 } },
+                { text: '攻击速度+16%', bonuses: { aspdPct: 16 } },
+                { text: '最大生命+18', bonuses: { maxHpFlat: 18 } },
+                { text: '防御+11', bonuses: { defense: 11 } },
+                { text: '暴击效果+28%', bonuses: { critDmgPct: 28 } },
+                { text: '攻击力+2，最大生命+8，防御+4，攻击速度+6%', bonuses: { flatDamage: 2, maxHpFlat: 8, defense: 4, aspdPct: 6 } }
+            ]
+        }
+    };
+
+    function rollBlackPactOfferPayload(trinketId) {
+        const isBossRush = Boolean(typeof waveState !== 'undefined' && waveState && waveState.mode === 'boss_rush');
+        let modKey = 'count_50';
+        if (trinketId === 'trinket_horde_pact') {
+            modKey = isBossRush ? 'speed_50' : (Math.random() < 0.5 ? 'count_50' : 'speed_50');
+        } else {
+            modKey = Math.random() < 0.5 ? 'dmg_50' : 'hp_100';
+        }
+        const cfg = BLACK_PACT_MOD_CONFIGS[modKey] || BLACK_PACT_MOD_CONFIGS.count_50;
+        const picked = cfg.pool[Math.floor(Math.random() * cfg.pool.length)] || cfg.pool[0];
+        return {
+            trinketId,
+            modType: cfg.modType,
+            modLabel: cfg.label,
+            modDesc: cfg.desc,
+            rewardText: picked.text,
+            bonuses: Object.assign({}, picked.bonuses)
+        };
+    }
+
+    function formatBlackPactOfferDesc(pactRoll) {
+        if (!pactRoll) return '';
+        return `【同波限1份】【立即】永久获得：${pactRoll.rewardText}；代价：${pactRoll.modDesc}（不可被镜像打印卡复制）。`;
+    }
+
+    function applyBlackPactRewardToPlayer(p, pactRoll) {
+        if (!p || !pactRoll || !pactRoll.bonuses) return;
+        if (!p.statBonuses) p.statBonuses = {};
+        const b = pactRoll.bonuses;
+        for (const k in b) {
+            const v = Number(b[k]) || 0;
+            if (!v) continue;
+            if (k === 'maxHpFlat') {
+                addPlayerMaxHpBonus(p, v);
+            } else {
+                p.statBonuses[k] = round1((p.statBonuses[k] || 0) + v);
+            }
+        }
+        if (!Array.isArray(p.blackPactHistory)) p.blackPactHistory = [];
+        p.blackPactHistory.push({ modLabel: pactRoll.modLabel, rewardText: pactRoll.rewardText });
+    }
+
+    function getActiveWavePactMults() {
+        const pacts = (typeof waveState !== 'undefined' && waveState && waveState.mode !== 'training' && waveState.activeWavePacts)
+            ? waveState.activeWavePacts
+            : null;
+        return {
+            countMult: (pacts && pacts.countMult > 1) ? pacts.countMult : 1,
+            speedMult: (pacts && pacts.speedMult > 1) ? pacts.speedMult : 1,
+            dmgMult: (pacts && pacts.dmgMult > 1) ? pacts.dmgMult : 1,
+            hpMult: (pacts && pacts.hpMult > 1) ? pacts.hpMult : 1,
+            labels: (pacts && Array.isArray(pacts.labels)) ? pacts.labels : []
+        };
+    }
+
     function getTrinketDisplayDesc(t, p, isOwnedView = false) {
         if (!t) return '';
         if (t.id === 'trinket_usury_note') {
@@ -10563,6 +10682,14 @@
             const range = getFieldInsuranceRewardRange(isOwnedView ? p : null);
             return `【同波限1份】下波血量上限固定为50点（取原上限与50的较小值，波后恢复且不影响加成）；存活过本波获得${range.min}~${range.max}G（随波次通胀，不可被镜像打印卡复制）。`;
         }
+        if (t.id === 'trinket_horde_pact' && isOwnedView && p) {
+            const livePact = p.pendingHordePact || p.activeHordePact;
+            if (livePact) return formatBlackPactOfferDesc(livePact);
+        }
+        if (t.id === 'trinket_demon_pact' && isOwnedView && p) {
+            const livePact = p.pendingDemonPact || p.activeDemonPact;
+            if (livePact) return formatBlackPactOfferDesc(livePact);
+        }
         const note = getTrinketDynamicBonusNote(t, p, isOwnedView);
         return note ? `${t.desc}${note}` : t.desc;
     }
@@ -10572,6 +10699,8 @@
     let currentShopRevealMode = 'default';
     let activeAirdropRevealItem = null;
     let activeBossLootItem = null;
+    let activeFateDiceItem = null;
+    let fateDiceRollInterval = null;
     let pendingShopContinuation = null;
 
     function setShopRevealDefaultFooter(btnLabel = '收入行囊') {
@@ -10616,7 +10745,7 @@
             if (!p.trinkets) p.trinkets = {};
             const isMelee = isCloseRangeHero(p.heroId);
             const targetRarity = Math.max(1, rollStatRarityTier(p.level, stats.luck || 0));
-            const excludedConsumables = new Set(['trinket_smuggler_blindbox', 'trinket_mirror_printer', 'trinket_relic_upgrader', 'trinket_high_stakes_bet', 'trinket_field_insurance']);
+            const excludedConsumables = new Set(['trinket_smuggler_blindbox', 'trinket_mirror_printer', 'trinket_relic_upgrader', 'trinket_high_stakes_bet', 'trinket_field_insurance', 'trinket_horde_pact', 'trinket_demon_pact']);
             const baseFilter = (t, minRarity) => {
                 if (t.bossExclusive) return false;
                 if ((t.rarity || 0) < minRarity) return false;
@@ -10894,7 +11023,7 @@
             const stats = getPlayerStats(p, true);
             const isMelee = isCloseRangeHero(p.heroId);
             const targetRarity = rollBossLootBonusRarity(stats.luck || 0);
-            const excludedConsumables = new Set(['trinket_smuggler_blindbox', 'trinket_mirror_printer', 'trinket_relic_upgrader', 'trinket_high_stakes_bet', 'trinket_field_insurance']);
+            const excludedConsumables = new Set(['trinket_smuggler_blindbox', 'trinket_mirror_printer', 'trinket_relic_upgrader', 'trinket_high_stakes_bet', 'trinket_field_insurance', 'trinket_horde_pact', 'trinket_demon_pact']);
             const baseFilter = (t, minRarity) => {
                 if (t.bossExclusive) return false;
                 if ((t.rarity || 0) < minRarity) return false;
@@ -11078,6 +11207,211 @@
         window.hideShopRevealModal(true);
     };
 
+    function drawPixelDieOnCanvas(canvas, faceVal, locked = false) {
+        if (!canvas) return;
+        const ctx2 = canvas.getContext('2d');
+        if (!ctx2) return;
+        const w = canvas.width || 64;
+        const h = canvas.height || 64;
+        ctx2.imageSmoothingEnabled = false;
+        ctx2.clearRect(0, 0, w, h);
+        const u = w / 16;
+        // 外框与像素倒角
+        ctx2.fillStyle = locked ? '#facc15' : '#38bdf8';
+        ctx2.fillRect(u, 0, w - u * 2, h);
+        ctx2.fillRect(0, u, w, h - u * 2);
+        ctx2.fillStyle = '#090d16';
+        ctx2.fillRect(u * 2, u, w - u * 4, h - u * 2);
+        ctx2.fillRect(u, u * 2, w - u * 2, h - u * 4);
+        // 骰面底色与亮暗高光边
+        ctx2.fillStyle = locked ? '#fef9c3' : '#f1f5f9';
+        ctx2.fillRect(u * 2, u * 2, w - u * 4, h - u * 4);
+        ctx2.fillStyle = locked ? '#fde047' : '#cbd5e1';
+        ctx2.fillRect(u * 2, h - u * 3.5, w - u * 4, u * 1.5);
+        ctx2.fillRect(w - u * 3.5, u * 2, u * 1.5, h - u * 4);
+        ctx2.fillStyle = '#ffffff';
+        ctx2.fillRect(u * 2.5, u * 2.5, w - u * 6, u * 1.2);
+        // 像素点数（1、4 为经典红点，其余为深蓝黑点）
+        const pipCoords = {
+            1: [[8, 8]],
+            2: [[5, 5], [11, 11]],
+            3: [[5, 5], [8, 8], [11, 11]],
+            4: [[5, 5], [11, 5], [5, 11], [11, 11]],
+            5: [[5, 5], [11, 5], [8, 8], [5, 11], [11, 11]],
+            6: [[5, 4.5], [11, 4.5], [5, 8], [11, 8], [5, 11.5], [11, 11.5]]
+        };
+        const v = Math.max(1, Math.min(6, Math.floor(faceVal || 1)));
+        const pts = pipCoords[v] || pipCoords[1];
+        const isRed = (v === 1 || v === 4);
+        const pipR = v === 1 ? u * 1.75 : u * 1.2;
+        ctx2.fillStyle = isRed ? '#dc2626' : '#0f172a';
+        for (let i = 0; i < pts.length; i++) {
+            const px = Math.round(pts[i][0] * u - pipR);
+            const py = Math.round(pts[i][1] * u - pipR);
+            const sz = Math.round(pipR * 2);
+            ctx2.fillRect(px, py, sz, sz);
+        }
+    }
+
+    function clearFateDiceTimer() {
+        if (fateDiceRollInterval) {
+            clearInterval(fateDiceRollInterval);
+            fateDiceRollInterval = null;
+        }
+    }
+
+    function settleFateDiceRollNow() {
+        if (!activeFateDiceItem || !player) return;
+        clearFateDiceTimer();
+        const item = activeFateDiceItem;
+        item.lockedCount = 3;
+        for (let i = 0; i < 3; i++) {
+            const cv = document.getElementById(`fateDieCanvas_${i}`);
+            if (cv) drawPixelDieOnCanvas(cv, item.dice[i], true);
+            const numEl = document.getElementById(`fateDieNum_${i}`);
+            if (numEl) {
+                numEl.textContent = String(item.dice[i]);
+                numEl.className = 'text-xs sm:text-sm font-bold font-mono text-yellow-300 mt-1';
+            }
+        }
+        const formulaEl = document.getElementById('fateDiceFormulaText');
+        if (formulaEl) {
+            formulaEl.innerHTML = `<span class="text-sky-300">${item.dice[0]}</span> <span class="text-slate-400">×</span> <span class="text-sky-300">${item.dice[1]}</span> <span class="text-slate-400">×</span> <span class="text-sky-300">${item.dice[2]}</span> <span class="text-slate-400">=</span> <span class="text-yellow-300 text-lg sm:text-2xl font-black">+${item.product}G</span>`;
+        }
+        if (!item.settled) {
+            item.settled = true;
+            player.gold = Math.floor((player.gold || 0) + item.product);
+            triggerMetalDetectorHealOnGold(player, 1);
+            sfx.levelUp();
+            spawnPixelParticles(player.x, player.y - 8, '#facc15', 20, 175, 3.8, 0.38);
+            spawnFloatingText(player.x, player.y - 54, `命运三骰 ${item.dice[0]}×${item.dice[1]}×${item.dice[2]} = +${item.product}G!`, '#fde047', 15, -46);
+            updateHUD(true);
+        }
+        const actionsEl = document.getElementById('shopRevealActions');
+        if (actionsEl) {
+            actionsEl.innerHTML = `<button onclick="window.confirmFateDiceRoll()" class="pixel-play-btn px-5 py-1.5 text-xs sm:text-sm font-bold text-slate-950 cursor-pointer">收下 +${item.product}G · 进入黑市</button>`;
+        }
+    }
+
+    function renderFateDiceRevealModal(rawEntry) {
+        const modal = document.getElementById('shopRevealModal');
+        const box = document.getElementById('shopRevealModalBox');
+        const badgeEl = document.getElementById('shopRevealBadge');
+        const titleEl = document.getElementById('shopRevealTitle');
+        const subEl = document.getElementById('shopRevealSubtitle');
+        const gridEl = document.getElementById('shopRevealCardsGrid');
+        const actionsEl = document.getElementById('shopRevealActions');
+        const closeBtn = document.getElementById('shopRevealCloseBtn');
+        if (!modal || !gridEl || !actionsEl) return;
+
+        clearFateDiceTimer();
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        const d3 = 1 + Math.floor(Math.random() * 6);
+        const product = d1 * d2 * d3;
+        const bossName = (rawEntry && rawEntry.bossName) ? rawEntry.bossName : '首领';
+
+        currentShopRevealMode = 'fate_dice';
+        activeFateDiceItem = { dice: [d1, d2, d3], product, bossName, lockedCount: 0, settled: false, startAt: performance.now() };
+        activeBossLootItem = null;
+        activeAirdropRevealItem = null;
+        if (closeBtn) closeBtn.classList.add('hidden');
+
+        const remainingCount = shopRevealQueue.length;
+        const remainSuffix = remainingCount > 0 ? `（后续还有 ${remainingCount} 份待确认）` : '';
+
+        if (box) box.className = 'pixel-box w-full max-w-xl max-h-[92vh] overflow-y-auto p-3 sm:p-4 border-2 border-sky-400 bg-[#0d111c] space-y-2.5 shadow-[0_0_38px_rgba(56,189,248,0.48)]';
+        if (badgeEl) {
+            badgeEl.className = 'text-[10px] sm:text-xs font-bold text-sky-300 tracking-wide';
+            badgeEl.textContent = `命运三骰 · 首领战后摇奖${remainSuffix}`;
+        }
+        if (titleEl) titleEl.textContent = `击败【${bossName}】命运三骰结算`;
+        if (subEl) {
+            subEl.textContent = '三颗骰子点数相乘即为本次额外金币收益（进入黑市前直接入账）';
+            subEl.classList.remove('hidden');
+        }
+
+        gridEl.className = 'grid grid-cols-1 gap-2';
+        gridEl.innerHTML = `
+            <div class="p-3 sm:p-4 bg-[#0b1324] border-2 border-sky-400/75 flex flex-col items-center justify-center gap-2.5">
+                <div class="flex items-center justify-center gap-2 sm:gap-4">
+                    <div class="flex flex-col items-center">
+                        <canvas id="fateDieCanvas_0" width="64" height="64" class="w-12 h-12 sm:w-16 sm:h-16" style="image-rendering:pixelated;"></canvas>
+                        <div id="fateDieNum_0" class="text-xs sm:text-sm font-bold font-mono text-slate-400 mt-1">?</div>
+                    </div>
+                    <span class="text-lg sm:text-2xl font-black text-sky-300 font-mono -mt-4">×</span>
+                    <div class="flex flex-col items-center">
+                        <canvas id="fateDieCanvas_1" width="64" height="64" class="w-12 h-12 sm:w-16 sm:h-16" style="image-rendering:pixelated;"></canvas>
+                        <div id="fateDieNum_1" class="text-xs sm:text-sm font-bold font-mono text-slate-400 mt-1">?</div>
+                    </div>
+                    <span class="text-lg sm:text-2xl font-black text-sky-300 font-mono -mt-4">×</span>
+                    <div class="flex flex-col items-center">
+                        <canvas id="fateDieCanvas_2" width="64" height="64" class="w-12 h-12 sm:w-16 sm:h-16" style="image-rendering:pixelated;"></canvas>
+                        <div id="fateDieNum_2" class="text-xs sm:text-sm font-bold font-mono text-slate-400 mt-1">?</div>
+                    </div>
+                </div>
+                <div id="fateDiceFormulaText" class="px-3 py-1.5 bg-[#090d16] border border-slate-700 text-sm sm:text-base font-bold font-mono text-slate-200 tracking-wide">
+                    骰子滚动中...
+                </div>
+            </div>`;
+        actionsEl.innerHTML = `<button onclick="window.confirmFateDiceRoll()" class="pixel-btn px-5 py-1.5 text-xs sm:text-sm font-bold text-white cursor-pointer">跳过动画 · 直接开奖</button>`;
+        modal.classList.remove('hidden');
+        resetScrollbarsIn(modal);
+
+        const lockTimes = [500, 940, 1400];
+        let lastLockCount = 0;
+        const tickDice = () => {
+            if (!activeFateDiceItem || currentShopRevealMode !== 'fate_dice') {
+                clearFateDiceTimer();
+                return;
+            }
+            const elapsed = performance.now() - activeFateDiceItem.startAt;
+            let lockedNow = 0;
+            for (let i = 0; i < 3; i++) {
+                if (elapsed >= lockTimes[i]) lockedNow = i + 1;
+            }
+            if (lockedNow > lastLockCount && lockedNow < 3) {
+                sfx.playTone({ type: 'triangle', freq: 620 + lockedNow * 180, endFreq: 880 + lockedNow * 220, duration: 0.08, gain: 0.055 });
+            }
+            lastLockCount = lockedNow;
+            activeFateDiceItem.lockedCount = lockedNow;
+            for (let i = 0; i < 3; i++) {
+                const cv = document.getElementById(`fateDieCanvas_${i}`);
+                const numEl = document.getElementById(`fateDieNum_${i}`);
+                const isLocked = i < lockedNow;
+                const showVal = isLocked ? activeFateDiceItem.dice[i] : (1 + Math.floor(Math.random() * 6));
+                if (cv) drawPixelDieOnCanvas(cv, showVal, isLocked);
+                if (numEl) {
+                    numEl.textContent = isLocked ? String(showVal) : '?';
+                    numEl.className = isLocked ? 'text-xs sm:text-sm font-bold font-mono text-yellow-300 mt-1' : 'text-xs sm:text-sm font-bold font-mono text-slate-400 mt-1';
+                }
+            }
+            const formulaEl = document.getElementById('fateDiceFormulaText');
+            if (formulaEl && lockedNow < 3) {
+                const s0 = lockedNow >= 1 ? `<span class="text-sky-300">${activeFateDiceItem.dice[0]}</span>` : `<span class="text-slate-500">?</span>`;
+                const s1 = lockedNow >= 2 ? `<span class="text-sky-300">${activeFateDiceItem.dice[1]}</span>` : `<span class="text-slate-500">?</span>`;
+                formulaEl.innerHTML = `${s0} <span class="text-slate-400">×</span> ${s1} <span class="text-slate-400">×</span> <span class="text-slate-500">?</span> <span class="text-slate-400">=</span> <span class="text-amber-300">? G</span>`;
+            }
+            if (lockedNow >= 3) {
+                settleFateDiceRollNow();
+            }
+        };
+        tickDice();
+        fateDiceRollInterval = setInterval(tickDice, 55);
+    }
+
+    window.confirmFateDiceRoll = function () {
+        if (currentShopRevealMode !== 'fate_dice' || !activeFateDiceItem) return;
+        if (!activeFateDiceItem.settled) {
+            settleFateDiceRollNow();
+            return;
+        }
+        clearFateDiceTimer();
+        activeFateDiceItem = null;
+        currentShopRevealMode = 'default';
+        window.hideShopRevealModal(true);
+    };
+
     function showNextShopRevealFromQueue() {
         if (shopRevealQueue.length > 0) {
             const nextItem = shopRevealQueue.shift();
@@ -11093,18 +11427,24 @@
                 renderAirdropRewardRevealModal(nextItem.entry);
                 return true;
             }
+            if (nextItem && nextItem.type === 'fate_three_dice') {
+                renderFateDiceRevealModal(nextItem.entry);
+                return true;
+            }
         }
         return false;
     }
 
     window.hideShopRevealModal = function (forceAdvance = false) {
-        if ((currentShopRevealMode === 'airdrop' || currentShopRevealMode === 'boss_loot') && !forceAdvance) return;
+        if ((currentShopRevealMode === 'airdrop' || currentShopRevealMode === 'boss_loot' || currentShopRevealMode === 'fate_dice') && !forceAdvance) return;
+        clearFateDiceTimer();
         const modal = document.getElementById('shopRevealModal');
         if (modal) modal.classList.add('hidden');
         if (showNextShopRevealFromQueue()) return;
         currentShopRevealMode = 'default';
         activeAirdropRevealItem = null;
         activeBossLootItem = null;
+        activeFateDiceItem = null;
         if (pendingShopContinuation === 'wave_shop') {
             pendingShopContinuation = null;
             if (levelUpState.pendingLevels > 0 && player) {
@@ -16257,6 +16597,66 @@
                 p.fieldInsuranceRewardMax = range.max;
             }
         } },
+        { id: 'trinket_fate_three_dice', name: '命运三骰', rarity: 1, baseCost: 28, maxStacks: 1, noMirrorClone: true, iconMatrix: [
+            "..............",
+            "..oooooooooo..",
+            ".oBwwwwwwwwBo.",
+            ".owwRRwwRRwwo.",
+            ".owwRRwwRRwwo.",
+            ".owwwwwwwwwwo.",
+            ".owwwwYYwwwwo.",
+            ".owwwwYYwwwwo.",
+            ".owwwwwwwwwwo.",
+            ".owwBBwwBBwwo.",
+            ".owwBBwwBBwwo.",
+            ".oBssssssssBo.",
+            "..oooooooooo..",
+            ".............."
+        ], desc: '【唯一】每次击败首领后，在选完首领战利品箱、进入黑市商店前掷出3颗六面骰子，立即获得三颗点数相乘数量（1~216）的金币。', onBuy(p) { } },
+        { id: 'trinket_horde_pact', name: '狂潮黑约', rarity: 1, baseCost: 26, maxStacks: 999, perWaveContract: true, noMirrorClone: true, iconMatrix: [
+            "..............",
+            "..oooooooooo..",
+            ".oDRRRRRRRRDo.",
+            ".oRrrrrrrrrRo.",
+            ".oRryyyyyyrRo.",
+            ".oRrDwwwwDrRo.",
+            ".oRrwDDDDwrRo.",
+            ".oRrwDrrDwrRo.",
+            ".oRrDwwwwDrRo.",
+            ".oRryyyyyyrRo.",
+            ".oRrrrrrrrrRo.",
+            ".oDRRRRRRRRDo.",
+            "..oooooooooo..",
+            ".............."
+        ], desc: '【同波限1份】商店刷出时明牌随机生成1条高额永久属性（购买立即生效）；代价为下波怪物数量+50%或怪物移速+50%（含首领，不可被镜像打印卡复制）。', onBuy(p, isRebuild, paidCost, isMirrorClone, offer) {
+            if (!isRebuild) {
+                const roll = (offer && offer.pactRoll) ? offer.pactRoll : rollBlackPactOfferPayload('trinket_horde_pact');
+                applyBlackPactRewardToPlayer(p, roll);
+                p.pendingHordePact = roll;
+            }
+        } },
+        { id: 'trinket_demon_pact', name: '魔神黑约', rarity: 1, baseCost: 30, maxStacks: 999, perWaveContract: true, noMirrorClone: true, iconMatrix: [
+            "..............",
+            ".oo........oo.",
+            "oDRo.oooo.oRDo",
+            ".oDRoPPPPoRDo.",
+            "..oDPrrrrPDo..",
+            "..oPrYYYYrPo..",
+            "..oPrYwwYrPo..",
+            "..oPrYwwYrPo..",
+            "..oPrYYYYrPo..",
+            "..oPrrrrrrPo..",
+            "..oDPPPPPDDo..",
+            "...oooooooo...",
+            "..............",
+            ".............."
+        ], desc: '【同波限1份】商店刷出时明牌随机生成1条顶级永久属性（购买立即生效）；代价为下波怪物伤害+50%（含首领）或怪物血量+100%（含首领，不可被镜像打印卡复制）。', onBuy(p, isRebuild, paidCost, isMirrorClone, offer) {
+            if (!isRebuild) {
+                const roll = (offer && offer.pactRoll) ? offer.pactRoll : rollBlackPactOfferPayload('trinket_demon_pact');
+                applyBlackPactRewardToPlayer(p, roll);
+                p.pendingDemonPact = roll;
+            }
+        } },
         { id: 'trinket_bio_infusion_pump', name: '活体输液泵', rarity: 1, baseCost: 28, maxStacks: 3, iconMatrix: [
             "....oooooo....",
             "...osssssso...",
@@ -17237,9 +17637,25 @@
             "..............",
             ".............."
         ], desc: '幸运+10，收获+11，最大生命-8。', onBuy(p) { p.statBonuses.luck = round1((p.statBonuses.luck || 0) + 10); p.statBonuses.harvest = round1((p.statBonuses.harvest || 0) + 11); addPlayerMaxHpBonus(p, -8); } },
+        { id: 'trinket_chrono_watch', name: '蜃影幻镜', rarity: 2, baseCost: 58, maxStacks: 1, iconMatrix: [
+            ".....oooo.....",
+            "...ooYyyYoo...",
+            "..oYyPPPPyYo..",
+            ".oYpPccwwPpYo.",
+            ".oYpcwPPwcPYo.",
+            "oYypcPwwPcpYYo",
+            "oYypcwccwcpYYo",
+            "oYypcPwwPcpYYo",
+            ".oYpcwPPwcPYo.",
+            ".oYpPwwccPpYo.",
+            "..oYyPPPPyYo..",
+            "...ooYyyYoo...",
+            ".....oYYo.....",
+            "......oo......"
+        ], desc: '伤害加成+5%。【唯一】每波限1次：受到致命伤害时发动幻术时停并扭曲空间，回溯至3秒前的位置与生命护盾状态，清除落点附近弹幕、震退周围敌人并获得1秒无敌。', onBuy(p) { p.statBonuses.dmgBonusPct = round1((p.statBonuses.dmgBonusPct || 0) + 5); } },
 
 
-        // 传说 (Tier 3 · 共 13 件，统一 14×14 像素图标)
+        // 传说 (Tier 3 · 统一 14×14 像素图标)
         { id: 'trinket_blood_chalice', name: '鲜血转化仪', rarity: 3, baseCost: 110, maxStacks: 1, iconMatrix: [
             "....ccwwcc....",
             "..ccbbwwbbcc..",
@@ -17320,22 +17736,6 @@
             "..ooooo.......",
             ".............."
         ], desc: '收获+15。【唯一】每持有16金币，攻击力+1（最高+16）。', onBuy(p) { p.statBonuses.harvest = round1((p.statBonuses.harvest || 0) + 15); } },
-        { id: 'trinket_chrono_watch', name: '蜃影幻镜', rarity: 3, baseCost: 112, maxStacks: 1, iconMatrix: [
-            ".....oooo.....",
-            "...ooYyyYoo...",
-            "..oYyPPPPyYo..",
-            ".oYpPccwwPpYo.",
-            ".oYpcwPPwcPYo.",
-            "oYypcPwwPcpYYo",
-            "oYypcwccwcpYYo",
-            "oYypcPwwPcpYYo",
-            ".oYpcwPPwcPYo.",
-            ".oYpPwwccPpYo.",
-            "..oYyPPPPyYo..",
-            "...ooYyyYoo...",
-            ".....oYYo.....",
-            "......oo......"
-        ], desc: '伤害加成+8%。【唯一】每波限1次：受到致命伤害时发动幻术时停并扭曲空间，回溯至3秒前的位置与生命护盾状态，清除落点附近弹幕、震退周围敌人并获得1秒无敌。', onBuy(p) { p.statBonuses.dmgBonusPct = round1((p.statBonuses.dmgBonusPct || 0) + 8); } },
         { id: 'trinket_titan_heart', name: '泰坦之心', rarity: 3, baseCost: 114, maxStacks: 1, iconMatrix: [
             "..............",
             "..oooo..oooo..",
@@ -17497,7 +17897,7 @@
             "..oBBBBBBBBo..",
             "...oooooooo...",
             ".............."
-        ], desc: '【唯一】使用任意技能后使下次普攻附带冰脉强化，命中时在目标位置展开圆形冰晶力场，立即造成「120%攻击力+8%最大生命」的范围伤害并留下持续2秒的减速冰域（区域内敌人减速30%，冷却5秒）。【首领共鸣】每拥有1件首领专属饰品，移动速度+2%。', onBuy(p) { getPlayerStats(p); } },
+        ], desc: '【唯一】使用任意技能后使下次普攻附带冰脉强化，命中时在目标位置展开圆形冰晶力场，立即造成「120%攻击力+8%最大生命」的范围伤害并留下持续2秒的减速冰域（区域内敌人减速30%，冷却6秒）。【首领共鸣】每拥有1件首领专属饰品，移动速度+2%。', onBuy(p) { getPlayerStats(p); } },
         { id: 'trinket_boss_flame', name: '烬火踏炎履', rarity: 4, bossExclusive: true, bossIndex: 3, bossKind: 'flame_boss', bossName: '烈焰暴君', baseCost: 0, maxStacks: 1, noMirrorClone: true, iconMatrix: [
             "......oo......",
             ".....oRRo.....",
@@ -17513,7 +17913,7 @@
             "oDRRRRRRRRRRDo",
             ".oooooooooooo.",
             ".............."
-        ], desc: '【唯一】使用闪避后，在位移路径留下持续3秒的烈焰火径，每秒对范围内敌人造成「45%攻击力+5%最大生命」伤害并叠加1层灼烧（未学灼烧按1级计算，冷却5秒）。【首领共鸣】每拥有1件首领专属饰品，攻击力+2。', onBuy(p) { getPlayerStats(p); } },
+        ], desc: '【唯一】使用闪避后，在位移路径留下持续4秒的烈焰火径，每秒对范围内敌人造成「45%攻击力+5%最大生命」伤害并叠加1层灼烧（未学灼烧按1级计算，冷却6秒）。【首领共鸣】每拥有1件首领专属饰品，攻击力+2。', onBuy(p) { getPlayerStats(p); } },
         { id: 'trinket_boss_void', name: '虚空冥骨匣', rarity: 4, bossExclusive: true, bossIndex: 4, bossKind: 'void_boss', bossName: '虚空死灵暴君', baseCost: 0, maxStacks: 1, noMirrorClone: true, iconMatrix: [
             "....oooooo....",
             "..ooPssssPoo..",
@@ -17529,7 +17929,7 @@
             "..ooPssssPoo..",
             "....oooooo....",
             ".............."
-        ], desc: '【唯一】每波限1次：受到伤害使生命值即将跌破30%时立即触发，先生成「50%攻击力+20%最大生命」的护盾吸收本次伤害，护盾持续4秒。【首领共鸣】每拥有1件首领专属饰品，最大生命+4。', onBuy(p) { getPlayerStats(p); } },
+        ], desc: '【唯一】每波限1次：受到伤害使生命值即将跌破30%时立即触发，先生成「50%攻击力+20%最大生命」的护盾吸收本次伤害，护盾持续3秒。【首领共鸣】每拥有1件首领专属饰品，最大生命+4。', onBuy(p) { getPlayerStats(p); } },
         { id: 'trinket_boss_seraphim', name: '炽羽浮游翼', rarity: 4, bossExclusive: true, bossIndex: 5, bossKind: 'seraphim_boss', bossName: '天穹炽天使', baseCost: 0, maxStacks: 1, noMirrorClone: true, iconMatrix: [
             ".oo........oo.",
             "oCCo......oPPo",
@@ -17545,7 +17945,7 @@
             "oCCo......oPPo",
             ".oo........oo.",
             ".............."
-        ], desc: '【唯一】冷却就绪后，攻击时在双肩展开青/紫双浮游翼，各自协同发射2枚细长追踪光针（共4枚），每枚造成「50%攻击力+3%最大生命」伤害（冷却5秒）。【首领共鸣】每拥有1件首领专属饰品，攻击速度+3%。', onBuy(p) { getPlayerStats(p); } }
+        ], desc: '【唯一】冷却就绪后，攻击时在身侧展开天穹炽天使青/品红双浮游翼，按首领原版间隔并排发射4枚穿透脉冲光针（无视掩体），每枚造成「50%攻击力+3%最大生命」伤害（冷却6秒）。【首领共鸣】每拥有1件首领专属饰品，攻击速度+3%。', onBuy(p) { getPlayerStats(p); } }
     ];
     const BOSS_EXCLUSIVE_TRINKET_IDS = new Set([
         'trinket_boss_doom',
@@ -20251,16 +20651,17 @@
         if (waveState && waveState.mode === 'training') {
             return Math.round(5000 * getWaveHpScale());
         }
+        const pactHpMult = getActiveWavePactMults().hpMult;
         if (waveState && waveState.mode === 'boss_rush') {
             const rushRules = getActiveBossRushRules();
-            if (rushRules && rushRules.noUpgradeNoShop) return 3800;
-            return Math.round(25000 * ((rushRules && rushRules.hpMult) || 1.0));
+            if (rushRules && rushRules.noUpgradeNoShop) return Math.round(3800 * pactHpMult);
+            return Math.round(25000 * ((rushRules && rushRules.hpMult) || 1.0) * pactHpMult);
         }
         const curWave = Math.max(20, Math.floor((waveState && waveState.wave) || 20));
         const extra = Math.max(0, curWave - 20);
         const diffHpMult = (waveState && waveState.mode === 'endless') ? getActiveDifficultyConfig().hpMult : 1.0;
         const baseP2 = Math.round(28000 * ((10.20 + extra * 1.10 + Math.pow(extra, 1.35) * 0.35) / 10.20));
-        return Math.max(Math.round((boss && boss.maxHp ? boss.maxHp : 20000) * 1.35), Math.round(baseP2 * diffHpMult));
+        return Math.max(Math.round((boss && boss.maxHp ? boss.maxHp : 20000) * 1.35), Math.round(baseP2 * diffHpMult * pactHpMult));
     }
 
     let player = null, zombies = [], bullets = [], enemyProjectiles = [], thrownOrdance = [], pendingRadialWaves = [];
@@ -20375,8 +20776,8 @@
 
         chronoRewindFx = {
             timer: 0,
-            duration: 0.50,
-            freezeEnd: 0.15,
+            duration: 1.05,
+            freezeEnd: 0.42,
             startX: player.x,
             startY: player.y,
             targetX: safeDest.x,
@@ -20388,10 +20789,10 @@
 
         screenShake = Math.max(screenShake, 7);
         if (sfx && typeof sfx.playTone === 'function') {
-            sfx.playTone({ type: 'sine', freq: 1046, endFreq: 392, duration: 0.16, gain: 0.08 });
-            sfx.playTone({ type: 'triangle', freq: 523, endFreq: 1318, duration: 0.30, gain: 0.075, delay: 0.11 });
-            sfx.playTone({ type: 'sine', freq: 1568, endFreq: 784, duration: 0.12, gain: 0.05, delay: 0.05 });
-            sfx.playTone({ type: 'triangle', freq: 1760, endFreq: 880, duration: 0.14, gain: 0.055, delay: 0.36 });
+            sfx.playTone({ type: 'sine', freq: 1046, endFreq: 392, duration: 0.24, gain: 0.08 });
+            sfx.playTone({ type: 'sine', freq: 1568, endFreq: 784, duration: 0.18, gain: 0.05, delay: 0.12 });
+            sfx.playTone({ type: 'triangle', freq: 523, endFreq: 1318, duration: 0.42, gain: 0.075, delay: 0.36 });
+            sfx.playTone({ type: 'triangle', freq: 1760, endFreq: 880, duration: 0.18, gain: 0.055, delay: 0.86 });
         }
         updateHUD(true);
         return true;
@@ -20401,7 +20802,7 @@
         if (!chronoRewindFx || !player) return;
         const fx = chronoRewindFx;
         fx.timer += dt;
-        const freezeEnd = fx.freezeEnd || 0.15;
+        const freezeEnd = fx.freezeEnd || 0.42;
         const moveSpan = Math.max(0.05, fx.duration - freezeEnd);
         if (fx.timer > freezeEnd) {
             const rawU = clampVal((fx.timer - freezeEnd) / moveSpan, 0, 1);
@@ -20466,7 +20867,7 @@
         mode: 'endless', wave: 1, waveTimer: 0, spawnTimer: 0.5, bossSpawned: false, bossKilled: false,
         postBossSpawnedCount: 0, maxPostBossSpawns: 50, waveClearBannerTimer: 0, totalKills: 0, totalTime: 0,
         reviveCount: 0, pendingWaveStartSnapshot: false, pendingBossRushAdvance: false,
-        eliteGlobalCastLock: 0, pendingWaveShop: false, shopRerollCount: 0, shopOffers: [], pendingBossLootChests: []
+        eliteGlobalCastLock: 0, pendingWaveShop: false, shopRerollCount: 0, shopOffers: [], pendingBossLootChests: [], pendingFateDiceRolls: [], activeWavePacts: { countMult: 1, speedMult: 1, dmgMult: 1, hpMult: 1, labels: [] }
     };
 
     let waveStartSnapshot = null;
@@ -20733,6 +21134,7 @@
             galeRotorTimer: 0, phantomHuskCdTimer: 0, myceliumTickTimer: 0,
             pendingHighStakesBet: false, pendingBetTicketCost: 0, activeBetInProgress: false, activeBetFailed: false, activeBetStake: 0, activeBetTicketCost: 0,
             pendingFieldInsurance: false, fieldInsuranceActive: false, fieldInsurancePrevHp: 100, fieldInsurancePrevMaxHp: 100, fieldInsuranceRewardMin: 0, fieldInsuranceRewardMax: 0,
+            pendingHordePact: null, activeHordePact: null, pendingDemonPact: null, activeDemonPact: null, blackPactHistory: [],
             tavernRevolverCurseNextWave: false, tavernNoHealTimer: 0, tavernPotionLockedThisWave: false, tavernLastRevolverShot: false,
             aftershockTimer: 0, spikedArmorCdTimer: 0, detectorHealThisWave: 0, blastFilmShieldRemaining: 0,
             pacemakerUsedThisWave: false, pacemakerHotTicksLeft: 0, pacemakerHotTickTimer: 0, pacemakerVisualTimer: 0,
@@ -20900,7 +21302,7 @@
         let distinctTrinketCount = 0;
         if ((tr.trinket_curio_box || 0) > 0) {
             for (const k in tr) {
-                if ((tr[k] || 0) > 0 && k !== 'trinket_high_stakes_bet' && k !== 'trinket_field_insurance') distinctTrinketCount++;
+                if ((tr[k] || 0) > 0 && k !== 'trinket_high_stakes_bet' && k !== 'trinket_field_insurance' && k !== 'trinket_horde_pact' && k !== 'trinket_demon_pact') distinctTrinketCount++;
             }
         }
         const curioBoxTargetHpBonus = (tr.trinket_curio_box || 0) > 0 ? Math.min(15, round1(distinctTrinketCount * 0.5)) : 0;
@@ -21377,7 +21779,7 @@
             spawnPixelParticles(p.x, p.y, '#ef4444', 10, 125, 3.2, 0.28);
             spawnFloatingText(p.x, p.y - 54, '末日余震蓄能! 防御+15', '#f87171', 12, -40);
         }
-        // 首领 2 · 极寒冰脉拳：使用任意技能后进入冰脉就绪状态（冷却5秒）
+        // 首领 2 · 极寒冰脉拳：使用任意技能后进入冰脉就绪状态（冷却6秒）
         if ((tr.trinket_boss_frost || 0) > 0 && (p.bossFrostCdTimer || 0) <= 0) {
             p.bossFrostReady = true;
             p.bossFrostReadyTimer = 6.0;
@@ -21412,7 +21814,7 @@
         if (!p || !hitZombie || !p.trinkets || (p.trinkets.trinket_boss_frost || 0) <= 0 || !p.bossFrostReady) return;
         p.bossFrostReady = false;
         p.bossFrostReadyTimer = 0;
-        p.bossFrostCdTimer = 5.0;
+        p.bossFrostCdTimer = 6.0;
         const stats = getPlayerStats(p);
         const fieldRadius = 92;
         const cx = hitZombie.x, cy = hitZombie.y;
@@ -21435,7 +21837,7 @@
 
     function triggerBossFlameDodgeTrail(p, startX, startY, endX, endY) {
         if (!p || !p.trinkets || (p.trinkets.trinket_boss_flame || 0) <= 0 || (p.bossFlameCdTimer || 0) > 0) return;
-        p.bossFlameCdTimer = 5.0;
+        p.bossFlameCdTimer = 6.0;
         const stats = getPlayerStats(p);
         const tickDmg = Math.max(1, round1((stats.damage * 0.45 + (p.maxHp || 100) * 0.05) * (stats.dmgBonusMult || 1)));
         const sharedHitTimes = {};
@@ -21453,7 +21855,7 @@
                 sharedHitTimes,
                 seed: Math.random() * 100,
                 timer: 0,
-                duration: 3.0
+                duration: 4.0
             });
         }
         sfx.playTone({ type: 'sawtooth', freq: 280, endFreq: 130, duration: 0.14, gain: 0.065 });
@@ -21463,33 +21865,51 @@
 
     function triggerBossSeraphimWingSalvo(p, focusZombie) {
         if (!p || !p.trinkets || (p.trinkets.trinket_boss_seraphim || 0) <= 0 || (p.bossSeraphimCdTimer || 0) > 0) return;
-        p.bossSeraphimCdTimer = 5.0;
+        p.bossSeraphimCdTimer = 6.0;
         const stats = getPlayerStats(p);
         const dmgPerBolt = Math.max(1, round1((stats.damage * 0.50 + (p.maxHp || 100) * 0.03) * (stats.dmgBonusMult || 1)));
-        const tUid = focusZombie ? focusZombie.uid : null;
+        let tgt = (focusZombie && isEnemyTargetable(focusZombie)) ? focusZombie : null;
+        if (!tgt) {
+            let bestD = 720;
+            for (let k = 0; k < zombies.length; k++) {
+                const zk = zombies[k];
+                if (isEnemyTargetable(zk)) {
+                    const dk = Math.hypot(zk.x - p.x, zk.y - p.y);
+                    if (dk < bestD) { bestD = dk; tgt = zk; }
+                }
+            }
+        }
+        const aimAng = tgt ? Math.atan2(tgt.y - p.y, tgt.x - p.x) : (p.aimAngle || 0);
+        const perpX = -Math.sin(aimAng), perpY = Math.cos(aimAng);
+        const backX = -Math.cos(aimAng) * 10, backY = -Math.sin(aimAng) * 10;
+        // 复用天穹炽天使原版青/品红双浮游翼 + 首领技能四 30px 原版相邻脉冲光针间距（左青翼 -45/-15，右品红翼 +15/+45）
         hazardZones.push({
             type: 'boss_seraphim_wing_fx',
-            x: p.x - 24,
-            y: p.y - 22,
+            x: p.x + backX + perpX * (-30),
+            y: p.y + backY + perpY * (-30),
             colorMode: 'cyan',
             side: -1,
-            shotsFired: 0,
-            totalShots: 2,
+            aimAng,
+            targetUid: tgt ? tgt.uid : null,
+            offsets: [-15, 15],
+            warnDur: 0.14,
+            fired: false,
             dmgPerBolt,
-            targetUid: tUid,
             timer: 0,
             duration: 0.62
         });
         hazardZones.push({
             type: 'boss_seraphim_wing_fx',
-            x: p.x + 24,
-            y: p.y - 22,
-            colorMode: 'violet',
+            x: p.x + backX + perpX * 30,
+            y: p.y + backY + perpY * 30,
+            colorMode: 'magenta',
             side: 1,
-            shotsFired: 0,
-            totalShots: 2,
+            aimAng,
+            targetUid: tgt ? tgt.uid : null,
+            offsets: [-15, 15],
+            warnDur: 0.14,
+            fired: false,
             dmgPerBolt,
-            targetUid: tUid,
             timer: 0,
             duration: 0.62
         });
@@ -26917,6 +27337,9 @@
             speed = speed * 1.15;
             xp = xp * 2;
         }
+        const pactMults = getActiveWavePactMults();
+        if (pactMults.hpMult > 1) hp = round1(hp * pactMults.hpMult);
+        if (pactMults.speedMult > 1) speed = speed * pactMults.speedMult;
 
         const emergeDur = pos.fromVent ? 0.50 : 0.28;
         zombies.push({
@@ -26946,6 +27369,9 @@
             speed *= 1.15;
             xp *= 2;
         }
+        const pactMults = getActiveWavePactMults();
+        if (pactMults.hpMult > 1) hp = round1(hp * pactMults.hpMult);
+        if (pactMults.speedMult > 1) speed *= pactMults.speedMult;
         zombies.push({
             uid: nextZombieUid++, kind: 'airdrop_brute', isBoss: false, isElite: true, isBerserkElite, isMinion: false,
             x, y, radius: 18, hp, maxHp: hp, speed,
@@ -26974,15 +27400,18 @@
             const diffHpMult = (waveState.mode === 'endless') ? getActiveDifficultyConfig().hpMult : 1.0;
             bossHp = qCfg.bossHp ? Math.round(qCfg.bossHp * diffHpMult) : round1(3600 * getWaveHpScale());
         }
+        const pactMults = getActiveWavePactMults();
+        if (pactMults.hpMult > 1) bossHp = Math.round(bossHp * pactMults.hpMult);
         const scale = getBossDamageScale(bossKind);
         const isFrostBoss = (bossKind === 'frost_boss');
         const isFlameBoss = (bossKind === 'flame_boss');
         const isVoidBoss = (bossKind === 'void_boss');
         const isSeraphimBoss = (bossKind === 'seraphim_boss');
+        const baseBossSpeed = isSeraphimBoss ? 108 : (isVoidBoss ? 102 : (isFlameBoss ? 106 : (isFrostBoss ? 104 : 98)));
         zombies.push({
             uid: nextZombieUid++, kind: bossKind, isBoss: true, isFrostBoss, isFlameBoss, isVoidBoss, isSeraphimBoss,
             x: pos.x, y: pos.y, radius: 30, hp: bossHp, maxHp: bossHp,
-            speed: isSeraphimBoss ? 108 : (isVoidBoss ? 102 : (isFlameBoss ? 106 : (isFrostBoss ? 104 : 98))), contactDamage: round1(22 * scale), xpValue: 65,
+            speed: baseBossSpeed * pactMults.speedMult, contactDamage: round1(22 * scale), xpValue: 65,
             facing: 1, animTimer: 0, animFrame: 0, hitFlashTimer: 0, freezeTimer: 0, freezeVuln: 0, knockVx: 0, knockVy: 0,
             waypoint: null, waypointTimer: 0, stuckTimer: 0, lastX: pos.x, lastY: pos.y,
             burnStacks: 0, burnDecayTimer: 0, burnActiveTimer: 0, burnTickTimer: 0,
@@ -27730,7 +28159,7 @@
         boss.radius = 38;
         boss.maxHp = p2MaxHp;
         boss.hp = p2MaxHp;
-        boss.speed = 118;
+        boss.speed = 118 * getActiveWavePactMults().speedMult;
         boss.p2Ascend65Triggered = false;
         boss.p2Ascend30Triggered = false;
         boss.p2AscendStage = 0;
@@ -29578,7 +30007,8 @@
         const pressureDrMult = (pressureLv > 0 && srcX !== null && srcY !== null && Math.hypot(srcX - player.x, srcY - player.y) <= 180)
             ? Math.max(0.5, 1 - (0.04 + pressureLv * 0.02))
             : 1.0;
-        let finalDmg = Math.max(0.1, round1(rawAmount * deathMarkDmgMult * pressureDrMult * (1 - stats.armorReduction)));
+        const pactDmgMult = (hitType !== 'env') ? getActiveWavePactMults().dmgMult : 1;
+        let finalDmg = Math.max(0.1, round1(rawAmount * pactDmgMult * deathMarkDmgMult * pressureDrMult * (1 - stats.armorReduction)));
 
         if (waveState && waveState.mode === 'training' && trainingConfig.godMode) {
             player.invulnTimer = 0.28;
@@ -29594,14 +30024,14 @@
             spawnFloatingText(player.x, player.y - 54, '高风险对赌失败! 本波已受击', '#f43f5e', 13, -44);
         }
 
-        // 首领 4 · 虚空冥骨匣：受击即将使生命跌破30%时先生成护盾吸收本次伤害（持续4秒，每波限1次，优先于蜃影幻镜）
+        // 首领 4 · 虚空冥骨匣：受击即将使生命跌破30%时先生成护盾吸收本次伤害（持续3秒，每波限1次，优先于蜃影幻镜）
         if (player.trinkets && (player.trinkets.trinket_boss_void || 0) > 0 && !player.bossVoidShieldUsedThisWave) {
             const projHpDmg = Math.max(0, round1(finalDmg - (player.shield || 0)));
             const projHpAfter = round1((player.hp || 0) - projHpDmg);
             if (projHpDmg > 0 && projHpAfter < (player.maxHp || 100) * 0.30) {
                 player.bossVoidShieldUsedThisWave = true;
                 const baseVoidShield = round1(stats.damage * 0.50 + (player.maxHp || 100) * 0.20);
-                const grantedVoidShield = grantTimedPlayerShield(player, 'boss_void_shield', baseVoidShield, 4.0);
+                const grantedVoidShield = grantTimedPlayerShield(player, 'boss_void_shield', baseVoidShield, 3.0);
                 if (grantedVoidShield > 0) {
                     hazardZones.push({ type: 'boss_void_shield_fx', x: player.x, y: player.y, radius: 68, timer: 0, duration: 0.55 });
                     sfx.playTone({ type: 'triangle', freq: 240, endFreq: 560, duration: 0.18, gain: 0.08 });
@@ -30072,6 +30502,24 @@
                         spawnFloatingText(z.x, z.y - 60, '首领战利品箱掉落!', '#f87171', 15, -42);
                     }
                 }
+                // 命运三骰：击败首领后记录一次战后摇奖（选完首领战利品箱后、进入黑市前掷出三颗骰子）
+                const canTriggerFateDice = Boolean(
+                    player && player.trinkets && (player.trinkets.trinket_fate_three_dice || 0) > 0 &&
+                    (
+                        waveState.mode === 'endless' ||
+                        (waveState.mode === 'boss_rush' && !getActiveBossRushRules().noUpgradeNoShop && curBossWave < BOSS_RUSH_TOTAL_BOSSES)
+                    )
+                );
+                if (canTriggerFateDice) {
+                    if (!Array.isArray(waveState.pendingFateDiceRolls)) waveState.pendingFateDiceRolls = [];
+                    const dupDice = waveState.pendingFateDiceRolls.some(c => c && c.droppedWave === curBossWave && c.bossKind === z.kind);
+                    if (!dupDice) {
+                        const btDef = SHOP_TRINKET_POOL.find(t => t.id === BOSS_KIND_TO_TRINKET_ID[z.kind]);
+                        const bossLabel = (btDef && btDef.bossName) ? btDef.bossName : '首领';
+                        waveState.pendingFateDiceRolls.push({ bossKind: z.kind, bossName: bossLabel, droppedWave: curBossWave });
+                        spawnFloatingText(z.x, z.y - 78, '命运三骰已充能! 进店前掷骰爆金币', '#38bdf8', 13, -44);
+                    }
+                }
             }
             for (let k = zombies.length - 1; k >= 0; k--) {
                 if (zombies[k] && (zombies[k].kind === 'void_obelisk' || zombies[k].kind === 'seraphim_guard') && (zombies[k].parentBossUid === z.uid || zombies[k].bossUid === z.uid)) {
@@ -30261,6 +30709,18 @@
             spawnPixelParticles(p.x, p.y, '#34d399', 20, 165, 4, 0.40);
             spawnFloatingText(p.x, p.y - 78, `战地意外险理赔 +${rewardG}G! 上限已恢复`, '#34d399', 14, -44);
             if (p.trinkets && p.trinkets.trinket_field_insurance) delete p.trinkets.trinket_field_insurance;
+        }
+        // 3. 狂潮黑约 / 魔神黑约波末清理（永久属性保留，仅清除本波增难状态与临时契约标识）
+        if (p.activeHordePact || (p.trinkets && p.trinkets.trinket_horde_pact)) {
+            p.activeHordePact = null;
+            if (p.trinkets && p.trinkets.trinket_horde_pact) delete p.trinkets.trinket_horde_pact;
+        }
+        if (p.activeDemonPact || (p.trinkets && p.trinkets.trinket_demon_pact)) {
+            p.activeDemonPact = null;
+            if (p.trinkets && p.trinkets.trinket_demon_pact) delete p.trinkets.trinket_demon_pact;
+        }
+        if (waveState) {
+            waveState.activeWavePacts = { countMult: 1, speedMult: 1, dmgMult: 1, hpMult: 1, labels: [] };
         }
     }
 
@@ -30761,6 +31221,8 @@
             if (t.id === 'trinket_mirror_printer' && (player.mirrorPrinterPending || (player.mirrorPrinterCharges || 0) > 0)) return false;
             if (t.id === 'trinket_high_stakes_bet' && player.pendingHighStakesBet) return false;
             if (t.id === 'trinket_field_insurance' && player.pendingFieldInsurance) return false;
+            if (t.id === 'trinket_horde_pact' && player.pendingHordePact) return false;
+            if (t.id === 'trinket_demon_pact' && player.pendingDemonPact) return false;
             if (!isTrinketPrereqMet(t, player)) return false;
             if (isPureStatTrinketCappedForPlayer(t, player, stats)) return false;
             const curStacks = (player.trinkets && player.trinkets[t.id]) || 0;
@@ -30825,7 +31287,9 @@
             const rMeta = STAT_RARITY_META[pick.rarity];
             const iconUrl = pick.iconUrl || (SKILL_MAP[pick.iconSkillId] ? SKILL_MAP[pick.iconSkillId].iconUrl : '');
             const rawCost = Math.round(pick.baseCost * inflationMult);
-            const offerObj = { isRelic: false, bought: false, locked: false, lockedFromPrevWave: false, trinket: pick, id: pick.id, name: pick.name, rarity: pick.rarity, rarityMeta: rMeta, rawCost, cost: rawCost, iconUrl, desc: pick.desc };
+            const pactRoll = (pick.id === 'trinket_horde_pact' || pick.id === 'trinket_demon_pact') ? rollBlackPactOfferPayload(pick.id) : null;
+            const offerDesc = pactRoll ? formatBlackPactOfferDesc(pactRoll) : pick.desc;
+            const offerObj = { isRelic: false, bought: false, locked: false, lockedFromPrevWave: false, trinket: pick, id: pick.id, name: pick.name, rarity: pick.rarity, rarityMeta: rMeta, rawCost, cost: rawCost, iconUrl, desc: offerDesc, pactRoll };
             offerObj.cost = getEffectiveShopOfferCost(offerObj);
             offers[i] = offerObj;
         }
@@ -30952,10 +31416,11 @@
             startMysteryTavernSequence(false);
             return;
         }
-        // 进入黑市商店前，先通过 shopRevealQueue 顺序弹出首领战利品箱二选一与战中截获的战术空投奖励
+        // 进入黑市商店前，先通过 shopRevealQueue 顺序弹出：1) 首领战利品箱二选一 -> 2) 战术空投奖励 -> 3) 命运三骰摇奖
         const hasBossChests = Array.isArray(waveState && waveState.pendingBossLootChests) && waveState.pendingBossLootChests.length > 0;
         const hasAirdrops = Array.isArray(pendingAirdropRewards) && pendingAirdropRewards.length > 0;
-        if (hasBossChests || hasAirdrops) {
+        const hasFateDice = Array.isArray(waveState && waveState.pendingFateDiceRolls) && waveState.pendingFateDiceRolls.length > 0;
+        if (hasBossChests || hasAirdrops || hasFateDice) {
             waveState.pendingWaveShop = true;
             snapshotAutoCruiseBeforeModal();
             gameState = 'SHOP';
@@ -30967,6 +31432,10 @@
             if (hasAirdrops) {
                 pendingAirdropRewards.forEach(entry => shopRevealQueue.push({ type: 'airdrop_reward', entry }));
                 pendingAirdropRewards = [];
+            }
+            if (hasFateDice) {
+                waveState.pendingFateDiceRolls.forEach(entry => shopRevealQueue.push({ type: 'fate_three_dice', entry }));
+                waveState.pendingFateDiceRolls = [];
             }
             pendingShopContinuation = 'wave_shop';
             sfx.levelUp();
@@ -31012,6 +31481,18 @@
                 curseBanner.classList.remove('hidden');
             } else {
                 curseBanner.classList.add('hidden');
+            }
+        }
+
+        const pactBanner = document.getElementById('shopBlackPactBanner');
+        if (pactBanner) {
+            const signedPacts = [player.pendingHordePact, player.pendingDemonPact].filter(Boolean);
+            if (signedPacts.length > 0) {
+                const modTexts = signedPacts.map(pr => `<b>${escapeHtmlStr(pr.modLabel)}</b>`).join(' · ');
+                pactBanner.innerHTML = `<span>☠ 已签黑约（属性已永久生效）：下一波增难 → ${modTexts}</span>`;
+                pactBanner.classList.remove('hidden');
+            } else {
+                pactBanner.classList.add('hidden');
             }
         }
 
@@ -31149,7 +31630,7 @@
                             <div class="text-[11px] font-bold font-mono text-yellow-300">${priceTextHtml}</div>
                         </div>
                     </div>
-                    <p class="text-[11px] text-slate-200 leading-relaxed mt-1 border-t border-slate-800 pt-1">${formatStatColoredHtml(offer.isRelic ? offer.desc : getTrinketDisplayDesc(offerTrinketDef, player, false))}</p>
+                    <p class="text-[11px] text-slate-200 leading-relaxed mt-1 border-t border-slate-800 pt-1">${formatStatColoredHtml(offer.isRelic ? offer.desc : (offer.pactRoll ? formatBlackPactOfferDesc(offer.pactRoll) : getTrinketDisplayDesc(offerTrinketDef, player, false)))}</p>
                     ${subInfoHtml}
                 </div>
                 <div class="mt-2 flex items-center gap-1">
@@ -31318,7 +31799,7 @@
             } else {
                 player.trinkets[offer.id] = (player.trinkets[offer.id] || 0) + 1;
             }
-            if (trinketDef && trinketDef.onBuy) trinketDef.onBuy(player, false, paidGold);
+            if (trinketDef && trinketDef.onBuy) trinketDef.onBuy(player, false, paidGold, false, offer);
 
             if (wasMirrorPending) {
                 player.mirrorPrinterCharges = Math.max(0, curMirrorCharges - 1);
@@ -31416,6 +31897,38 @@
                 player.fieldInsuranceActive = true;
                 getPlayerStats(player);
                 spawnFloatingText(player.x, player.y - 72, `战地意外险生效! 本波生命上限锁定 ${fmt1(player.maxHp)}`, '#34d399', 13, -42);
+            }
+            // 激活本波黑约难度条款（狂潮黑约 / 魔神黑约）
+            const nextPacts = { countMult: 1, speedMult: 1, dmgMult: 1, hpMult: 1, labels: [] };
+            if (player.pendingHordePact) {
+                const hpact = player.pendingHordePact;
+                player.activeHordePact = hpact;
+                player.pendingHordePact = null;
+                if (hpact.modType === 'count_50') {
+                    nextPacts.countMult = 1.5;
+                    if (waveState && waveState.mode === 'endless') {
+                        waveState.totalQuota = Math.max(1, Math.round((waveState.totalQuota || 20) * 1.5));
+                        waveState.burstSize = Math.max(1, Math.round((waveState.burstSize || 4) * 1.5));
+                    }
+                } else if (hpact.modType === 'speed_50') {
+                    nextPacts.speedMult = 1.5;
+                }
+                if (hpact.modLabel) nextPacts.labels.push(hpact.modLabel);
+            }
+            if (player.pendingDemonPact) {
+                const dpact = player.pendingDemonPact;
+                player.activeDemonPact = dpact;
+                player.pendingDemonPact = null;
+                if (dpact.modType === 'dmg_50') {
+                    nextPacts.dmgMult = 1.5;
+                } else if (dpact.modType === 'hp_100') {
+                    nextPacts.hpMult = 2.0;
+                }
+                if (dpact.modLabel) nextPacts.labels.push(dpact.modLabel);
+            }
+            if (waveState) waveState.activeWavePacts = nextPacts;
+            if (nextPacts.labels.length > 0) {
+                spawnFloatingText(player.x, player.y - 86, `【黑约生效】${nextPacts.labels.join(' · ')}`, '#f87171', 14, -44);
             }
             if (player.tavernRevolverCurseNextWave) {
                 const curseCfg = getTavernRevolverCurseParams(player);
@@ -35287,7 +35800,8 @@
             boss_frost_cd: 'trinket_boss_frost',
             boss_flame_cd: 'trinket_boss_flame',
             boss_void_ready: 'trinket_boss_void',
-            boss_seraphim_cd: 'trinket_boss_seraphim'
+            boss_seraphim_cd: 'trinket_boss_seraphim',
+            black_pact_active: 'trinket_demon_pact'
         };
         const relicMap = {
             titan_serum: 'relic_titan_serum'
@@ -35655,7 +36169,7 @@
             } else if ((player.bossFrostCdTimer || 0) > 0.05) {
                 list.push({
                     id: 'boss_frost_cd', kind: 'cd', name: '极寒冰脉拳', stacks: 0,
-                    rem: player.bossFrostCdTimer, max: 5.0,
+                    rem: player.bossFrostCdTimer, max: 6.0,
                     desc: '冷却中：就绪后使用任意技能将强化下次普攻，命中时展开圆形减速冰域'
                 });
             }
@@ -35663,22 +36177,30 @@
         if ((tr.trinket_boss_flame || 0) > 0 && (player.bossFlameCdTimer || 0) > 0.05) {
             list.push({
                 id: 'boss_flame_cd', kind: 'cd', name: '烬火踏炎履', stacks: 0,
-                rem: player.bossFlameCdTimer, max: 5.0,
-                desc: '冷却中：就绪后使用闪避将在位移路径留下持续3秒的烈焰火径与灼烧'
+                rem: player.bossFlameCdTimer, max: 6.0,
+                desc: '冷却中：就绪后使用闪避将在位移路径留下持续4秒的烈焰火径与灼烧'
             });
         }
         if ((tr.trinket_boss_void || 0) > 0 && !player.bossVoidShieldUsedThisWave) {
             list.push({
                 id: 'boss_void_ready', kind: 'ready', name: '虚空冥骨匣', stacks: 0,
                 rem: 0, max: 0, metaTag: '就绪',
-                desc: '本波保命护盾已就绪：受到伤害即将跌破 30% 生命时，先生成「50% 攻击力 + 20% 最大生命」护盾吸收本次伤害'
+                desc: '本波保命护盾已就绪：受到伤害即将跌破 30% 生命时，先生成持续 3 秒的「50% 攻击力 + 20% 最大生命」护盾吸收本次伤害'
             });
         }
         if ((tr.trinket_boss_seraphim || 0) > 0 && (player.bossSeraphimCdTimer || 0) > 0.05) {
             list.push({
                 id: 'boss_seraphim_cd', kind: 'cd', name: '炽羽浮游翼', stacks: 0,
-                rem: player.bossSeraphimCdTimer, max: 5.0,
-                desc: '冷却中：就绪后攻击时在双肩展开青/紫双浮游翼，共发射4枚细长追踪光针'
+                rem: player.bossSeraphimCdTimer, max: 6.0,
+                desc: '冷却中：就绪后攻击时在身侧展开天穹双浮游翼，并排发射4枚穿透脉冲光针'
+            });
+        }
+        const activePactInfo = getActiveWavePactMults();
+        if (activePactInfo.labels.length > 0) {
+            list.push({
+                id: 'black_pact_active', kind: 'debuff', name: '黑约增难', stacks: activePactInfo.labels.length,
+                rem: 0, max: 0, metaTag: '本波生效',
+                desc: `当前波次黑约生效中：${activePactInfo.labels.join('；')}`
             });
         }
         if ((player.galeRotorTimer || 0) > 0.02 && (tr.trinket_gale_rotor || 0) > 0) {
@@ -38271,37 +38793,14 @@
                     spawnPixelParticles(b.x, b.y, pCol, 1, 40, 2.3, 0.15);
                 }
             } else if (b.type === 'boss_seraphim_bolt') {
-                let tgt = b.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === b.targetUid) : null;
-                if (!tgt) {
-                    let bestDist = 650;
-                    for (let k = 0; k < zombies.length; k++) {
-                        const zk = zombies[k];
-                        if (isEnemyTargetable(zk)) {
-                            const dk = Math.hypot(zk.x - b.x, zk.y - b.y);
-                            if (dk < bestDist) { bestDist = dk; tgt = zk; }
-                        }
-                    }
-                    b.targetUid = tgt ? tgt.uid : null;
-                }
-                if (tgt) {
-                    const curAng = Math.atan2(b.vy, b.vx);
-                    const wantAng = Math.atan2(tgt.y - b.y, tgt.x - b.x);
-                    let diff = wantAng - curAng;
-                    while (diff > Math.PI) diff -= Math.PI * 2;
-                    while (diff < -Math.PI) diff += Math.PI * 2;
-                    const maxTurn = 12.5 * dt;
-                    const newAng = curAng + clampVal(diff, -maxTurn, maxTurn);
-                    const spd = b.speed || 680;
-                    b.vx = Math.cos(newAng) * spd;
-                    b.vy = Math.sin(newAng) * spd;
-                }
+                // 炽羽浮游翼脉冲光针：直线高速穿透飞行（无追踪），保留离散像素拖尾点
                 if (!Array.isArray(b.trail)) b.trail = [];
                 b.trail.push({ x: b.x, y: b.y });
-                if (b.trail.length > 6) b.trail.shift();
+                if (b.trail.length > 7) b.trail.shift();
                 b._trailT = (b._trailT || 0) + dt;
-                if (b._trailT >= 0.028) {
+                if (b._trailT >= 0.032) {
                     b._trailT = 0;
-                    spawnPixelParticles(b.x, b.y, b.colorMode === 'cyan' ? '#38bdf8' : '#c084fc', 1, 36, 2.1, 0.14);
+                    spawnPixelParticles(b.x, b.y, b.colorMode === 'cyan' ? '#38bdf8' : '#e879f9', 1, 34, 2.0, 0.13);
                 }
             }
             b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
@@ -38948,48 +39447,50 @@
             if (hz.type === 'boss_seraphim_wing_fx') {
                 if (player && player.hp > 0) {
                     const sideSign = hz.side || -1;
-                    hz.x = player.x + sideSign * 24;
-                    hz.y = player.y - 22 + Math.sin(globalTime * 11 + sideSign) * 2.5;
-                    const totalShots = hz.totalShots || 2;
-                    while ((hz.shotsFired || 0) < totalShots && hz.timer >= 0.05 + (hz.shotsFired || 0) * 0.12) {
-                        const sIdx = hz.shotsFired || 0;
-                        hz.shotsFired = sIdx + 1;
-                        let tgt = hz.targetUid ? zombies.find(z => isEnemyTargetable(z) && z.uid === hz.targetUid) : null;
-                        if (!tgt) {
-                            let bestD = 650;
-                            for (let k = 0; k < zombies.length; k++) {
-                                const zk = zombies[k];
-                                if (isEnemyTargetable(zk)) {
-                                    const dk = Math.hypot(zk.x - hz.x, zk.y - hz.y);
-                                    if (dk < bestD) { bestD = dk; tgt = zk; }
-                                }
-                            }
-                            hz.targetUid = tgt ? tgt.uid : null;
+                    const warnDur = hz.warnDur || 0.14;
+                    if (!hz.fired && hz.targetUid) {
+                        const tgt = zombies.find(z => isEnemyTargetable(z) && z.uid === hz.targetUid);
+                        if (tgt) hz.aimAng = Math.atan2(tgt.y - player.y, tgt.x - player.x);
+                    }
+                    const aimAng = typeof hz.aimAng === 'number' ? hz.aimAng : (player.aimAngle || 0);
+                    const perpX = -Math.sin(aimAng), perpY = Math.cos(aimAng);
+                    const backX = -Math.cos(aimAng) * 10, backY = -Math.sin(aimAng) * 10;
+                    hz.x = player.x + backX + perpX * (sideSign * 30);
+                    hz.y = player.y + backY + perpY * (sideSign * 30);
+
+                    if (!hz.fired && hz.timer >= warnDur) {
+                        hz.fired = true;
+                        const offsets = hz.offsets || [-15, 15];
+                        const spd = 820;
+                        const isCyan = hz.colorMode === 'cyan';
+                        for (let oIdx = 0; oIdx < offsets.length; oIdx++) {
+                            const off = offsets[oIdx];
+                            const sx = hz.x + perpX * off;
+                            const sy = hz.y + perpY * off;
+                            bullets.push({
+                                type: 'boss_seraphim_bolt',
+                                colorMode: isCyan ? 'cyan' : 'magenta',
+                                x: sx,
+                                y: sy,
+                                vx: Math.cos(aimAng) * spd,
+                                vy: Math.sin(aimAng) * spd,
+                                angle: aimAng,
+                                speed: spd,
+                                radius: 5.5,
+                                damage: hz.dmgPerBolt || 10,
+                                isCrit: false,
+                                knockback: 18,
+                                pierce: 999,
+                                ignoreWalls: true,
+                                life: 1.25,
+                                hitIds: new Set(),
+                                trail: [{ x: sx, y: sy }]
+                            });
                         }
-                        const baseAng = tgt ? Math.atan2(tgt.y - hz.y, tgt.x - hz.x) : (player.aimAngle || 0);
-                        const spread = (sIdx === 0 ? -0.10 : 0.10) + sideSign * 0.14;
-                        const ang = baseAng + spread;
-                        const spd = 780;
-                        bullets.push({
-                            type: 'boss_seraphim_bolt',
-                            colorMode: hz.colorMode || 'cyan',
-                            x: hz.x,
-                            y: hz.y,
-                            vx: Math.cos(ang) * spd,
-                            vy: Math.sin(ang) * spd,
-                            speed: spd,
-                            radius: 4.5,
-                            damage: hz.dmgPerBolt || 10,
-                            isCrit: false,
-                            knockback: 20,
-                            pierce: 1,
-                            life: 1.55,
-                            targetUid: tgt ? tgt.uid : null,
-                            hitIds: new Set(),
-                            trail: [{ x: hz.x, y: hz.y }]
-                        });
-                        spawnPixelParticles(hz.x, hz.y, hz.colorMode === 'cyan' ? '#38bdf8' : '#c084fc', 3, 75, 2.0, 0.12);
-                        sfx.playTone({ type: 'triangle', freq: hz.colorMode === 'cyan' ? 960 : 820, endFreq: hz.colorMode === 'cyan' ? 1480 : 1280, duration: 0.055, gain: 0.028 });
+                        spawnPixelParticles(hz.x, hz.y, isCyan ? '#38bdf8' : '#e879f9', 6, 115, 2.5, 0.18);
+                        if (sideSign < 0) {
+                            sfx.playTone({ type: 'square', freq: 820, endFreq: 1320, duration: 0.08, gain: 0.044 });
+                        }
                     }
                 }
                 if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
@@ -43871,33 +44372,52 @@
                 }
                 ctx.restore();
             } else if (hz.type === 'boss_seraphim_wing_fx') {
-                // 首领5专属【炽羽浮游翼】：青/紫机械天使浮游翼悬停伴随
+                // 首领5专属【炽羽浮游翼】：100% 复用天穹炽天使原版青/品红高精浮游翼精灵 + 原版平行脉冲预瞄激光线
                 ctx.save();
-                const fadeIn = clampVal(hz.timer / 0.08, 0, 1);
+                const fadeIn = clampVal(hz.timer / 0.07, 0, 1);
                 const fadeOut = clampVal((hz.duration - hz.timer) / 0.18, 0, 1);
-                ctx.globalAlpha = Math.min(fadeIn, fadeOut);
+                const alpha = Math.min(fadeIn, fadeOut);
                 const isCyan = hz.colorMode === 'cyan';
-                const primary = isCyan ? '#38bdf8' : '#c084fc';
-                const glow = isCyan ? 'rgba(56, 189, 248, 0.34)' : 'rgba(192, 132, 252, 0.34)';
-                const core = isCyan ? '#e0f2fe' : '#f3e8ff';
-                ctx.translate(hz.x, hz.y);
-                if ((hz.side || -1) > 0) ctx.scale(-1, 1);
-                ctx.fillStyle = glow;
-                ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
-                // 像素浮游翼羽刃轮廓
-                ctx.fillStyle = '#090d16';
+                const aimAng = typeof hz.aimAng === 'number' ? hz.aimAng : 0;
+                const warnDur = hz.warnDur || 0.14;
+
+                // 发射前极短预瞄线（复用首领技能四样式）
+                if (!hz.fired && hz.timer < warnDur) {
+                    const warnProg = clampVal(hz.timer / warnDur, 0, 1);
+                    const perpX = -Math.sin(aimAng), perpY = Math.cos(aimAng);
+                    const offsets = hz.offsets || [-15, 15];
+                    const rayLen = 420;
+                    ctx.strokeStyle = isCyan
+                        ? `rgba(56, 189, 248, ${(0.35 + warnProg * 0.55).toFixed(2)})`
+                        : `rgba(232, 121, 249, ${(0.35 + warnProg * 0.55).toFixed(2)})`;
+                    ctx.lineWidth = 1.4 + warnProg * 1.4;
+                    ctx.setLineDash(warnProg < 0.75 ? [8, 5] : []);
+                    for (let oIdx = 0; oIdx < offsets.length; oIdx++) {
+                        const off = offsets[oIdx];
+                        const sx = hz.x + perpX * off, sy = hz.y + perpY * off;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy);
+                        ctx.lineTo(sx + Math.cos(aimAng) * rayLen, sy + Math.sin(aimAng) * rayLen);
+                        ctx.stroke();
+                    }
+                    ctx.setLineDash([]);
+                }
+
+                // 底座光环 + 原版浮游翼精灵
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = isCyan ? '#38bdf8' : '#e879f9';
+                ctx.lineWidth = 2.0;
                 ctx.beginPath();
-                ctx.moveTo(-12, -10); ctx.lineTo(10, -4); ctx.lineTo(13, 0);
-                ctx.lineTo(8, 5); ctx.lineTo(-10, 10); ctx.lineTo(-6, 0);
-                ctx.closePath(); ctx.fill();
-                ctx.fillStyle = primary;
-                ctx.fillRect(-9, -7, 15, 4);
-                ctx.fillRect(-7, -2, 17, 4);
-                ctx.fillRect(-8, 3, 13, 4);
-                ctx.fillStyle = core;
-                ctx.fillRect(-3, -2, 10, 3);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(3, -1, 4, 2);
+                ctx.arc(hz.x, hz.y, 13 + Math.sin(globalTime * 14 + (hz.side || 0)) * 1.8, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const fnSprArr = isCyan ? SPRITES.seraphim_funnel_cyan : SPRITES.seraphim_funnel_magenta;
+                if (fnSprArr && fnSprArr.length > 0) {
+                    const fnSpr = fnSprArr[Math.floor(globalTime * 8 + (hz.side > 0 ? 1 : 0)) % fnSprArr.length];
+                    ctx.translate(hz.x, hz.y);
+                    ctx.rotate(aimAng + Math.PI * 0.5);
+                    ctx.drawImage(fnSpr, -fnSpr.width * 0.5, -fnSpr.height * 0.5);
+                }
                 ctx.restore();
             } else if (hz.type === 'boss_loot_drop_fx') {
                 // 首领战利品箱掉落：绯红金光柱 + 弹跳像素首领宝箱
@@ -49800,22 +50320,17 @@
                     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
                 }
                 ctx.restore();
-            } else if (b.type === 'boss_seraphim_bolt' && Array.isArray(b.trail) && b.trail.length >= 2) {
+            } else if (b.type === 'boss_seraphim_bolt' && Array.isArray(b.trail) && b.trail.length > 1) {
+                // 复用天穹炽天使原版脉冲光针离散方块拖尾
                 ctx.save();
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
+                const col = b.colorMode === 'cyan' ? '#38bdf8' : '#e879f9';
                 const tr = b.trail;
-                const outerRgb = b.colorMode === 'cyan' ? '56, 189, 248' : '192, 132, 252';
-                const innerRgb = b.colorMode === 'cyan' ? '224, 242, 254' : '243, 232, 255';
-                for (let t = 1; t < tr.length; t++) {
-                    const frac = t / (tr.length - 1);
-                    const p0 = tr[t - 1], p1 = tr[t];
-                    ctx.strokeStyle = `rgba(${outerRgb}, ${(0.18 + frac * 0.60).toFixed(2)})`;
-                    ctx.lineWidth = 0.9 + frac * 2.4;
-                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-                    ctx.strokeStyle = `rgba(${innerRgb}, ${(0.28 + frac * 0.68).toFixed(2)})`;
-                    ctx.lineWidth = 0.5 + frac * 1.1;
-                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                for (let t = 0; t < tr.length; t++) {
+                    const frac = (t + 1) / tr.length;
+                    const sz = Math.max(2, Math.round(frac * 4.5));
+                    ctx.fillStyle = col;
+                    ctx.globalAlpha = frac * 0.48;
+                    ctx.fillRect(Math.round(tr[t].x) - Math.round(sz * 0.5), Math.round(tr[t].y) - Math.round(sz * 0.5), sz, sz);
                 }
                 ctx.restore();
             }
@@ -50001,18 +50516,18 @@
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(-1.2, -1.2, 2.8, 2.8);
             } else if (b.type === 'boss_seraphim_bolt') {
-                // 炽羽浮游翼：细长锋锐的天使光针（窄长梭刃 + 炽白针芯）
+                // 100% 复用天穹炽天使原版像素脉冲光针（高对比加厚暗描边 + 青/品红能量体 + 炽白针芯）
                 const isCyan = b.colorMode === 'cyan';
-                ctx.fillStyle = isCyan ? 'rgba(56, 189, 248, 0.30)' : 'rgba(192, 132, 252, 0.30)';
-                ctx.beginPath(); ctx.ellipse(0, 0, 13.5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = isCyan ? '#38bdf8' : '#c084fc';
-                ctx.beginPath();
-                ctx.moveTo(13.5, 0); ctx.lineTo(2.5, -2.2); ctx.lineTo(-11.5, 0); ctx.lineTo(2.5, 2.2);
-                ctx.closePath(); ctx.fill();
+                const col = isCyan ? '#38bdf8' : '#e879f9';
+                ctx.fillStyle = isCyan ? 'rgba(56, 189, 248, 0.34)' : 'rgba(232, 121, 249, 0.34)';
+                ctx.fillRect(-24, -2, 12, 4);
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(-13, -5, 26, 10);
+                ctx.fillRect(13, -3, 4, 6);
+                ctx.fillStyle = col;
+                ctx.fillRect(-11, -3, 23, 6);
                 ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.moveTo(10.5, 0); ctx.lineTo(1.5, -1.0); ctx.lineTo(-7.5, 0); ctx.lineTo(1.5, 1.0);
-                ctx.closePath(); ctx.fill();
+                ctx.fillRect(-4, -1, 14, 2);
             } else if (b.type === 'kuroha_rocket') {
                 // 玄羽单兵火箭弹（纯正阶梯像素风：阶梯弹头 + 稳定尾翼 + 闪烁像素推进尾焰）
                 const flick = (Math.floor(globalTime * 24) % 2 === 0) ? 4 : 0;
@@ -51422,7 +51937,7 @@
         if (chronoRewindFx && !isEditPreview) {
             const fx = chronoRewindFx;
             const prog = clampVal(fx.timer / Math.max(0.01, fx.duration), 0, 1);
-            const envAlpha = prog < 0.14 ? (prog / 0.14) : (prog > 0.84 ? (1 - prog) / 0.16 : 1);
+            const envAlpha = prog < 0.12 ? (prog / 0.12) : (prog > 0.86 ? (1 - prog) / 0.14 : 1);
             const waveStrength = Math.sin(prog * Math.PI);
             const cx = rawW * 0.5, cy = rawH * 0.5;
             ctx.save();
@@ -51652,7 +52167,7 @@
             waveTimer: 0, spawnTimer: 0.35, bossSpawned: false, bossKilled: false, bossEnraged: false,
             postBossSpawnedCount: 0, maxPostBossSpawns: 50, waveClearBannerTimer: 0, totalKills: 0, totalTime: 0,
             reviveCount: 0, pendingWaveStartSnapshot: false, pendingBossRushAdvance: false,
-            eliteGlobalCastLock: 0, pendingWaveShop: isBossRush && !isExtremeBossRush, shopRerollCount: 0, shopOffers: [], pendingBossLootChests: [], endlessContinued: false,
+            eliteGlobalCastLock: 0, pendingWaveShop: isBossRush && !isExtremeBossRush, shopRerollCount: 0, shopOffers: [], pendingBossLootChests: [], pendingFateDiceRolls: [], activeWavePacts: { countMult: 1, speedMult: 1, dmgMult: 1, hpMult: 1, labels: [] }, endlessContinued: false,
             lastCompletedWave: 0, lastCompletedWaveWasBoss: false, tavernCooldownWaves: 0, tavernMissStreak: 0, tavernEvaluatedForWave: 0,
             careerReportedKills: 0, careerReportedBossKills: 0, careerReportedTime: 0, careerBossKillsThisRun: 0, careerW20Recorded: false, careerBossRushClearedRecorded: false
         };
@@ -53467,7 +53982,9 @@
         'trinket_mirror_printer',
         'trinket_relic_upgrader',
         'trinket_high_stakes_bet',
-        'trinket_field_insurance'
+        'trinket_field_insurance',
+        'trinket_horde_pact',
+        'trinket_demon_pact'
     ]);
 
     const tavernState = {
