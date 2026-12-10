@@ -36,80 +36,8 @@
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.24) 50%), radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.55) 100%);
             background-size: 100% 4px, 100% 100%;
         }
-        #floatingTextLayer {
+        #floatingTextCanvas {
             image-rendering: auto;
-        }
-        .ft-dom-item {
-            position: absolute;
-            top: 0;
-            left: 0;
-            display: none;
-            pointer-events: none;
-            user-select: none;
-            -webkit-user-select: none;
-            white-space: nowrap;
-            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
-            font-size: 16px;
-            font-weight: 700;
-            line-height: 1;
-            letter-spacing: 0;
-            transform-origin: 0 0;
-            image-rendering: auto;
-            -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
-            text-shadow:
-                -1.2px -1.2px 0 rgba(8, 11, 20, 0.95),
-                 1.2px -1.2px 0 rgba(8, 11, 20, 0.95),
-                -1.2px  1.2px 0 rgba(8, 11, 20, 0.95),
-                 1.2px  1.2px 0 rgba(8, 11, 20, 0.95);
-            will-change: transform, opacity;
-            contain: layout style;
-        }
-        .wl-dom-item {
-            position: absolute;
-            top: 0;
-            left: 0;
-            display: none;
-            pointer-events: none;
-            user-select: none;
-            -webkit-user-select: none;
-            white-space: nowrap;
-            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
-            font-size: 16px;
-            font-weight: 700;
-            line-height: 1.05;
-            transform-origin: 0 0;
-            image-rendering: auto;
-            -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
-            text-shadow:
-                -1.2px -1.2px 0 rgba(8, 11, 20, 0.95),
-                 1.2px -1.2px 0 rgba(8, 11, 20, 0.95),
-                -1.2px  1.2px 0 rgba(8, 11, 20, 0.95),
-                 1.2px  1.2px 0 rgba(8, 11, 20, 0.95);
-            will-change: transform, opacity;
-            contain: layout style;
-        }
-        .wl-badge-tavern {
-            background: rgba(20, 11, 7, 0.90);
-            border: 1.5px solid #f59e0b;
-            padding: 2px 7px;
-            border-radius: 2px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
-        }
-        .wl-badge-airdrop {
-            background: rgba(9, 13, 22, 0.92);
-            border: 1.5px solid #38bdf8;
-            padding: 1.5px 6px;
-            border-radius: 2px;
-        }
-        .wl-badge-seraphim {
-            background: rgba(9, 13, 22, 0.92);
-            border: 2px solid #facc15;
-            border-left: 6px solid #38bdf8;
-            padding: 5px 16px;
-            letter-spacing: 0.03em;
-            box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
         }
         .pixel-box {
             background: var(--pixel-panel);
@@ -251,8 +179,7 @@
         }
         .hud-buff-slot.buff-ready {
             border-color: #facc15;
-            box-shadow: 0 0 8px rgba(250, 204, 21, 0.55), 2px 2px 0 #05060a;
-            animation: buffReadyPulse 1.4s ease-in-out infinite;
+            box-shadow: inset 0 0 0 1px rgba(254, 240, 138, 0.55), 2px 2px 0 #05060a;
         }
         .hud-buff-slot.buff-debuff {
             border-color: #f43f5e;
@@ -264,15 +191,11 @@
             opacity: 0.84;
         }
         .hud-buff-slot.buff-cd .hud-buff-img {
-            filter: brightness(0.65) saturate(0.55);
+            opacity: 0.48;
         }
         .hud-buff-slot.buff-active-tip {
             transform: translateY(-2px);
             border-color: #ffffff !important;
-        }
-        @keyframes buffReadyPulse {
-            0%, 100% { box-shadow: 0 0 6px rgba(250, 204, 21, 0.45), 2px 2px 0 #05060a; }
-            50% { box-shadow: 0 0 11px rgba(250, 204, 21, 0.82), 2px 2px 0 #05060a; }
         }
         .hud-buff-img {
             width: 24px;
@@ -1414,7 +1337,7 @@
 
     <div class="crt-overlay" style="display: none;"></div>
     <canvas id="gameCanvas" class="block w-full h-full bg-[#141722]"></canvas>
-    <div id="floatingTextLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+    <canvas id="floatingTextCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-10"></canvas>
 
     <div class="fixed top-12 sm:top-16 inset-x-0 flex justify-center z-30 pointer-events-none">
         <div id="hudBannerAnchor" class="inline-flex flex-col items-center pointer-events-none">
@@ -10479,16 +10402,19 @@
         // 5) 孤立正负数值（跳过公式中的“数字+数字”，如“10+5%”）
         const statLabels = '每5秒恢复|商店商品价格|黑市刷新费用|升级刷新费用|下一波价格|该遗物冷却时间|每层储存时间|每层获取时间|基础换弹时间|换弹时间|烟雾弹冷却|小技能冷却|大招冷却|技能冷却|被动冷却|冷却时间|冷却|最大充能次数|首次伤害|所有伤害|自然成长率|成长率|弹跳目标|受击易伤|护盾效能|护盾上限|下波利息|恢复效果|最大生命|攻击力|攻击速度|伤害加成|技能急速|移动速度|暴击率|暴击效果|闪避率|吸血率|吸血|防御力|防御|特殊免伤|免伤率|换弹速度|拾取范围|攻击范围|经验获取|生命恢复|幸运|收获|移速|攻速';
         const valUnit = '(?:\\d+(?:\\.\\d+)?(?:%|\\/5[s秒]|秒|点|层|次|枚|架|G)?)';
+        const formulaTerm = '(?:\\d+(?:\\.\\d+)?%?\\s*(?:攻击力|最大生命|当前生命|已损生命|防御力|防御|护盾))';
         const tokenRe = new RegExp(
             '(【(?:唯一|立即|商品效果|附加词条|当前定制词条|主动效果[^】]*|普通|稀有|史诗|传说)】)' +
             '|(（近战禁用）)' +
-            '|((?:' + statLabels + '))(\\s*[+\\-]' + valUnit + ')' +
+            '|(' + formulaTerm + '(?:\\s*[+＋]\\s*' + formulaTerm + ')+)' +
+            '|(?<![0-9%％])((?:' + statLabels + '))(\\s*[+\\-]' + valUnit + ')' +
             '|(?<![0-9a-zA-Z])([+\\-]' + valUnit + ')((?:攻击速度|移动速度|攻击力|最大生命|伤害加成|技能急速|暴击率|暴击效果|闪避率|吸血率|吸血|防御力|防御|特殊免伤|免伤率|换弹速度|拾取范围|攻击范围|经验获取|生命恢复|护盾效能|下波利息|恢复效果|幸运|收获|移速|攻速))?'
             , 'g'
         );
-        const html = escaped.replace(tokenRe, (match, badge, meleeTag, statLabel, statSignedVal, freeSignedVal, trailingLabel) => {
+        const html = escaped.replace(tokenRe, (match, badge, meleeTag, formulaExpr, statLabel, statSignedVal, freeSignedVal, trailingLabel) => {
             if (badge) return `<span class="text-amber-300 font-bold">${badge}</span>`;
             if (meleeTag) return `<span class="text-slate-400">${meleeTag}</span>`;
+            if (formulaExpr) return formulaExpr;
             if (statLabel && statSignedVal) {
                 const trimmed = statSignedVal.trim();
                 const isMinus = trimmed.startsWith('-');
@@ -10758,6 +10684,7 @@
         currentShopRevealMode = 'airdrop';
         activeAirdropRevealItem = payload;
         if (closeBtn) closeBtn.classList.add('hidden');
+        if (subEl) subEl.classList.remove('hidden');
 
         const remainingCount = shopRevealQueue.length;
         const remainSuffix = remainingCount > 0 ? `（后续还有 ${remainingCount} 份空投待确认）` : '';
@@ -11025,7 +10952,7 @@
             badgeEl.textContent = `首领战利品箱 · 二选一${remainSuffix}`;
         }
         if (titleEl) titleEl.textContent = `击败【${bossTitleName}】战利品箱`;
-        if (subEl) subEl.textContent = '二选一收入行囊：左侧为该首领专属饰品（仅由首领掉落、自带共鸣），右侧为稀有起步按幸运抽取的随机饰品：';
+        if (subEl) { subEl.textContent = ''; subEl.classList.add('hidden'); }
 
         gridEl.className = 'grid grid-cols-2 gap-2 sm:gap-3';
 
@@ -11330,7 +11257,7 @@
             if (box) box.className = 'pixel-box w-full max-w-2xl max-h-[90vh] overflow-y-auto p-3 sm:p-5 border-2 border-purple-400 bg-[#0d111c] space-y-3 shadow-[0_0_36px_rgba(168,85,247,0.45)]';
             if (badgeEl) { badgeEl.className = 'text-[10px] font-bold text-purple-300 tracking-wide'; badgeEl.textContent = '走私盲盒 · 开箱结果'; }
             if (titleEl) titleEl.textContent = `本次随机开出 ${pickedEntries.length} 项黑市补给`;
-            if (subEl) subEl.textContent = '以下饰品已自动加入你的行囊并立即生效：';
+            if (subEl) { subEl.classList.remove('hidden'); subEl.textContent = '以下饰品已自动加入你的行囊并立即生效：'; }
             gridEl.className = 'grid grid-cols-3 gap-2 sm:gap-3';
             gridEl.innerHTML = '';
         } else {
@@ -11395,7 +11322,7 @@
             badgeEl.textContent = remainingCount > 0 ? `遗物升阶核心 · 品质跃升（后续还有 ${remainingCount} 次升阶）` : '遗物升阶核心 · 品质跃升';
         }
         if (titleEl) titleEl.textContent = `${relSnap.name} 升阶成功！`;
-        if (subEl) subEl.innerHTML = `品质跃升：<span class="font-bold ${oldMeta.textCls}">[${oldMeta.name}]</span> <span class="text-amber-300 mx-1">➔</span> <span class="font-bold ${newMeta.textCls}">[${newMeta.name}]</span>`;
+        if (subEl) { subEl.classList.remove('hidden'); subEl.innerHTML = `品质跃升：<span class="font-bold ${oldMeta.textCls}">[${oldMeta.name}]</span> <span class="text-amber-300 mx-1">➔</span> <span class="font-bold ${newMeta.textCls}">[${newMeta.name}]</span>`; }
         gridEl.className = 'grid grid-cols-1 gap-2';
         const affixListHtml = (relSnap.affixes && relSnap.affixes.length > 0)
             ? relSnap.affixes.map(a => {
@@ -13498,6 +13425,14 @@
 
     function renderStartPreviewHero(timestamp) {
         if (canvas && !canvas.isConnected) return;
+        const _startModalEl = document.getElementById('startModal');
+        const _codexModalEl = document.getElementById('codexModal');
+        const startVisible = Boolean(_startModalEl && !_startModalEl.classList.contains('hidden'));
+        const codexVisible = Boolean(_codexModalEl && !_codexModalEl.classList.contains('hidden'));
+        if (!startVisible && !codexVisible) {
+            setTimeout(() => requestAnimationFrame(renderStartPreviewHero), 250);
+            return;
+        }
         const tSec = (timestamp || 0) * 0.001;
         const frameIdx = Math.floor((timestamp || 0) / 420) % 2;
         const breathBob = Math.round(Math.sin(tSec * 4.2) * 1.2);
@@ -20151,6 +20086,8 @@
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    const ftCanvas = document.getElementById('floatingTextCanvas');
+    const ftCtx = ftCanvas ? ftCanvas.getContext('2d') : null;
     const minimapCanvas = document.getElementById('minimapCanvas');
     const minimapCtx = minimapCanvas ? minimapCanvas.getContext('2d') : null;
 
@@ -20158,6 +20095,18 @@
     let canvasCssW = Math.max(1, window.innerWidth || 1);
     let canvasCssH = Math.max(1, window.innerHeight || 1);
     let canvasDpr = 1;
+    let ftCanvasDpr = 1;
+    let _dynResThrottleActive = false;
+    let _dynSlowFrameStreak = 0;
+    let _dynFastFrameStreak = 0;
+    let _ftCanvasHasPixels = false;
+    const _textSpriteCache = new Map();
+    const _textMeasureCanvas = document.createElement('canvas');
+    _textMeasureCanvas.width = 4;
+    _textMeasureCanvas.height = 4;
+    const _textMeasureCtx = _textMeasureCanvas.getContext('2d');
+    const _bossVignetteCache = { key: '', canvas: null };
+
     function getAdaptiveCameraZoom() {
         const zh = window.innerHeight / 740, zw = window.innerWidth / 1180;
         const baseZoom = clampVal(Math.min(1.0, zh, zw), 0.48, 1.0);
@@ -20169,12 +20118,30 @@
         canvasCssW = Math.max(1, window.innerWidth || 1);
         canvasCssH = Math.max(1, window.innerHeight || 1);
         const rawDpr = Number(window.devicePixelRatio) || 1;
-        canvasDpr = (gameSettings && gameSettings.perf) ? 1 : clampVal(rawDpr, 1, 2);
+        // 像素主战场封顶 1.5x（性能模式或动态降载时 1.0x），大幅削减 GPU 像素填充率；
+        // 独立飘字与铭牌 Canvas 始终锁定设备原生高 DPR（最高 2.5x），确保字体锐利不糊。
+        canvasDpr = ((gameSettings && gameSettings.perf) || _dynResThrottleActive) ? 1 : clampVal(rawDpr, 1, 1.5);
         canvas.width = Math.max(1, Math.round(canvasCssW * canvasDpr));
         canvas.height = Math.max(1, Math.round(canvasCssH * canvasDpr));
         cameraZoom = getAdaptiveCameraZoom();
         ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
         ctx.imageSmoothingEnabled = false;
+        const nextFtDpr = clampVal(rawDpr, 1, 2.5);
+        if (Math.abs(nextFtDpr - ftCanvasDpr) > 0.01) {
+            ftCanvasDpr = nextFtDpr;
+            _textSpriteCache.clear();
+        }
+        if (ftCanvas && ftCtx) {
+            const targetFtW = Math.max(1, Math.round(canvasCssW * ftCanvasDpr));
+            const targetFtH = Math.max(1, Math.round(canvasCssH * ftCanvasDpr));
+            if (ftCanvas.width !== targetFtW || ftCanvas.height !== targetFtH) {
+                ftCanvas.width = targetFtW;
+                ftCanvas.height = targetFtH;
+            }
+            ftCtx.setTransform(ftCanvasDpr, 0, 0, ftCanvasDpr, 0, 0);
+            ftCtx.imageSmoothingEnabled = true;
+            _ftCanvasHasPixels = false;
+        }
         if (minimapCanvas && minimapCtx) {
             const mCss = 104;
             minimapCanvas.width = Math.max(1, Math.round(mCss * canvasDpr));
@@ -20838,7 +20805,53 @@
         touchJoystick.active = false; touchJoystick.dx = 0; touchJoystick.dy = 0;
     }
 
+    let _mainFrameId = 0;
+    let _hudUpdateAccum = 0;
+    const _statsFrameCache = {
+        frame: -1, player: null, hp: 0, maxHp: 0, shield: 0, gold: 0, lv: 0,
+        flags: 0, spirit: 0, calib: 0, tankMom: 0, titan: 0, sgSpd: 0, result: null
+    };
+
     function getPlayerStats(p, excludeTempBuffs = false) {
+        const canUseCache = (!excludeTempBuffs && gameState === 'PLAYING' && p && p === player);
+        let cacheFlags = 0;
+        if (canUseCache) {
+            cacheFlags =
+                ((p.ultActiveTimer || 0) > 0 ? 1 : 0) |
+                ((p.bossDoomWindupTimer || 0) > 0 ? 2 : 0) |
+                ((p.nightCatBuffTimer || 0) > 0 ? 4 : 0) |
+                ((p.galeRotorTimer || 0) > 0 ? 8 : 0) |
+                ((p.aftershockTimer || 0) > 0 ? 16 : 0) |
+                ((p.nanoFieldBuffTimer || 0) > 0 ? 32 : 0) |
+                ((p.relicFocusBuffTimer || 0) > 0 ? 64 : 0) |
+                ((p.relicSwiftBuffTimer || 0) > 0 ? 128 : 0) |
+                ((p.relicOverloadBuffTimer || 0) > 0 ? 256 : 0) |
+                ((p.relicSpeedBoostTimer || 0) > 0 ? 512 : 0) |
+                ((p.yomiVampBuffTimer || 0) > 0 ? 1024 : 0) |
+                ((p.sakuraPostSkillSpeedTimer || 0) > 0 ? 2048 : 0) |
+                ((p.kohakuMountTimer || 0) > 0 ? 4096 : 0) |
+                ((p.phantomAfterglowTimer || 0) > 0 ? 8192 : 0) |
+                (p.fieldInsuranceActive ? 16384 : 0) |
+                ((p.tankMomentumKeepTimer || 0) > 0 ? 32768 : 0);
+            if (
+                _statsFrameCache.result &&
+                _statsFrameCache.frame === _mainFrameId &&
+                _statsFrameCache.player === p &&
+                _statsFrameCache.hp === p.hp &&
+                _statsFrameCache.maxHp === p.maxHp &&
+                _statsFrameCache.shield === (p.shield || 0) &&
+                _statsFrameCache.gold === (p.gold || 0) &&
+                _statsFrameCache.lv === p.level &&
+                _statsFrameCache.flags === cacheFlags &&
+                _statsFrameCache.spirit === (p.battleSpiritStacks || 0) &&
+                _statsFrameCache.calib === (p.calibrationStacks || 0) &&
+                _statsFrameCache.tankMom === (p.tankMomentumStacks || 0) &&
+                _statsFrameCache.titan === (p.titanSerumCurBonus || 0) &&
+                _statsFrameCache.sgSpd === (p.sgSpeedBoostTimer || 0)
+            ) {
+                return _statsFrameCache.result;
+            }
+        }
         const s = p.skills, sb = p.statBonuses || {}, tr = p.trinkets || {};
         const isChinatsu = p.heroId === 'chinatsu', isSakura = p.heroId === 'sakura', isYomi = p.heroId === 'yomi', isXinglan = p.heroId === 'xinglan', isLingxi = p.heroId === 'lingxi', isKuroha = p.heroId === 'kuroha', isKohaku = p.heroId === 'kohaku', isHomura = p.heroId === 'homura', isAurelia = p.heroId === 'aurelia';
         const isMelee = isCloseRangeHero(p.heroId);
@@ -21108,7 +21121,7 @@
 
         const quantumWatchMult = 1.0;
 
-        return {
+        const statsRes = {
             damage: finalDamage,
             bookDamage,
             flatDamageTotal: flatAtkTotal,
@@ -21239,6 +21252,23 @@
             harvest: harvestVal,
             effHarvest
         };
+        if (canUseCache) {
+            _statsFrameCache.frame = _mainFrameId;
+            _statsFrameCache.player = p;
+            _statsFrameCache.hp = p.hp;
+            _statsFrameCache.maxHp = p.maxHp;
+            _statsFrameCache.shield = p.shield || 0;
+            _statsFrameCache.gold = p.gold || 0;
+            _statsFrameCache.lv = p.level;
+            _statsFrameCache.flags = cacheFlags;
+            _statsFrameCache.spirit = p.battleSpiritStacks || 0;
+            _statsFrameCache.calib = p.calibrationStacks || 0;
+            _statsFrameCache.tankMom = p.tankMomentumStacks || 0;
+            _statsFrameCache.titan = p.titanSerumCurBonus || 0;
+            _statsFrameCache.sgSpd = p.sgSpeedBoostTimer || 0;
+            _statsFrameCache.result = statsRes;
+        }
+        return statsRes;
     }
 
     function getPlayerHealMultiplier(p) {
@@ -21536,58 +21566,96 @@
         }
     }
 
-    // 方案 B：独立原生高清晰 DOM 对象池飘字与局内铭牌层（不受 Canvas 分辨率/性能模式缩放影响）
-    const FT_DOM_POOL_MAX = 48;
+    // 高阶零-DOM 原生高 DPR 独立文字覆层 Canvas + 离屏文本精灵 LRU 缓存（1 个合成层取代 120 个 DOM 节点）
+    const FT_DOM_POOL_MAX = 40;
     const WL_DOM_POOL_MAX = 72;
-    let _ftDomLayerEl = null;
-    let _ftDomPool = [];
-    let _wlDomPool = [];
+    const TEXT_SPRITE_CACHE_MAX = 256;
+    const TEXT_SPRITE_FONT_FAMILY = "'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif";
     let _worldDomLabels = [];
     let _renderViewCtx = { camX: 0, camY: 0, zoom: 1, rawW: 1, rawH: 1 };
 
-    function ensureFloatingTextDomPool() {
-        if (_ftDomPool.length > 0 && _wlDomPool.length > 0 && _ftDomLayerEl && document.body.contains(_ftDomLayerEl)) return true;
-        _ftDomLayerEl = document.getElementById('floatingTextLayer');
-        if (!_ftDomLayerEl) return false;
-        _ftDomLayerEl.innerHTML = '';
-        _ftDomPool = [];
-        _wlDomPool = [];
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < WL_DOM_POOL_MAX; i++) {
-            const span = document.createElement('span');
-            span.className = 'wl-dom-item';
-            frag.appendChild(span);
-            _wlDomPool.push({ el: span, active: false, text: '', color: '', size: 0, alpha: '', badge: '', align: 'center' });
+    function getOrCreateTextSprite(text, color, rawSize, badge) {
+        const sz = Math.max(5.5, Math.round(rawSize * 2) * 0.5);
+        const col = color || '#ffffff';
+        const bdg = badge || '';
+        const dpr = ftCanvasDpr || 1;
+        const key = `${text}|${col}|${sz}|${bdg}`;
+        const cached = _textSpriteCache.get(key);
+        if (cached) return cached;
+
+        const fontStr = `700 ${sz}px ${TEXT_SPRITE_FONT_FAMILY}`;
+        _textMeasureCtx.font = fontStr;
+        const textW = Math.ceil(_textMeasureCtx.measureText(text).width);
+        const outlineW = Math.max(2.2, Math.min(3.4, sz * 0.24));
+        let padX = Math.ceil(outlineW) + 2;
+        let padY = Math.ceil(outlineW) + 2;
+        if (bdg === 'wl-badge-tavern') { padX = 8; padY = 4; }
+        else if (bdg === 'wl-badge-airdrop') { padX = 7; padY = 3.5; }
+        else if (bdg === 'wl-badge-seraphim') { padX = 18; padY = 7; }
+
+        const cssW = Math.max(4, Math.ceil(textW + padX * 2));
+        const cssH = Math.max(8, Math.ceil(sz * 1.24 + padY * 2));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.ceil(cssW * dpr));
+        c.height = Math.max(1, Math.ceil(cssH * dpr));
+        const sctx = c.getContext('2d');
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sctx.imageSmoothingEnabled = true;
+
+        if (bdg === 'wl-badge-tavern') {
+            sctx.fillStyle = 'rgba(20, 11, 7, 0.92)';
+            sctx.fillRect(1, 1, cssW - 2, cssH - 2);
+            sctx.strokeStyle = '#f59e0b';
+            sctx.lineWidth = 1.5;
+            sctx.strokeRect(1, 1, cssW - 2, cssH - 2);
+        } else if (bdg === 'wl-badge-airdrop') {
+            sctx.fillStyle = 'rgba(9, 13, 22, 0.92)';
+            sctx.fillRect(1, 1, cssW - 2, cssH - 2);
+            sctx.strokeStyle = '#38bdf8';
+            sctx.lineWidth = 1.5;
+            sctx.strokeRect(1, 1, cssW - 2, cssH - 2);
+        } else if (bdg === 'wl-badge-seraphim') {
+            sctx.fillStyle = 'rgba(9, 13, 22, 0.94)';
+            sctx.fillRect(1, 1, cssW - 2, cssH - 2);
+            sctx.strokeStyle = '#facc15';
+            sctx.lineWidth = 2;
+            sctx.strokeRect(1, 1, cssW - 2, cssH - 2);
+            sctx.fillStyle = '#38bdf8';
+            sctx.fillRect(1, 1, 6, cssH - 2);
         }
-        for (let i = 0; i < FT_DOM_POOL_MAX; i++) {
-            const span = document.createElement('span');
-            span.className = 'ft-dom-item';
-            frag.appendChild(span);
-            _ftDomPool.push({ el: span, active: false, text: '', color: '', size: 0, alpha: '' });
+
+        sctx.font = fontStr;
+        sctx.textAlign = 'center';
+        sctx.textBaseline = 'middle';
+        sctx.lineJoin = 'round';
+        sctx.miterLimit = 2;
+        sctx.lineWidth = outlineW;
+        sctx.strokeStyle = 'rgba(8, 11, 20, 0.96)';
+        const cx = cssW * 0.5;
+        const cy = cssH * 0.5 + 0.5;
+        sctx.strokeText(text, cx, cy);
+        sctx.fillStyle = col;
+        sctx.fillText(text, cx, cy);
+
+        const entry = { canvas: c, cssW, cssH };
+        if (_textSpriteCache.size >= TEXT_SPRITE_CACHE_MAX) {
+            const oldestKey = _textSpriteCache.keys().next().value;
+            if (oldestKey !== undefined) _textSpriteCache.delete(oldestKey);
         }
-        _ftDomLayerEl.appendChild(frag);
-        return true;
+        _textSpriteCache.set(key, entry);
+        return entry;
     }
 
     function clearWorldDomLabelPool() {
         _worldDomLabels.length = 0;
-        for (let i = 0; i < _wlDomPool.length; i++) {
-            const slot = _wlDomPool[i];
-            if (slot.active) {
-                slot.active = false;
-                slot.el.style.display = 'none';
-            }
+        if (ftCtx && _ftCanvasHasPixels) {
+            ftCtx.setTransform(ftCanvasDpr, 0, 0, ftCanvasDpr, 0, 0);
+            ftCtx.clearRect(0, 0, canvasCssW, canvasCssH);
+            _ftCanvasHasPixels = false;
         }
     }
 
     function clearFloatingTextDomPool() {
-        for (let i = 0; i < _ftDomPool.length; i++) {
-            const slot = _ftDomPool[i];
-            if (slot.active) {
-                slot.active = false;
-                slot.el.style.display = 'none';
-            }
-        }
         clearWorldDomLabelPool();
     }
 
@@ -21627,111 +21695,72 @@
         });
     }
 
-    function flushWorldDomLabels(hideAll) {
-        if (!ensureFloatingTextDomPool()) return;
-        if (hideAll || _worldDomLabels.length === 0) {
-            for (let i = 0; i < _wlDomPool.length; i++) {
-                const slot = _wlDomPool[i];
-                if (slot.active) {
-                    slot.active = false;
-                    slot.el.style.display = 'none';
-                }
-            }
-            return;
-        }
-        const count = Math.min(_worldDomLabels.length, WL_DOM_POOL_MAX);
-        for (let i = 0; i < count; i++) {
-            const item = _worldDomLabels[i];
-            const slot = _wlDomPool[i];
-            const el = slot.el;
-            if (!slot.active) {
-                slot.active = true;
-                el.style.display = 'block';
-            }
-            if (slot.badge !== item.badge) {
-                slot.badge = item.badge;
-                el.className = item.badge ? ('wl-dom-item ' + item.badge) : 'wl-dom-item';
-            }
-            if (slot.text !== item.text) {
-                slot.text = item.text;
-                el.textContent = item.text;
-            }
-            if (slot.color !== item.color) {
-                slot.color = item.color;
-                el.style.color = item.color;
-            }
-            const alphaStr = item.alpha >= 0.99 ? '1' : item.alpha.toFixed(2);
-            if (slot.alpha !== alphaStr) {
-                slot.alpha = alphaStr;
-                el.style.opacity = alphaStr;
-            }
-            // 基于固定 16px 字号做 GPU 缩放，彻底绕过 Chrome/WebView 的 12px 最小字号限制
-            const sc = (item.size / 16).toFixed(3);
-            const tx = item.align === 'left' ? 'translate(0, -50%)' : 'translate(-50%, -50%)';
-            el.style.transform = `translate3d(${item.sx}px, ${item.sy}px, 0) scale(${sc}) ${tx}`;
-        }
-        for (let i = count; i < _wlDomPool.length; i++) {
-            const slot = _wlDomPool[i];
-            if (slot.active) {
-                slot.active = false;
-                slot.el.style.display = 'none';
-            }
-        }
-    }
-
     function syncFloatingTextDomLayer(camX, camY, zoom, rawW, rawH, hideAll) {
-        if (!ensureFloatingTextDomPool()) return;
-        if (hideAll || !floatingTexts || floatingTexts.length === 0) {
-            for (let i = 0; i < _ftDomPool.length; i++) {
-                const slot = _ftDomPool[i];
-                if (slot.active) {
-                    slot.active = false;
-                    slot.el.style.display = 'none';
-                }
-            }
-            return;
+        if (!ftCtx) return;
+        ftCtx.setTransform(ftCanvasDpr, 0, 0, ftCanvasDpr, 0, 0);
+        if (_ftCanvasHasPixels) {
+            ftCtx.clearRect(0, 0, canvasCssW, canvasCssH);
+            _ftCanvasHasPixels = false;
         }
+        if (hideAll || !floatingTexts || floatingTexts.length === 0) return;
         const fontScale = clampVal(zoom, 0.65, 1.0);
-        let used = 0;
-        for (let i = 0; i < floatingTexts.length && used < FT_DOM_POOL_MAX; i++) {
+        const maxDraw = _dynResThrottleActive ? 24 : 36;
+        const startIdx = Math.max(0, floatingTexts.length - maxDraw);
+        let prevAlpha = 1;
+        ftCtx.globalAlpha = 1;
+        for (let i = startIdx; i < floatingTexts.length; i++) {
             const ft = floatingTexts[i];
-            const sx = Math.round((ft.x - camX) * zoom);
-            const sy = Math.round((ft.y - camY) * zoom);
+            const sx = (ft.x - camX) * zoom;
+            const sy = (ft.y - camY) * zoom;
             if (sx < -160 || sx > rawW + 160 || sy < -60 || sy > rawH + 60) continue;
-            const slot = _ftDomPool[used++];
-            const el = slot.el;
-            if (!slot.active) {
-                slot.active = true;
-                el.style.display = 'block';
-            }
             const txt = String(ft.text == null ? '' : ft.text);
-            if (slot.text !== txt) {
-                slot.text = txt;
-                el.textContent = txt;
-            }
-            const col = ft.color || '#ffffff';
-            if (slot.color !== col) {
-                slot.color = col;
-                el.style.color = col;
-            }
+            if (!txt) continue;
             const targetPx = Math.max(8, (ft.size || 13) * fontScale);
             const lifeRatio = ft.maxLife > 0 ? clampVal(ft.life / ft.maxLife, 0, 1) : 1;
             const alphaNum = lifeRatio < 0.25 ? (lifeRatio / 0.25) : 1;
-            const alphaStr = alphaNum >= 0.99 ? '1' : alphaNum.toFixed(2);
-            if (slot.alpha !== alphaStr) {
-                slot.alpha = alphaStr;
-                el.style.opacity = alphaStr;
+            if (Math.abs(alphaNum - prevAlpha) > 0.02) {
+                ftCtx.globalAlpha = alphaNum;
+                prevAlpha = alphaNum;
             }
-            const sc = (targetPx / 16).toFixed(3);
-            el.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(${sc}) translate(-50%, -50%)`;
+            const spr = getOrCreateTextSprite(txt, ft.color || '#ffffff', targetPx, '');
+            const drawX = Math.round(sx - spr.cssW * 0.5);
+            const drawY = Math.round(sy - spr.cssH * 0.5);
+            ftCtx.drawImage(spr.canvas, 0, 0, spr.canvas.width, spr.canvas.height, drawX, drawY, spr.cssW, spr.cssH);
+            _ftCanvasHasPixels = true;
         }
-        for (let i = used; i < _ftDomPool.length; i++) {
-            const slot = _ftDomPool[i];
-            if (slot.active) {
-                slot.active = false;
-                slot.el.style.display = 'none';
+        if (prevAlpha !== 1) ftCtx.globalAlpha = 1;
+    }
+
+    function flushWorldDomLabels(hideAll) {
+        if (!ftCtx) return;
+        if (hideAll) {
+            if (_ftCanvasHasPixels) {
+                ftCtx.setTransform(ftCanvasDpr, 0, 0, ftCanvasDpr, 0, 0);
+                ftCtx.clearRect(0, 0, canvasCssW, canvasCssH);
+                _ftCanvasHasPixels = false;
             }
+            _worldDomLabels.length = 0;
+            return;
         }
+        if (_worldDomLabels.length === 0) return;
+        ftCtx.setTransform(ftCanvasDpr, 0, 0, ftCanvasDpr, 0, 0);
+        const count = Math.min(_worldDomLabels.length, WL_DOM_POOL_MAX);
+        let prevAlpha = 1;
+        ftCtx.globalAlpha = 1;
+        for (let i = 0; i < count; i++) {
+            const item = _worldDomLabels[i];
+            const alphaNum = item.alpha;
+            if (Math.abs(alphaNum - prevAlpha) > 0.02) {
+                ftCtx.globalAlpha = alphaNum;
+                prevAlpha = alphaNum;
+            }
+            const spr = getOrCreateTextSprite(item.text, item.color, item.size, item.badge);
+            const drawX = item.align === 'left' ? Math.round(item.sx) : Math.round(item.sx - spr.cssW * 0.5);
+            const drawY = Math.round(item.sy - spr.cssH * 0.5);
+            ftCtx.drawImage(spr.canvas, 0, 0, spr.canvas.width, spr.canvas.height, drawX, drawY, spr.cssW, spr.cssH);
+            _ftCanvasHasPixels = true;
+        }
+        if (prevAlpha !== 1) ftCtx.globalAlpha = 1;
     }
 
     function spawnFloatingText(x, y, text, color = '#ffffff', size = 13, vy = -42) {
@@ -21744,7 +21773,8 @@
     const MAX_PARTICLES = 260;
     let particleOverwriteIdx = 0;
     function pushParticleFast(x, y, vx, vy, color, size, life, maxLife) {
-        if (particles.length < MAX_PARTICLES) {
+        const effMax = (_dynResThrottleActive || (gameSettings && gameSettings.perf)) ? 140 : MAX_PARTICLES;
+        if (particles.length < effMax) {
             particles.push({ x, y, vx, vy, color, size, life, maxLife });
         } else {
             const idx = particleOverwriteIdx % particles.length;
@@ -29837,7 +29867,7 @@
             }
             if (bestGem) {
                 bestGem.value = (bestGem.value || 1) + addVal;
-                bestGem.radius = bestGem.value >= 10 ? 6 : (bestGem.value >= 4 ? 5 : 4);
+                bestGem.radius = bestGem.value >= 10 ? 5.5 : (bestGem.value >= 4 ? 4.5 : 4);
                 return;
             }
             if (xpGems.length >= 140) {
@@ -29851,12 +29881,12 @@
                 }
                 if (nearGem) {
                     nearGem.value = (nearGem.value || 1) + addVal;
-                    nearGem.radius = nearGem.value >= 10 ? 6 : (nearGem.value >= 4 ? 5 : 4);
+                    nearGem.radius = nearGem.value >= 10 ? 5.5 : (nearGem.value >= 4 ? 4.5 : 4);
                     return;
                 }
             }
         }
-        xpGems.push({ x: gx, y: gy, value: addVal, radius: addVal >= 10 ? 6 : (addVal >= 4 ? 5 : 4), forceMagnet: false });
+        xpGems.push({ x: gx, y: gy, value: addVal, radius: addVal >= 10 ? 5.5 : (addVal >= 4 ? 4.5 : 4), forceMagnet: false });
     }
 
     function handleZombieDeath(z) {
@@ -34884,44 +34914,54 @@
             }
         }
         if (ultOverlay && ultCdText) {
+            let nextOvCls = 'hidden';
+            let nextTxtCls = '';
+            let nextUStr = '';
             if (player.heroId === 'kohaku' && (player.ultActiveTimer || 0) > 0.05) {
                 if ((player.kohakuBerserkRcd || 0) > 0.05) {
-                    ultOverlay.classList.remove('hidden');
-                    ultOverlay.className = 'absolute inset-0 bg-slate-950/55 flex flex-col items-center justify-center pointer-events-none z-20';
-                    ultCdText.className = 'font-pixel-en text-[10px] sm:text-xs text-sky-300 font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]';
-                    const uStr = player.kohakuBerserkRcd.toFixed(1);
-                    if (hudCache.ultCdStr !== uStr) { hudCache.ultCdStr = uStr; ultCdText.textContent = uStr; }
-                } else {
-                    ultOverlay.classList.add('hidden');
+                    nextOvCls = 'absolute inset-0 bg-slate-950/55 flex flex-col items-center justify-center pointer-events-none z-20';
+                    nextTxtCls = 'font-pixel-en text-[10px] sm:text-xs text-sky-300 font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]';
+                    nextUStr = player.kohakuBerserkRcd.toFixed(1);
                 }
             } else if (player.heroId === 'lingxi') {
                 const chg = Math.max(0, Math.min(3, player.sniperUltCharges ?? 3));
                 if ((player.ultActiveTimer || 0) > 0.05 && (player.sniperUltPostFireTimer || 0) > 0.03) {
-                    ultOverlay.className = 'absolute inset-0 bg-transparent flex flex-col items-center justify-center pointer-events-none z-20';
-                    ultCdText.className = 'font-pixel-en text-[10px] sm:text-xs text-cyan-200 font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]';
-                    const uStr = player.sniperUltPostFireTimer.toFixed(1);
-                    if (hudCache.ultCdStr !== uStr) { hudCache.ultCdStr = uStr; ultCdText.textContent = uStr; }
+                    nextOvCls = 'absolute inset-0 bg-transparent flex flex-col items-center justify-center pointer-events-none z-20';
+                    nextTxtCls = 'font-pixel-en text-[10px] sm:text-xs text-cyan-200 font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]';
+                    nextUStr = player.sniperUltPostFireTimer.toFixed(1);
                 } else if ((player.ultActiveTimer || 0) <= 0.05 && chg > 0 && (player.sniperUltExitCdTimer || 0) > 0.03) {
-                    ultOverlay.className = 'absolute inset-0 bg-transparent flex flex-col items-center justify-center pointer-events-none z-20';
-                    ultCdText.className = 'font-pixel-en text-[10px] sm:text-xs text-cyan-200 font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]';
-                    const uStr = player.sniperUltExitCdTimer.toFixed(1);
-                    if (hudCache.ultCdStr !== uStr) { hudCache.ultCdStr = uStr; ultCdText.textContent = uStr; }
+                    nextOvCls = 'absolute inset-0 bg-transparent flex flex-col items-center justify-center pointer-events-none z-20';
+                    nextTxtCls = 'font-pixel-en text-[10px] sm:text-xs text-cyan-200 font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]';
+                    nextUStr = player.sniperUltExitCdTimer.toFixed(1);
                 } else if (chg === 0 && Math.max(player.sniperUltExitCdTimer || 0, player.sniperUltChargeTimer || 0) > 0.05) {
                     // 0层时由 ultChargeSweepCanvas 绘制扇形深色遮罩与扫描指针，此处仅居中叠加倒计时数字
-                    ultOverlay.className = 'absolute inset-0 bg-transparent flex flex-col items-center justify-center pointer-events-none z-20';
-                    ultCdText.className = 'font-pixel-en text-[10px] sm:text-xs text-rose-300 font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]';
-                    const uStr = Math.max(player.sniperUltExitCdTimer || 0, player.sniperUltChargeTimer || 0).toFixed(1);
-                    if (hudCache.ultCdStr !== uStr) { hudCache.ultCdStr = uStr; ultCdText.textContent = uStr; }
-                } else {
-                    ultOverlay.classList.add('hidden');
+                    nextOvCls = 'absolute inset-0 bg-transparent flex flex-col items-center justify-center pointer-events-none z-20';
+                    nextTxtCls = 'font-pixel-en text-[10px] sm:text-xs text-rose-300 font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]';
+                    nextUStr = Math.max(player.sniperUltExitCdTimer || 0, player.sniperUltChargeTimer || 0).toFixed(1);
                 }
             } else if ((player.ultCdTimer || 0) > 0.05) {
-                ultOverlay.className = 'absolute inset-0 bg-slate-950/85 flex flex-col items-center justify-center pointer-events-none z-20';
-                ultCdText.className = 'font-pixel-en text-[10px] sm:text-xs text-rose-400 font-bold';
-                const uStr = player.ultCdTimer.toFixed(1);
-                if (hudCache.ultCdStr !== uStr) { hudCache.ultCdStr = uStr; ultCdText.textContent = uStr; }
+                nextOvCls = 'absolute inset-0 bg-slate-950/85 flex flex-col items-center justify-center pointer-events-none z-20';
+                nextTxtCls = 'font-pixel-en text-[10px] sm:text-xs text-rose-400 font-bold';
+                nextUStr = player.ultCdTimer.toFixed(1);
+            }
+            if (nextOvCls === 'hidden') {
+                if (hudCache.ultOvCls !== 'hidden') {
+                    hudCache.ultOvCls = 'hidden';
+                    ultOverlay.classList.add('hidden');
+                }
             } else {
-                ultOverlay.classList.add('hidden');
+                if (hudCache.ultOvCls !== nextOvCls) {
+                    hudCache.ultOvCls = nextOvCls;
+                    ultOverlay.className = nextOvCls;
+                }
+                if (hudCache.ultTxtCls !== nextTxtCls) {
+                    hudCache.ultTxtCls = nextTxtCls;
+                    ultCdText.className = nextTxtCls;
+                }
+                if (hudCache.ultCdStr !== nextUStr) {
+                    hudCache.ultCdStr = nextUStr;
+                    ultCdText.textContent = nextUStr;
+                }
             }
         }
         updateAutoSkillsCdHUD();
@@ -38659,6 +38699,28 @@
 
         let steppingOnBossFire = false;
         let rinneFireZoneStandCount = 0;
+        if (hazardZones.length > 0 && zombies.length > 0) {
+            buildTargetableZombieGrid(zombies);
+        }
+        const forEachGridZombieNear = (qx, qy, qRadius, cb) => {
+            if (zombies.length === 0) return;
+            const qPad = qRadius + hitGridMaxRad;
+            const cMin = clampVal(Math.floor((qx - qPad + HALF_MAP) / HIT_CELL), 0, HIT_COLS - 1);
+            const cMax = clampVal(Math.floor((qx + qPad + HALF_MAP) / HIT_CELL), 0, HIT_COLS - 1);
+            const rMin = clampVal(Math.floor((qy - qPad + HALF_MAP) / HIT_CELL), 0, HIT_ROWS - 1);
+            const rMax = clampVal(Math.floor((qy + qPad + HALF_MAP) / HIT_CELL), 0, HIT_ROWS - 1);
+            for (let r = rMin; r <= rMax; r++) {
+                const rowOff = r * HIT_COLS;
+                for (let c = cMin; c <= cMax; c++) {
+                    let idx = hitHead[rowOff + c];
+                    while (idx !== -1) {
+                        const z = hitRefs[idx];
+                        idx = hitNext[idx];
+                        if (z && z.hp > 0 && !z.isHidden) cb(z);
+                    }
+                }
+            }
+        };
         for (let i = hazardZones.length - 1; i >= 0; i--) {
             const hz = hazardZones[i];
             if (!hz) continue;
@@ -38732,26 +38794,28 @@
             }
             if (hz.type === 'homura_flame_trail') {
                 const trR = hz.radius || 42;
-                for (let k = 0; k < zombies.length; k++) {
-                    const z = zombies[k];
-                    if (z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - hz.x, z.y - hz.y) <= trR + (z.radius || 16) * 0.5) {
+                forEachGridZombieNear(hz.x, hz.y, trR, (z) => {
+                    const maxD = trR + (z.radius || 16) * 0.5;
+                    const dx = z.x - hz.x, dy = z.y - hz.y;
+                    if (dx * dx + dy * dy <= maxD * maxD) {
                         z.inHomuraFlameTrail = true;
                     }
-                }
+                });
                 if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
                 continue;
             }
             if (hz.type === 'kuroha_smoke_zone') {
                 const r = hz.radius || 160;
-                for (let k = 0; k < zombies.length; k++) {
-                    const z = zombies[k];
-                    if (z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - hz.x, z.y - hz.y) <= r + (z.radius || 16) * 0.5) {
+                forEachGridZombieNear(hz.x, hz.y, r, (z) => {
+                    const maxD = r + (z.radius || 16) * 0.5;
+                    const dx = z.x - hz.x, dy = z.y - hz.y;
+                    if (dx * dx + dy * dy <= maxD * maxD) {
                         z.smokeSlowTimer = 0.16;
                         z.smokeVulnTimer = 0.16;
                         z.smokeVulnPct = hz.vulnPct || 0.12;
                         z.smokeMissChance = hz.missChance || 0.35;
                     }
-                }
+                });
                 if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
                 continue;
             }
@@ -38844,27 +38908,38 @@
                 continue;
             }
             if (hz.type === 'boss_frost_field') {
-                for (let j = 0; j < zombies.length; j++) {
-                    const z = zombies[j];
-                    if (isEnemyTargetable(z) && Math.hypot(z.x - hz.x, z.y - hz.y) <= hz.radius + (z.radius || 14)) {
+                forEachGridZombieNear(hz.x, hz.y, hz.radius, (z) => {
+                    if (!isEnemyTargetable(z)) return;
+                    const maxD = hz.radius + (z.radius || 14);
+                    const dx = z.x - hz.x, dy = z.y - hz.y;
+                    if (dx * dx + dy * dy <= maxD * maxD) {
                         z.bossFrostSlowTimer = Math.max(z.bossFrostSlowTimer || 0, 0.20);
                     }
-                }
+                });
                 if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
                 continue;
             }
             if (hz.type === 'boss_flame_trail') {
-                const snap = zombies.slice();
-                for (let j = 0; j < snap.length; j++) {
-                    const z = snap[j];
-                    if (!isEnemyTargetable(z)) continue;
-                    if (Math.hypot(z.x - hz.x, z.y - hz.y) <= hz.radius + (z.radius || 14)) {
+                let dueTargets = null;
+                forEachGridZombieNear(hz.x, hz.y, hz.radius, (z) => {
+                    if (!isEnemyTargetable(z)) return;
+                    const maxD = hz.radius + (z.radius || 14);
+                    const dx = z.x - hz.x, dy = z.y - hz.y;
+                    if (dx * dx + dy * dy <= maxD * maxD) {
                         const lastHit = (hz.sharedHitTimes && hz.sharedHitTimes[z.uid]) || -10;
                         if (globalTime - lastHit >= 1.0) {
                             if (hz.sharedHitTimes) hz.sharedHitTimes[z.uid] = globalTime;
-                            damageZombie(z, hz.damagePerSec || 10, 0, 0, '#fb923c', false);
-                            if (z.hp > 0) applyBurnMarkStack(z, 1, true, false, false);
+                            if (!dueTargets) dueTargets = [];
+                            dueTargets.push(z);
                         }
+                    }
+                });
+                if (dueTargets) {
+                    for (let j = 0; j < dueTargets.length; j++) {
+                        const z = dueTargets[j];
+                        if (!isEnemyTargetable(z)) continue;
+                        damageZombie(z, hz.damagePerSec || 10, 0, 0, '#fb923c', false);
+                        if (z.hp > 0) applyBurnMarkStack(z, 1, true, false, false);
                     }
                 }
                 if (hz.timer >= hz.duration) hazardZones.splice(i, 1);
@@ -38974,13 +39049,14 @@
             }
             if (hz.type === 'rinne_grenade_fire') {
                 // 1) 敌人站在燃烧区域内：减速50%，且火焰灼烧伤害在重叠区域不叠加（由每个敌人自身的 inRinneGrenadeFire 标记统一按每秒1%最大生命结算）
-                for (let j = 0; j < zombies.length; j++) {
-                    const z = zombies[j];
-                    if (z && z.hp > 0 && !z.isHidden && Math.hypot(z.x - hz.x, z.y - hz.y) <= hz.radius + z.radius) {
+                forEachGridZombieNear(hz.x, hz.y, hz.radius, (z) => {
+                    const maxD = hz.radius + z.radius;
+                    const dx = z.x - hz.x, dy = z.y - hz.y;
+                    if (dx * dx + dy * dy <= maxD * maxD) {
                         z.grenadeFireSlowTimer = 0.25;
                         z.inRinneGrenadeFire = true;
                     }
-                }
+                });
                 // 2) 凛音/特工站在火焰范围内：每秒恢复 1% 最大生命值，重叠火焰区域回复量最多叠加 3 层（3%/秒封顶）；仅在区域内累计站立时长满 1.0s 才触发一次回复
                 if (player && player.hp > 0 && !isSakuraVanished && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius + player.radius * 0.45) {
                     rinneFireZoneStandCount++;
@@ -39185,17 +39261,18 @@
                 continue;
             }
             if (hz.type === 'relic_black_hole') {
-                for (let j = 0; j < zombies.length; j++) {
-                    const z = zombies[j];
-                    if (z && z.hp > 0 && !z.isHidden && !z.isBoss) {
-                        const dist = Math.hypot(hz.x - z.x, hz.y - z.y);
-                        if (dist > 10 && dist <= hz.radius + z.radius) {
-                            const pullAng = Math.atan2(hz.y - z.y, hz.x - z.x);
-                            z.x = clampVal(z.x + Math.cos(pullAng) * 155 * dt, -HALF_MAP + z.radius, HALF_MAP - z.radius);
-                            z.y = clampVal(z.y + Math.sin(pullAng) * 155 * dt, -HALF_MAP + z.radius, HALF_MAP - z.radius);
-                        }
+                forEachGridZombieNear(hz.x, hz.y, hz.radius, (z) => {
+                    if (z.isBoss) return;
+                    const dx = hz.x - z.x, dy = hz.y - z.y;
+                    const dSq = dx * dx + dy * dy;
+                    const maxD = hz.radius + z.radius;
+                    if (dSq > 100 && dSq <= maxD * maxD) {
+                        const dist = Math.sqrt(dSq);
+                        const step = 155 * dt;
+                        z.x = clampVal(z.x + (dx / dist) * step, -HALF_MAP + z.radius, HALF_MAP - z.radius);
+                        z.y = clampVal(z.y + (dy / dist) * step, -HALF_MAP + z.radius, HALF_MAP - z.radius);
                     }
-                }
+                });
                 if (hz.timer >= hz.duration) {
                     triggerAreaExplosion(hz.x, hz.y, hz.radius * 0.85, hz.blastDamage, '#c084fc', 160, true);
                     hazardZones.splice(i, 1);
@@ -40848,7 +40925,11 @@
             return;
         }
 
-        updateHUD(false);
+        _hudUpdateAccum += dt;
+        if (_hudUpdateAccum >= 0.055) {
+            _hudUpdateAccum = 0;
+            updateHUD(false);
+        }
         if (waveState.mode === 'training') updateTrainingDpsHud(false);
         minimapRedrawAccum += dt;
         if (minimapRedrawAccum >= 0.066) {
@@ -41088,7 +41169,9 @@
         // 双层渲染分离：Pass 0 仅绘制友方持续地面领域，Pass 1 绘制所有敌方预警与爆发特效，彻底杜绝友方技能遮挡敌方红/橙提示
         for (let hzPass = 0; hzPass < 2; hzPass++) {
         for (let i = 0; i < hazardZones.length; i++) {
-            const hz = hazardZones[i], progress = Math.min(1, hz.timer / hz.duration);
+            const hz = hazardZones[i];
+            if (!hz) continue;
+            const progress = Math.min(1, hz.timer / hz.duration);
             const isFriendlyGroundZone = (
                 hz.type === 'rinne_grenade_fire' ||
                 hz.type === 'kuroha_smoke_zone' ||
@@ -41098,6 +41181,22 @@
                 hz.type === 'relic_black_hole'
             );
             if (hzPass === 0 ? !isFriendlyGroundZone : isFriendlyGroundZone) continue;
+            // 安全视口剔除：自动跳过跨屏激光/射线/墙体/结界/空袭走廊，仅剔除完全在视野外的局部地面技能圈
+            if (
+                Number.isFinite(hz.x) && Number.isFinite(hz.y) &&
+                hz.x2 === undefined &&
+                hz.type !== 'void_cross_laser' &&
+                hz.type !== 'boss_hollow_fire_ring' &&
+                hz.type !== 'kuroha_airstrike' &&
+                hz.type !== 'bone_wall_active' &&
+                hz.type !== 'bone_wall_warn' &&
+                hz.type !== 'tactical_airdrop_pod' &&
+                !(hz.type && (hz.type.includes('laser') || hz.type.includes('beam') || hz.type.includes('line') || hz.type.includes('seraphim'))) &&
+                (hz.radius || 0) < 340
+            ) {
+                const hzPad = Math.max(hz.radius || 0, hz.maxR || 0, 96) + 56;
+                if (hz.x < vLeft - hzPad || hz.x > vRight + hzPad || hz.y < vTop - hzPad || hz.y > vBottom + hzPad) continue;
+            }
             if (hz.type === 'flame_boss_death_nova') {
                 ctx.save();
                 const flashFast = Math.floor(globalTime * 18) % 2 === 0;
@@ -45967,10 +46066,10 @@
             if (g.x < vLeft - 18 || g.x > vRight + 18 || g.y < vTop - 18 || g.y > vBottom + 18) continue;
             if ((g.value || 1) >= 4) {
                 const isBig = g.value >= 10;
-                const r = isBig ? 5 : 4;
-                ctx.fillStyle = isBig ? '#0f766e' : '#0369a1'; ctx.fillRect(g.x - r, g.y - r, r * 2, r * 2);
-                ctx.fillStyle = isBig ? '#2dd4bf' : '#38bdf8'; ctx.fillRect(g.x - (r - 1), g.y - (r - 1), (r - 1) * 2, (r - 1) * 2);
-                ctx.fillStyle = isBig ? '#fef08a' : '#e0f2fe'; ctx.fillRect(g.x - 1.5, g.y - 1.5, 3, 3);
+                const r = isBig ? 4.5 : 4;
+                ctx.fillStyle = isBig ? '#1d4ed8' : '#0369a1'; ctx.fillRect(g.x - r, g.y - r, r * 2, r * 2);
+                ctx.fillStyle = isBig ? '#60a5fa' : '#38bdf8'; ctx.fillRect(g.x - (r - 1), g.y - (r - 1), (r - 1) * 2, (r - 1) * 2);
+                ctx.fillStyle = isBig ? '#ffffff' : '#e0f2fe'; ctx.fillRect(g.x - 1.5, g.y - 1.5, 3, 3);
             } else {
                 ctx.fillStyle = '#0284c7'; ctx.fillRect(g.x - 3, g.y - 3, 6, 6);
                 ctx.fillStyle = '#38bdf8'; ctx.fillRect(g.x - 2, g.y - 2, 4, 4);
@@ -46087,8 +46186,9 @@
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
 
-                ctx.shadowColor = isYomiClone ? '#38bdf8' : '#c084fc';
-                ctx.shadowBlur = 14;
+                ctx.strokeStyle = isYomiClone ? 'rgba(56, 189, 248, 0.36)' : 'rgba(192, 132, 252, 0.36)';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(-16, -20, 32, 40);
                 ctx.drawImage(spr, -spr.width * 0.5, -spr.height * 0.52);
                 ctx.fillStyle = isYomiClone ? 'rgba(56, 189, 248, 0.28)' : 'rgba(192, 132, 252, 0.32)';
                 ctx.fillRect(-13, -17, 26, 34);
@@ -49643,6 +49743,7 @@
         for (let i = 0; i < bullets.length; i++) {
             const b = bullets[i];
             if (b.x < vLeft - 120 || b.x > vRight + 120 || b.y < vTop - 120 || b.y > vBottom + 120) continue;
+            if (b.x < vLeft - 120 || b.x > vRight + 120 || b.y < vTop - 120 || b.y > vBottom + 120) continue;
             if (b.type === 'summon_salvo' && Array.isArray(b.trail) && b.trail.length >= 2) {
                 // 协同齐射：高辨识度弧形翡翠灵能彗尾（世界坐标平滑追踪拖带）
                 ctx.save();
@@ -50258,6 +50359,7 @@
 
         for (let i = 0; i < enemyProjectiles.length; i++) {
             const ep = enemyProjectiles[i];
+            if (ep.x < vLeft - 80 || ep.x > vRight + 80 || ep.y < vTop - 80 || ep.y > vBottom + 80) continue;
             if (ep.x < vLeft - 80 || ep.x > vRight + 80 || ep.y < vTop - 80 || ep.y > vBottom + 80) continue;
             if (ep.kind === 'boss_snowball') {
                 ctx.save();
@@ -51279,17 +51381,32 @@
             if (zombies[i].hp > 0 && zombies[i].isBoss && !zombies[i].isDummy) { activeBoss = zombies[i]; break; }
         }
         if (activeBoss) {
+            const bossVigKind = activeBoss.isFrostBoss ? 'frost' : (activeBoss.isFlameBoss ? 'flame' : (activeBoss.isVoidBoss ? 'void' : (activeBoss.isSeraphimBoss ? 'seraphim' : 'doom')));
+            const vigW = Math.max(64, Math.round(rawW * 0.5));
+            const vigH = Math.max(64, Math.round(rawH * 0.5));
+            const vigKey = `${bossVigKind}_${vigW}_${vigH}`;
+            if (_bossVignetteCache.key !== vigKey || !_bossVignetteCache.canvas) {
+                const vc = _bossVignetteCache.canvas || document.createElement('canvas');
+                vc.width = vigW;
+                vc.height = vigH;
+                const vctx = vc.getContext('2d');
+                vctx.clearRect(0, 0, vigW, vigH);
+                const grad = vctx.createRadialGradient(vigW * 0.5, vigH * 0.5, Math.min(vigW, vigH) * 0.36, vigW * 0.5, vigH * 0.5, Math.max(vigW, vigH) * 0.72);
+                grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                if (bossVigKind === 'frost') grad.addColorStop(1, 'rgba(14, 116, 144, 0.24)');
+                else if (bossVigKind === 'flame') grad.addColorStop(1, 'rgba(185, 28, 28, 0.24)');
+                else if (bossVigKind === 'void') grad.addColorStop(1, 'rgba(88, 28, 135, 0.28)');
+                else if (bossVigKind === 'seraphim') grad.addColorStop(1, 'rgba(192, 38, 211, 0.22)');
+                else grad.addColorStop(1, 'rgba(120, 53, 15, 0.20)');
+                vctx.fillStyle = grad;
+                vctx.fillRect(0, 0, vigW, vigH);
+                _bossVignetteCache.canvas = vc;
+                _bossVignetteCache.key = vigKey;
+            }
             ctx.save();
-            const isFrost = activeBoss.isFrostBoss, isFlame = activeBoss.isFlameBoss, isVoid = activeBoss.isVoidBoss, isSeraphim = activeBoss.isSeraphimBoss;
-            const grad = ctx.createRadialGradient(rawW * 0.5, rawH * 0.5, Math.min(rawW, rawH) * 0.36, rawW * 0.5, rawH * 0.5, Math.max(rawW, rawH) * 0.72);
-            grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-            if (isFrost) grad.addColorStop(1, 'rgba(14, 116, 144, 0.24)');
-            else if (isFlame) grad.addColorStop(1, 'rgba(185, 28, 28, 0.24)');
-            else if (isVoid) grad.addColorStop(1, 'rgba(88, 28, 135, 0.28)');
-            else if (isSeraphim) grad.addColorStop(1, 'rgba(192, 38, 211, 0.22)');
-            else grad.addColorStop(1, 'rgba(120, 53, 15, 0.20)');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, rawW, rawH);
+            ctx.imageSmoothingEnabled = true;
+            ctx.drawImage(_bossVignetteCache.canvas, 0, 0, vigW, vigH, 0, 0, rawW, rawH);
+            ctx.imageSmoothingEnabled = false;
             ctx.restore();
         }
 
@@ -55366,9 +55483,38 @@
     function mainLoop(now) {
         if (canvas && !canvas.isConnected) return;
         try {
-            const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+            _mainFrameId++;
+            const rawFrameMs = now - lastFrameTime;
+            const dt = Math.min(0.05, Math.max(0.001, rawFrameMs / 1000));
             lastFrameTime = now;
             updatePerfMonitorHUD(now);
+            if (gameState === 'PLAYING' && !(gameSettings && gameSettings.perf) && rawFrameMs > 4 && rawFrameMs < 250) {
+                if (!_dynResThrottleActive) {
+                    if (rawFrameMs > 23) {
+                        _dynSlowFrameStreak++;
+                        if (_dynSlowFrameStreak >= 35) {
+                            _dynResThrottleActive = true;
+                            _dynSlowFrameStreak = 0;
+                            _dynFastFrameStreak = 0;
+                            resizeGameCanvas();
+                        }
+                    } else if (_dynSlowFrameStreak > 0) {
+                        _dynSlowFrameStreak--;
+                    }
+                } else {
+                    if (rawFrameMs < 15.5) {
+                        _dynFastFrameStreak++;
+                        if (_dynFastFrameStreak >= 120) {
+                            _dynResThrottleActive = false;
+                            _dynFastFrameStreak = 0;
+                            _dynSlowFrameStreak = 0;
+                            resizeGameCanvas();
+                        }
+                    } else if (_dynFastFrameStreak > 0) {
+                        _dynFastFrameStreak = Math.max(0, _dynFastFrameStreak - 2);
+                    }
+                }
+            }
             sfx.updateBgm(gameState, zombies, waveState);
             if (gameState === 'PLAYING' && player) {
                 if (chronoRewindFx) updateChronoRewindSequence(dt);
