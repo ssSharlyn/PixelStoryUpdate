@@ -1429,7 +1429,7 @@
 
             <!-- 中央纯像素烛光木桌画布（320×150 原生像素缓冲，等比例全屏铺展不失真） -->
             <div id="tavernStageCanvasWrap" class="tavern-wood-frame flex-1 min-h-0 w-full bg-[#120905] overflow-hidden flex items-center justify-center relative p-1">
-                <canvas id="tavernCanvas" width="320" height="150"></canvas>
+                <canvas id="tavernCanvas" width="320" height="150" onclick="window.onClickTavernCanvas && window.onClickTavernCanvas(event)"></canvas>
                 <div id="tavernCanvasBanner" class="hidden absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-[#110805]/95 border-2 border-amber-400 text-amber-200 font-bold text-xs sm:text-sm tracking-wide shadow-[3px_3px_0_#090504] whitespace-nowrap pointer-events-none"></div>
             </div>
 
@@ -9976,7 +9976,7 @@
                     name: '屏息校准（被动）',
                     badge: '被动技能',
                     iconSkillId: 'sn_passive_upgrade',
-                    desc: '自带2级【钨芯穿甲弹】。站定每0.5秒获得1层“校准”（最高5层），每层提供3%攻击力与2%暴击率；移动时每秒衰减1层。释放小技能或大招开火时立即获得2层校准。\n【升级效果】：每级每层额外提升+1.5%攻击力、+1%暴击率（满级每层+10.5%攻击力、+7%暴击率）。'
+                    desc: '自带2级【钨芯穿甲弹】。校准不再衰减：持续攻击时每秒获得1层“校准”，未满5层时使用小技能或大招各获得1层（上限5层，每层提供4%攻击力与2.5%暴击率）。叠满5层进入【超限锁定】释放态（暂停叠层）：期间每层均保留满5层加成，普攻连续5发每发消耗1层直至归0，或释放大招一次性消耗全部剩余层数（每层使本次大招最终伤害+10%）。\n【升级效果】：每级每层额外提升+2%攻击力、+1%暴击率，大招每消耗1层额外伤害+2%（满级满5层+70%攻击力、+37.5%暴击率，大招满层额外+100%伤害）。'
                 },
                 {
                     name: '战术雷步（小技能）',
@@ -10084,13 +10084,13 @@
                     name: '圣盾律令（被动）',
                     badge: '被动技能 · 防御转生命 / 双态强击',
                     iconSkillId: 'au_passive_upgrade',
-                    desc: '每1点基础与装备防御提供+1最大生命；普攻额外造成6%最大生命伤害（不可暴击）。释放主动技能（含主动遗物）或收回巨盾后获得1次强化普攻（最多可存储2次，持续5秒）：\n· 盾牌在手【盾牌重击】：额外造成24%最大生命伤害、眩晕1.0秒（同目标6秒内不重复触发）并回复2.0%最大生命；\n· 盾牌展开中【重剑强击】：扩大挥斩范围并额外造成38%最大生命伤害（无眩晕）。\n【升级效果】：每级普攻生命附伤+2%（满级16%）、盾牌重击+4%（满级44%）、重剑强击+6%（满级68%）、盾击回血+0.4%（满级4.0%）。'
+                    desc: '每1点基础与装备防御提供+1最大生命；普攻额外造成6%最大生命伤害（不可暴击）。释放主动技能（含主动遗物）或收回巨盾后获得1次强化普攻（最多可存储2次，持续5秒）：\n· 盾牌在手【盾牌重击】：额外造成24%最大生命伤害、眩晕1.0秒（同目标6秒内不重复触发）并回复2.0%最大生命；\n· 盾牌展开与收回途中【重剑强击】：扩大挥斩范围并额外造成38%最大生命伤害（无眩晕）。\n【升级效果】：每级普攻生命附伤+2%（满级16%）、盾牌重击+4%（满级44%）、重剑强击+6%（满级68%）、盾击回血+0.4%（满级4.0%）。'
                 },
                 {
                     name: '光晕巨盾（小技能）',
                     badge: '主动技能 · 冷却18秒',
                     iconSkillId: 'au_skill_upgrade',
-                    desc: '将光晕巨盾砸向地面展开圣光壁垒，对前方扇形敌人造成120%攻击力+26%最大生命伤害，并在3.0秒内阻挡敌方飞行物。展开0.4秒后可再次点击或待持续结束自动收回，沿回飞路径造成85%攻击力+20%最大生命伤害并再次触发强化普攻。\n【升级效果】：每级展开与收回伤害+20%（满级200%倍率），技能冷却-5%（满级13.5秒）。'
+                    desc: '将光晕巨盾砸向地面展开圣光巨盾，对前方扇形敌人造成120%攻击力+26%最大生命伤害，并在3.0秒内阻挡敌方飞行物。展开0.4秒后可再次点击或待持续结束自动收回，沿回飞路径造成85%攻击力+20%最大生命伤害；盾牌完全回到手中后立即刷新普攻并进入技能冷却。\n【升级效果】：每级展开与收回伤害+20%（满级200%倍率），技能冷却-5%（满级13.5秒）。'
                 },
                 {
                     name: '审判降临（大招）',
@@ -14437,7 +14437,7 @@
             ".oekCCooCCkeo.",
             "..ooekkkkeoo..",
             "....oooooo...."
-        ], getDesc(l) { return `每层校准额外提供+1.5%攻击力、+1%暴击率（每层+${fmt1(3 + l * 1.5)}%攻击力、+${2 + l}%暴击率，满5层+${fmt1((3 + l * 1.5) * 5)}%攻击力、+${(2 + l) * 5}%暴击率）。`; } },
+        ], getDesc(l) { return `每层校准额外+2%攻击力、+1%暴击率，爆发期大招每消耗1层额外伤害+2%（当前每层+${fmt1(4 + l * 2)}%攻击力、+${fmt1(2.5 + l * 1)}%暴击率，满5层+${fmt1((4 + l * 2) * 5)}%攻击力、+${fmt1((2.5 + l * 1) * 5)}%暴击率，大招满层+${(10 + l * 2) * 5}%伤害）。`; } },
         // 凌汐·战术雷步：跃动蓝影翻滚弧 + 电子闪烁红灯战术地雷
         { id: 'sn_skill_upgrade', heroOnly: 'lingxi', name: '战术雷步强化', category: '专属强化', catColor: 'text-amber-300 border-amber-500/60 bg-amber-950/60', order: 117, maxLv: 5, hasCd: false, iconMatrix: [
             "...oooooo.....",
@@ -17043,7 +17043,7 @@
             ".oDDDDowkwkwo.",
             ".oooooooooooo.",
             ".............."
-        ], desc: '【唯一】每次玩幸运骰子可免费重投1次全部骰子。', onBuy(p) {} },
+        ], desc: '【唯一】每次玩幸运骰子可免费选定1颗骰子单独重投1次。', onBuy(p) {} },
         { id: 'trinket_tavern_flask', name: '烈酒随身壶', rarity: 1, baseCost: 30, maxStacks: 1, onlyEndless: true, iconMatrix: [
             ".....oooo.....",
             "....oYyyYo....",
@@ -18193,7 +18193,7 @@
             "...oAAYYAAo...",
             "....oooooo....",
             ".............."
-        ], getDesc(r) { const hpPct = [35, 48, 62, 75][r] || 35; return `注射巨神血清，立即获得+${hpPct}%临时最大生命与等额临时生命池，并在6秒内线性衰减归零（期间受击优先消耗临时生命池）。`; } }
+        ], getDesc(r) { const hpPct = [35, 48, 62, 75][r] || 35; return `注射巨神血清，立即获得+${hpPct}%临时最大生命与等额临时生命池，并在3秒内线性衰减归零（期间受击优先消耗临时生命池）。`; } }
     ];
     SHOP_RELIC_BASES.forEach(rb => {
         rb.iconUrl = rb.iconMatrix ? createSkillPixelIcon(rb.iconMatrix, 3) : (SKILL_MAP[rb.iconSkillId] ? SKILL_MAP[rb.iconSkillId].iconUrl : '');
@@ -21106,7 +21106,7 @@
             sakuraSwordSwingDir: 1, sakuraSwordSwingVisualTimer: 0, sakuraPostSkillSpeedTimer: 0,
             yomiBlades: [], yomiSkillState: { active: false, timer: 0, maxTimer: 4.0, targetUid: null }, yomiPullAnim: null, yomiDashAnim: null, yomiVampBuffTimer: 0, yomiUltTickTimer: 0.25,
             xinglanRingAngle: 0, xinglanRingRadius: 100, xinglanGroundSwords: [], xinglanReturningSwords: [], xinglanUltTickTimer: 0,
-            calibrationStacks: 0, calibrationTimer: 0, calibrationDecayTimer: 0, calibrationDecaying: false, sniperRollTimer: 0, sniperRollVx: 0, sniperRollVy: 0,
+            calibrationStacks: 0, calibrationTimer: 0, calibrationDecayTimer: 0, calibrationDecaying: false, calibrationOverdrive: false, lingxiAttackActiveTimer: 0, sniperRollTimer: 0, sniperRollVx: 0, sniperRollVy: 0,
             sniperSkillCharges: 2, sniperSkillMaxCharges: 2, sniperSkillChargeTimer: 0, sniperSkillCastCdTimer: 0,
             sniperUltCharges: 3, sniperUltMaxCharges: 3, sniperUltChargeTimer: 0, sniperUltShotsLeft: 3, sniperUltPostFireTimer: 0, sniperUltExitCdTimer: 0,
             kurohaShotCounter: 0, kurohaVampGroup: null, kurohaNightCatShotsLeft: 0, kurohaRocketReady: false, kurohaRocketWindowTimer: 0, kurohaUltCycle: 0,
@@ -21120,7 +21120,7 @@
                 leapDmgMult: 3.0, pounceDmgMult: 2.2, pathDmgMult: 1.5
             },
             kohakuMountTimer: 0, kohakuMountMax: 4.0, kohakuMountBlocks: 0, kohakuRecallActive: false,
-            titanSerumTimer: 0, titanSerumMaxTimer: 6.0, titanSerumMaxBonus: 0, titanSerumCurBonus: 0, titanSerumPool: 0,
+            titanSerumTimer: 0, titanSerumMaxTimer: 3.0, titanSerumMaxBonus: 0, titanSerumCurBonus: 0, titanSerumPool: 0,
             plagueSpreadTimer: 3.0, spiritBirdFireFlash: 0,
             kohakuBerserkEcd: 0, kohakuBerserkRcd: 0, kohakuUltTapLock: 0,
             kohakuVampWindow: null, kohakuThrustVisualTimer: 0, kohakuSweepVisualTimer: 0, kohakuSweepDir: 1,
@@ -21246,7 +21246,7 @@
                 _statsFrameCache.lv === p.level &&
                 _statsFrameCache.flags === cacheFlags &&
                 _statsFrameCache.spirit === (p.battleSpiritStacks || 0) &&
-                _statsFrameCache.calib === (p.calibrationStacks || 0) &&
+                _statsFrameCache.calib === ((p.calibrationStacks || 0) + (p.calibrationOverdrive ? 10 : 0)) &&
                 _statsFrameCache.tankMom === (p.tankMomentumStacks || 0) &&
                 _statsFrameCache.titan === (p.titanSerumCurBonus || 0) &&
                 _statsFrameCache.sgSpd === (p.sgSpeedBoostTimer || 0)
@@ -21394,9 +21394,11 @@
         const afterglowCritPct = 0;
         const focusCritPct = hasFocusBuff ? 15 : 0;
         const focusCritDmgPct = hasFocusBuff ? 25 : 0;
-        const calibStacks = (!excludeTempBuffs && isLingxi) ? Math.min(5, Math.max(0, p.calibrationStacks || 0)) : 0;
-        const calibAtkMult = isLingxi ? (calibStacks * (0.03 + snPassLv * 0.015)) : 0;
-        const calibCritPct = isLingxi ? round1(calibStacks * (2 + snPassLv * 1)) : 0;
+        const rawCalibStacks = (!excludeTempBuffs && isLingxi) ? Math.min(5, Math.max(0, p.calibrationStacks || 0)) : 0;
+        const isCalibOverdrive = !excludeTempBuffs && isLingxi && Boolean(p.calibrationOverdrive) && rawCalibStacks > 0;
+        const calibStacks = isCalibOverdrive ? 5 : rawCalibStacks;
+        const calibAtkMult = isLingxi ? (calibStacks * (0.04 + snPassLv * 0.02)) : 0;
+        const calibCritPct = isLingxi ? round1(calibStacks * (2.5 + snPassLv * 1)) : 0;
         const bookCritRatePct = round1((sb.critRatePct || 0) + (s.crit_rate || 0) * 8 + fateWheelBonusCrit + rangeFinderCrit + afterglowCritPct + focusCritPct + calibCritPct);
         const rawCritPct = Math.max(0, bookCritRatePct);
         const overflowCritPct = tr.trinket_inf_edge ? Math.max(0, rawCritPct - 100) : 0;
@@ -21664,7 +21666,7 @@
             _statsFrameCache.lv = p.level;
             _statsFrameCache.flags = cacheFlags;
             _statsFrameCache.spirit = p.battleSpiritStacks || 0;
-            _statsFrameCache.calib = p.calibrationStacks || 0;
+            _statsFrameCache.calib = (p.calibrationStacks || 0) + (p.calibrationOverdrive ? 10 : 0);
             _statsFrameCache.tankMom = p.tankMomentumStacks || 0;
             _statsFrameCache.titan = p.titanSerumCurBonus || 0;
             _statsFrameCache.sgSpd = p.sgSpeedBoostTimer || 0;
@@ -23520,7 +23522,7 @@
     function performAureliaMeleeAttack(baseAngle) {
         if (!player) return;
         const stats = getPlayerStats(player);
-        const shieldPlanted = Boolean(player.aureliaShieldWall && player.aureliaShieldWall.state === 'planted');
+        const shieldPlanted = Boolean(player.aureliaShieldWall && (player.aureliaShieldWall.state === 'planted' || player.aureliaShieldWall.state === 'returning'));
         const empCharges = getAureliaEmpoweredCharges(player);
         const isEmpowered = empCharges > 0;
         const attackMode = isEmpowered ? (shieldPlanted ? 'greatsword_cleave' : 'shield_bash') : 'normal';
@@ -24327,6 +24329,23 @@
         return bestZ;
     }
 
+    function addLingxiCalibrationStack(p, amount = 1) {
+        if (!p || p.heroId !== 'lingxi' || amount <= 0) return false;
+        // 满 5 层进入【超限锁定】掉层释放态期间暂停叠层
+        if (p.calibrationOverdrive && (p.calibrationStacks || 0) > 0) return false;
+        const prev = Math.min(5, Math.max(0, p.calibrationStacks || 0));
+        const next = Math.min(5, prev + amount);
+        p.calibrationStacks = next;
+        if (next >= 5 && !p.calibrationOverdrive) {
+            p.calibrationOverdrive = true;
+            p.calibrationTimer = 0;
+            spawnPixelParticles(p.x, p.y - 12, '#facc15', 10, 145, 3.0, 0.25);
+            spawnFloatingText(p.x, p.y - 46, '超限锁定! (5发满额)', '#fde047', 12, -38);
+            return true;
+        }
+        return false;
+    }
+
     function fireLingxiUltRailShot(aimOverride = null) {
         if (!player || player.heroId !== 'lingxi') return;
         const maxChg = player.sniperUltMaxCharges || 3;
@@ -24334,12 +24353,24 @@
         if (prevChg <= 0) return;
         player.sniperUltCharges = prevChg - 1;
         player.sniperUltShotsLeft = player.sniperUltCharges;
-        // 大招每次发射时立即 +2 层屏息校准（上限 5 层），同时停止掉层并刷新计时器（在计算本次伤害前生效）
-        player.calibrationStacks = Math.min(5, (player.calibrationStacks || 0) + 2);
-        player.calibrationDecaying = false;
-        player.calibrationDecayTimer = 0;
-        player.calibrationTimer = 0;
+        // 凌汐被动【屏息校准】：
+        // 未满 5 层（非超限锁定态）时不触发掉层，使用技能固定 +1 层校准（若恰好叠满 5 层则进入超限锁定态）
+        // 已满 5 层（超限锁定态）时，本次大招按满 5 层面板结算并一次性耗尽当前全部剩余层数（每层额外增伤）
+        const wasUltOverdrive = Boolean(player.calibrationOverdrive && (player.calibrationStacks || 0) > 0);
+        let ultConsumedStacks = 0;
+        if (!wasUltOverdrive) {
+            addLingxiCalibrationStack(player, 1);
+        } else {
+            ultConsumedStacks = Math.min(5, Math.max(1, player.calibrationStacks || 0));
+        }
         const stats = getPlayerStats(player);
+        const snPassLv = (player.skills && player.skills.sn_passive_upgrade) || 0;
+        const ultCalibBonusMult = ultConsumedStacks > 0 ? (1 + ultConsumedStacks * (0.10 + snPassLv * 0.02)) : 1;
+        if (ultConsumedStacks > 0) {
+            player.calibrationStacks = 0;
+            player.calibrationOverdrive = false;
+            player.calibrationTimer = 0;
+        }
         // 仅在实际开火消耗大招充能后填满主武器弹匣
         player.sniperUltFiredAny = true;
         player.isReloading = false;
@@ -24404,7 +24435,8 @@
             forceNightCatCrit = true;
             player.nightCatCritReady = false;
         }
-        const rawShotDmg = stats.damage * stats.snUltShotDmgMult;
+        const rawShotDmg = stats.damage * stats.snUltShotDmgMult * ultCalibBonusMult;
+        if (ultConsumedStacks > 0) screenShake = Math.max(screenShake, 13);
         const snap = zombies.slice();
         let anyHeavyImpact = false;
         for (let i = 0; i < snap.length; i++) {
@@ -24416,19 +24448,22 @@
             if (proj >= -18 && proj <= rayLen && perp <= (z.radius || 16) + 28) {
                 const isCrit = forceNightCatCrit || (stats.critRate > 0 && Math.random() < stats.critRate);
                 const finalDmg = isCrit ? round1(rawShotDmg * stats.critDamageMult) : round1(rawShotDmg);
-                damageZombie(z, finalDmg, ux * 220, uy * 220, '#38bdf8', isCrit);
-                if (isCrit || z.isBoss || z.hp <= 0) anyHeavyImpact = true;
+                damageZombie(z, finalDmg, ux * 220, uy * 220, ultConsumedStacks > 0 ? '#fde047' : '#38bdf8', isCrit);
+                if (isCrit || z.isBoss || z.hp <= 0 || ultConsumedStacks > 0) anyHeavyImpact = true;
                 if (z.hp > 0) {
                     z.slowTimer = Math.max(z.slowTimer || 0, 1.0);
                     z.slowMult = 0.50;
                     spawnFloatingText(z.x, z.y - z.radius - 14, '减速50%!', '#38bdf8', 11, -34);
                 }
-                spawnPixelParticles(z.x, z.y, '#38bdf8', 10, 165, 3.5, 0.28);
+                spawnPixelParticles(z.x, z.y, ultConsumedStacks > 0 ? '#fde047' : '#38bdf8', 10, 165, 3.5, 0.28);
             }
         }
         if (anyHeavyImpact) triggerMicroHitStop(0.036);
         const rem = player.sniperUltCharges || 0;
-        spawnFloatingText(player.x, player.y - 46, rem > 0 ? `超限穿甲弹! (余${rem}发)` : '超限终结穿甲弹!', '#38bdf8', 13, -46);
+        const ultLabel = ultConsumedStacks > 0
+            ? `超限核爆穿甲! (耗${ultConsumedStacks}层 +${Math.round((ultCalibBonusMult - 1) * 100)}%)`
+            : (rem > 0 ? `超限穿甲弹! (余${rem}发)` : '超限终结穿甲弹!');
+        spawnFloatingText(player.x, player.y - 46, ultLabel, ultConsumedStacks > 0 ? '#fde047' : '#38bdf8', 13, -46);
         updateHUD(true);
     }
 
@@ -25921,7 +25956,7 @@
                 const empStk = grantAureliaEmpoweredCharge(player, 1);
                 if (sfx && typeof sfx.aureliaShieldRecall === 'function') sfx.aureliaShieldRecall();
                 spawnPixelParticles(player.aureliaShieldWall.x, player.aureliaShieldWall.y, '#fde047', 12, 165, 3.4, 0.28);
-                spawnFloatingText(player.x, player.y - 44, empStk > 1 ? `圣盾召回! 强化盾击就绪 (${empStk}/2)` : '圣盾召回! 强化盾击就绪', '#fde047', 12, -42);
+                spawnFloatingText(player.x, player.y - 44, empStk > 1 ? `圣盾召回! 强化就绪 (${empStk}/2)` : '圣盾召回! 强化就绪', '#fde047', 12, -42);
                 updateHeroSpecificUIButtons('aurelia');
                 updateHUD(true);
                 return;
@@ -25966,7 +26001,8 @@
             spawnDirectionalParticles(wallX, wallY, aimAng, 1.3, '#fde047', 18, 210, 4.0, 0.34);
             spawnPixelParticles(wallX, wallY, '#60a5fa', 12, 165, 3.4, 0.30);
 
-            player.grenadeCdTimer = stats.grenadeMaxCd;
+            // 小技能在收盾完全结束前不提前结算冷却
+            player.grenadeCdTimer = 0;
             const deployEmpStk = grantAureliaEmpoweredCharge(player, 1);
             player.aureliaShieldWall = {
                 state: 'planted',
@@ -26423,11 +26459,8 @@
             }
             player.sniperSkillCastCdTimer = 1.0;
             player.grenadeCdTimer = Math.max(1.0, nextSkillCharges <= 0 ? (player.sniperSkillChargeTimer || stats.grenadeMaxCd || 20.0) : 0);
-            // 释放小技能立即 +2 层屏息校准（上限 5 层），同时停止掉层并刷新计时器
-            player.calibrationStacks = Math.min(5, (player.calibrationStacks || 0) + 2);
-            player.calibrationDecaying = false;
-            player.calibrationDecayTimer = 0;
-            player.calibrationTimer = 0;
+            // 未满 5 层时释放小技能固定 +1 层校准（超限锁定掉层期暂停叠层）
+            addLingxiCalibrationStack(player, 1);
             const postCalibStats = getPlayerStats(player);
             // 使用小技能后，闪避进入 0.5s 冷却
             player.dodgeCdTimer = Math.max(player.dodgeCdTimer || 0, 0.5);
@@ -30764,6 +30797,10 @@
         p.bossDoomWindupTimer = 0;
         p.bossFrostReady = false;
         p.bossFrostReadyTimer = 0;
+        if (!rushRules.resetCooldowns && p.aureliaShieldWall) {
+            p.aureliaShieldWall = null;
+            p.grenadeCdTimer = Math.max(p.grenadeCdTimer || 0, stats.grenadeMaxCd);
+        }
 
         // 仅普通难度重置全部主动技能、闪避、被动内置冷却与遗物CD；困难/噩梦/极限保留当前CD进度
         if (rushRules.resetCooldowns) {
@@ -32400,8 +32437,8 @@
                 player.titanSerumCurBonus = round1((player.titanSerumCurBonus || 0) + addBonus);
                 player.titanSerumPool = round1((player.titanSerumPool || 0) + addBonus);
                 player.titanSerumMaxBonus = Math.max(player.titanSerumMaxBonus || 0, player.titanSerumCurBonus);
-                player.titanSerumTimer = Math.max(player.titanSerumTimer || 0, 6.0);
-                player.titanSerumMaxTimer = 6.0;
+                player.titanSerumTimer = Math.max(player.titanSerumTimer || 0, 3.0);
+                player.titanSerumMaxTimer = 3.0;
                 player.maxHp = round1((player.maxHp || 100) + addBonus);
                 player.hp = Math.min(player.maxHp, round1((player.hp || 1) + addBonus));
             } else {
@@ -32413,8 +32450,8 @@
                 player.titanSerumCurBonus = targetBonus;
                 player.titanSerumMaxBonus = targetBonus;
                 player.titanSerumPool = targetBonus;
-                player.titanSerumTimer = 6.0;
-                player.titanSerumMaxTimer = 6.0;
+                player.titanSerumTimer = 3.0;
+                player.titanSerumMaxTimer = 3.0;
                 player.maxHp = round1((player.maxHp || 100) + deltaMax);
                 player.hp = Math.min(player.maxHp, round1((player.hp || 1) + deltaHp));
             }
@@ -33134,16 +33171,18 @@
         if (hId === 'lingxi') {
             const pLv = s.sn_passive_upgrade || 0, eLv = s.sn_skill_upgrade || 0, rLv = s.sn_ult_upgrade || 0;
             const curCalib = Math.min(5, Math.max(0, p.calibrationStacks || 0));
-            const perAtkPct = round1(3 + pLv * 1.5);
-            const perCritPct = 2 + pLv;
+            const isOver = Boolean(p.calibrationOverdrive && curCalib > 0);
+            const perAtkPct = round1(4 + pLv * 2);
+            const perCritPct = round1(2.5 + pLv * 1);
+            const perUltPct = 10 + pLv * 2;
             return [
                 {
                     slot: '被动', slotCls: 'text-emerald-300 border-emerald-500/60 bg-emerald-950/70', lv: pLv,
-                    name: '屏息校准', cdShort: `${curCalib}/5层`,
+                    name: '屏息校准', cdShort: isOver ? `锁定${curCalib}发` : `${curCalib}/5层`,
                     iconUrl: getIcon(0, 'sn_passive_upgrade'),
                     title: `屏息校准${pLv > 0 ? ` (${toRoman(pLv)})` : ''}`,
-                    badge: mkBadge('被动技能', pLv, `当前 ${curCalib}/5 层`),
-                    desc: `自带 2 级【钨芯穿甲弹】。站定每 0.5 秒获 1 层“校准”（最高 5 层，当前 ${curCalib} 层），每层提供 +${fmt1(perAtkPct)}% 攻击力与 +${perCritPct}% 暴击率（满层 +${fmt1(round1(perAtkPct * 5))}% 攻击力、+${perCritPct * 5}% 暴击率）；移动每秒衰减 1 层，小技能/大招开火立即 +2 层。`
+                    badge: mkBadge('被动技能', pLv, isOver ? `超限锁定 · 余 ${curCalib} 发` : `蓄能 ${curCalib}/5 层`),
+                    desc: `自带 2 级【钨芯穿甲弹】。校准不再衰减：持续攻击每秒 +1 层，未满 5 层时使用小技能/大招各 +1 层（每层 +${fmt1(perAtkPct)}% 攻击力、+${fmt1(perCritPct)}% 暴击率）。满 5 层进入【超限锁定】释放态（暂停叠层），每层均锁定享受满 5 层加成（+${fmt1(round1(perAtkPct * 5))}% 攻击力、+${fmt1(round1(perCritPct * 5))}% 暴击率），普攻连打 5 发耗尽归 0，或大招一发耗尽全部剩余层数（每层额外 +${perUltPct}% 最终伤害，满 5 层 +${perUltPct * 5}%）。`
                 },
                 {
                     slot: '小技能', slotCls: 'text-sky-300 border-sky-500/60 bg-sky-950/70', lv: eLv,
@@ -33259,7 +33298,7 @@
                     iconUrl: getIcon(0, 'au_passive_upgrade'),
                     title: `圣盾律令${pLv > 0 ? ` (${toRoman(pLv)})` : ''}`,
                     badge: mkBadge('被动技能 · 重装近战', pLv, ''),
-                    desc: `每 1 点基础与装备防御提供 +1 最大生命；普攻额外附带 ${pctStr(stats.auBasicHpPct)} 最大生命伤害（额外生命伤害不暴击）。释放主动技能（含主动遗物）或召回巨盾后获得 1 次强化普攻（最多可存储 2 次，持续 5 秒）：持盾触发【盾牌重击】，额外造成 ${pctStr(stats.auBashHpPct)} 最大生命伤害、1.0 秒眩晕（同目标 6 秒内置冷却）并回复 ${Math.round(stats.auBashHealPct * 1000) / 10}% 最大生命；巨盾展开时触发【重剑强击】，大幅扩大挥砍范围并额外造成 ${pctStr(stats.auHeavyHpPct)} 最大生命伤害。`
+                    desc: `每 1 点基础与装备防御提供 +1 最大生命；普攻额外附带 ${pctStr(stats.auBasicHpPct)} 最大生命伤害（额外生命伤害不暴击）。释放主动技能（含主动遗物）或召回巨盾后获得 1 次强化普攻（最多可存储 2 次，持续 5 秒）：持盾触发【盾牌重击】，额外造成 ${pctStr(stats.auBashHpPct)} 最大生命伤害、1.0 秒眩晕（同目标 6 秒内置冷却）并回复 ${Math.round(stats.auBashHealPct * 1000) / 10}% 最大生命；巨盾展开与收回途中触发【重剑强击】，大幅扩大挥砍范围并额外造成 ${pctStr(stats.auHeavyHpPct)} 最大生命伤害。`
                 },
                 {
                     slot: '小技能', slotCls: 'text-sky-300 border-sky-400/70 bg-sky-950/70', lv: eLv,
@@ -33267,7 +33306,7 @@
                     iconUrl: getIcon(1, 'au_skill_upgrade'),
                     title: `光晕巨盾${eLv > 0 ? ` (${toRoman(eLv)})` : ''}`,
                     badge: mkBadge('主动技能 · 阻挡弹幕', eLv, `冷却 ${secStr(stats.grenadeMaxCd)}`),
-                    desc: `砸地展开光晕巨盾，造成 ${pctStr(1.20 * stats.auSkillDmgMult)} 攻击力 + ${pctStr(0.26 * stats.auSkillDmgMult)} 最大生命扇形伤害，并立起持续 3.0 秒的光晕盾墙阻挡敌方飞行物。展开 0.4 秒后可再次点击或到期召回巨盾，对沿途敌人造成 ${pctStr(0.85 * stats.auSkillDmgMult)} 攻击力 + ${pctStr(0.20 * stats.auSkillDmgMult)} 最大生命伤害。\n当前冷却：${secStr(stats.grenadeMaxCd)}`
+                    desc: `砸地展开光晕巨盾，造成 ${pctStr(1.20 * stats.auSkillDmgMult)} 攻击力 + ${pctStr(0.26 * stats.auSkillDmgMult)} 最大生命扇形伤害，并立起持续 3.0 秒的光晕巨盾阻挡敌方飞行物。展开 0.4 秒后可再次点击或到期召回巨盾，对沿途敌人造成 ${pctStr(0.85 * stats.auSkillDmgMult)} 攻击力 + ${pctStr(0.20 * stats.auSkillDmgMult)} 最大生命伤害；收盾完全结束后立即刷新普攻并进入冷却。\n当前冷却：${secStr(stats.grenadeMaxCd)}`
                 },
                 {
                     slot: '大招', slotCls: 'text-yellow-200 border-yellow-400/70 bg-yellow-950/70', lv: rLv,
@@ -34772,8 +34811,10 @@
                         ? `光辉之力 (${player.ultActiveTimer.toFixed(1)}s) · 强化${empCharges}/2`
                         : `光辉之力 · 审判圣域 (${player.ultActiveTimer.toFixed(1)}s)`;
                     reloadText.className = 'text-[11px] text-amber-300 font-bold';
-                } else if (isEmp && shieldPlanted) {
-                    reloadText.textContent = `重剑强击 (${empCharges}/2) · 巨盾 (${wall.timer.toFixed(1)}s)`;
+                } else if (isEmp && (shieldPlanted || shieldReturning)) {
+                    reloadText.textContent = shieldPlanted
+                        ? `重剑强击 (${empCharges}/2) · 巨盾 (${wall.timer.toFixed(1)}s)`
+                        : `重剑强击 (${empCharges}/2) · 圣盾飞回中`;
                     reloadText.className = 'text-[11px] text-sky-300 font-bold';
                 } else if (isEmp) {
                     reloadText.textContent = `盾牌重击就绪 (${empCharges}/2)!`;
@@ -35062,10 +35103,11 @@
                 recastCircle.setAttribute('stroke', '#38bdf8');
                 recastCircle.style.strokeDashoffset = String(282.7 * (1 - ratio));
                 recastCircle.style.filter = 'drop-shadow(0 0 8px #38bdf8)';
-            } else if (player.heroId === 'aurelia' && player.aureliaShieldWall && player.aureliaShieldWall.state === 'planted' && (player.aureliaShieldWall.timer || 0) > 0) {
+            } else if (player.heroId === 'aurelia' && player.aureliaShieldWall && ((player.aureliaShieldWall.state === 'planted' && (player.aureliaShieldWall.timer || 0) > 0) || player.aureliaShieldWall.state === 'returning')) {
                 recastSvg.classList.remove('hidden');
-                const ratio = Math.max(0, Math.min(1, (player.aureliaShieldWall.timer || 0) / (player.aureliaShieldWall.maxTimer || 3.0)));
-                const recallReady = (player.aureliaShieldWall.elapsed || 0) >= 0.4;
+                const isRet = player.aureliaShieldWall.state === 'returning';
+                const ratio = isRet ? 1.0 : Math.max(0, Math.min(1, (player.aureliaShieldWall.timer || 0) / (player.aureliaShieldWall.maxTimer || 3.0)));
+                const recallReady = isRet || (player.aureliaShieldWall.elapsed || 0) >= 0.4;
                 const ringCol = recallReady ? '#facc15' : '#38bdf8';
                 recastCircle.setAttribute('stroke', ringCol);
                 recastCircle.style.strokeDashoffset = String(282.7 * (1 - ratio));
@@ -35178,7 +35220,7 @@
         const isKurohaRocketActive = player.heroId === 'kuroha' && player.kurohaRocketReady && (player.kurohaRocketWindowTimer || 0) > 0;
         const isKohakuBerserk = player.heroId === 'kohaku' && (player.ultActiveTimer || 0) > 0.05;
         const isKohakuMountOrRecall = player.heroId === 'kohaku' && ((player.kohakuMountTimer || 0) > 0.05 || player.kohakuRecallActive);
-        const isAureliaShieldRecallable = player.heroId === 'aurelia' && player.aureliaShieldWall && player.aureliaShieldWall.state === 'planted' && (player.aureliaShieldWall.elapsed || 0) >= 0.4;
+        const isAureliaShieldRecallable = Boolean(player.heroId === 'aurelia' && player.aureliaShieldWall && (player.aureliaShieldWall.state === 'planted' || player.aureliaShieldWall.state === 'returning'));
         if (isKohakuBerserk) {
             if ((player.kohakuBerserkEcd || 0) > 0.05) {
                 cdOverlay.classList.remove('hidden');
@@ -36023,16 +36065,23 @@
         }
         if (player.heroId === 'lingxi' && (player.calibrationStacks || 0) > 0) {
             const stk = Math.min(5, player.calibrationStacks);
+            const isOver = Boolean(player.calibrationOverdrive);
+            const effStk = isOver ? 5 : stk;
             const snPassLv = s.sn_passive_upgrade || 0;
-            const atkPct = round1(stk * (3 + snPassLv * 1.5));
-            const critPct = round1(stk * (2 + snPassLv * 1));
-            const decaying = Boolean(player.calibrationDecaying);
+            const atkPct = round1(effStk * (4 + snPassLv * 2));
+            const critPct = round1(effStk * (2.5 + snPassLv * 1));
+            const ultBonusPct = stk * (10 + snPassLv * 2);
             list.push({
-                id: 'lingxi_calib', kind: 'buff', name: '屏息校准', stacks: stk,
-                rem: decaying ? Math.max(0, 1.0 - (player.calibrationDecayTimer || 0)) : 0,
-                max: decaying ? 1.0 : 0,
-                metaTag: decaying ? '掉层中' : '校准维持',
-                desc: `攻击力 +${atkPct}%、暴击率 +${critPct}%（移动每 1.0s 掉 1 层；站定 0.5s 止损并 +1 层；E/大招开火 +2 层）`
+                id: 'lingxi_calib',
+                kind: isOver ? 'ready' : 'buff',
+                name: isOver ? '超限锁定' : '屏息校准',
+                stacks: stk,
+                rem: 0,
+                max: 0,
+                metaTag: isOver ? `余${stk}发满额` : `蓄能 ${stk}/5`,
+                desc: isOver
+                    ? `满 5 层释放态（锁定攻击力 +${atkPct}%、暴击率 +${critPct}%）：普攻每发消耗 1 层（余 ${stk} 发），大招一发耗尽全部剩余层数并额外 +${ultBonusPct}% 最终伤害`
+                    : `攻击力 +${atkPct}%、暴击率 +${critPct}%（不衰减；持续攻击每秒 +1 层，小技能/大招各 +1 层，满 5 层进入超限锁定）`
             });
         }
         if (player.heroId === 'yomi' && (player.yomiVampBuffTimer || 0) > 0.02) {
@@ -36078,7 +36127,7 @@
         }
         const auEmpStacks = player.heroId === 'aurelia' ? getAureliaEmpoweredCharges(player) : 0;
         if (auEmpStacks > 0 && (player.aureliaEmpoweredTimer || 0) > 0.02) {
-            const shieldPlanted = Boolean(player.aureliaShieldWall && player.aureliaShieldWall.state === 'planted');
+            const shieldPlanted = Boolean(player.aureliaShieldWall && (player.aureliaShieldWall.state === 'planted' || player.aureliaShieldWall.state === 'returning'));
             if (shieldPlanted) {
                 const hpPct = Math.round((stats.auHeavyHpPct || 0.38) * 100);
                 list.push({
@@ -36220,7 +36269,7 @@
         if ((player.titanSerumTimer || 0) > 0.02 && (player.titanSerumCurBonus || 0) > 0) {
             list.push({
                 id: 'titan_serum', kind: 'buff', name: '巨神血清', stacks: 0,
-                rem: player.titanSerumTimer, max: player.titanSerumMaxTimer || 6.0,
+                rem: player.titanSerumTimer, max: player.titanSerumMaxTimer || 3.0,
                 desc: `临时最大生命与生命值 +${fmt1(player.titanSerumCurBonus)}（随时间线性衰减至 0）`
             });
         }
@@ -37419,6 +37468,9 @@
                 if (dist <= step + 22) {
                     const alreadyGranted = Boolean(wall.recallEmpoweredGranted);
                     player.aureliaShieldWall = null;
+                    // 收盾完全结束：立即刷新普攻冷却防止卡手，并在此刻正式开始结算小技能冷却
+                    player.fireTimer = 0;
+                    player.grenadeCdTimer = stats.grenadeMaxCd;
                     if (!alreadyGranted) {
                         grantAureliaEmpoweredCharge(player, 1);
                     } else if (getAureliaEmpoweredCharges(player) > 0) {
@@ -37432,62 +37484,32 @@
         }
 
         // 凌汐被动【屏息校准】：
-        // 开始移动且层数 > 0 时进入掉层状态，每 1.0s 掉 1 层（重新移动清空站定计时）；
-        // 站定不足 0.5s 时掉层计时不停止、继续掉层；站定满 0.5s 立刻停止掉层、清空掉层计时并 +1 层（满 5 层同样停止并刷新计时）；
-        // 翻滚（E）与闪避（Space）期间冻结计时。
+        // 校准不再衰减；未满 5 层（非超限锁定态）时，持续攻击期间（开火后 1.5s 活跃窗，换弹暂停不归零）每 1.0s 获得 1 层校准；
+        // 叠满 5 层进入【超限锁定】释放态（暂停叠层），每层锁定保留满 5 层面板，普攻打 5 发或大招一发耗尽归 0 后重新蓄能。
         if (player.heroId === 'lingxi') {
-            const isRollingOrDodging = wasRollingOrDodgingThisFrame || (player.sniperRollTimer || 0) > 0 || player.isDodging;
-            if (!isRollingOrDodging) {
-                if (player.isMoving) {
+            if ((player.calibrationStacks || 0) <= 0) {
+                player.calibrationStacks = 0;
+                player.calibrationOverdrive = false;
+            }
+            if (!player.isReloading && (player.lingxiAttackActiveTimer || 0) > 0) {
+                player.lingxiAttackActiveTimer = Math.max(0, player.lingxiAttackActiveTimer - dt);
+                if (player.lingxiAttackActiveTimer <= 0) {
                     player.calibrationTimer = 0;
-                    if ((player.calibrationStacks || 0) > 0) {
-                        player.calibrationDecaying = true;
-                        player.calibrationDecayTimer = (player.calibrationDecayTimer || 0) + dt;
-                        while (player.calibrationDecayTimer >= 1.0 && (player.calibrationStacks || 0) > 0) {
-                            player.calibrationDecayTimer -= 1.0;
-                            player.calibrationStacks = Math.max(0, (player.calibrationStacks || 0) - 1);
-                        }
-                        if ((player.calibrationStacks || 0) <= 0) {
-                            player.calibrationStacks = 0;
-                            player.calibrationDecayTimer = 0;
-                            player.calibrationDecaying = false;
-                        }
-                    } else {
-                        player.calibrationDecayTimer = 0;
-                        player.calibrationDecaying = false;
-                    }
-                } else {
-                    const needStandCycle = player.calibrationDecaying || (player.calibrationStacks || 0) < 5;
-                    if (needStandCycle) {
-                        player.calibrationTimer = (player.calibrationTimer || 0) + dt;
-                        if (player.calibrationTimer >= 0.5) {
-                            player.calibrationDecaying = false;
-                            player.calibrationDecayTimer = 0;
-                            player.calibrationStacks = Math.min(5, (player.calibrationStacks || 0) + 1);
-                            player.calibrationTimer = (player.calibrationStacks >= 5) ? 0 : (player.calibrationTimer - 0.5);
-                        } else if (player.calibrationDecaying) {
-                            if ((player.calibrationStacks || 0) > 0) {
-                                player.calibrationDecayTimer = (player.calibrationDecayTimer || 0) + dt;
-                                while (player.calibrationDecayTimer >= 1.0 && (player.calibrationStacks || 0) > 0) {
-                                    player.calibrationDecayTimer -= 1.0;
-                                    player.calibrationStacks = Math.max(0, (player.calibrationStacks || 0) - 1);
-                                }
-                                if ((player.calibrationStacks || 0) <= 0) {
-                                    player.calibrationStacks = 0;
-                                    player.calibrationDecayTimer = 0;
-                                    player.calibrationDecaying = false;
-                                }
-                            } else {
-                                player.calibrationDecayTimer = 0;
-                                player.calibrationDecaying = false;
-                            }
-                        }
-                    } else {
-                        player.calibrationTimer = 0;
-                        player.calibrationDecayTimer = 0;
-                        player.calibrationDecaying = false;
+                }
+            }
+            if (player.calibrationOverdrive) {
+                player.calibrationTimer = 0;
+            } else if ((player.calibrationStacks || 0) < 5) {
+                if ((player.lingxiAttackActiveTimer || 0) > 0 && !player.isReloading) {
+                    player.calibrationTimer = (player.calibrationTimer || 0) + dt;
+                    if (player.calibrationTimer >= 1.0) {
+                        player.calibrationTimer -= 1.0;
+                        addLingxiCalibrationStack(player, 1);
                     }
                 }
+            } else {
+                player.calibrationOverdrive = true;
+                player.calibrationTimer = 0;
             }
         }
 
@@ -37691,7 +37713,7 @@
             }
         }
 
-        // 巨神血清：6 秒临时最大生命与临时生命值持续平滑衰减（受击扣除部分临时血池后，剩余临时血池仍按剩余时间持续线性衰减，不暂停；不致死、不白嫖永久回血）
+        // 巨神血清：3 秒临时最大生命与临时生命值持续平滑衰减（受击扣除部分临时血池后，剩余临时血池仍按剩余时间持续线性衰减，不暂停；不致死、不白嫖永久回血）
         if ((player.titanSerumTimer || 0) > 0) {
             const prevTimer = player.titanSerumTimer;
             player.titanSerumTimer = Math.max(0, prevTimer - dt);
@@ -38387,6 +38409,8 @@
                         forceNightCatCrit = true;
                         player.nightCatCritReady = false;
                     }
+                    const isLingxiOverdriveShot = Boolean(isLingxi && player.calibrationOverdrive && (player.calibrationStacks || 0) > 0);
+                    if (isLingxi) player.lingxiAttackActiveTimer = 1.5;
                     const basePerBulletDmg = isKuroha ? round1(stats.damage * stats.krBulletDmgMult) : stats.damage;
                     for (let b = 0; b < count; b++) {
                         const ang = bulletAngles[b];
@@ -38394,9 +38418,9 @@
                         const bulletDmg = isCrit ? round1(basePerBulletDmg * stats.critDamageMult) : basePerBulletDmg;
                         bullets.push({
                             x: player.x + Math.cos(ang) * 34, y: player.y - 4 + Math.sin(ang) * 34,
-                            vx: Math.cos(ang) * projSpeed, vy: Math.sin(ang) * projSpeed, radius: isLingxi ? 9.5 : (isXinglan ? 6 : (isKuroha ? 4.2 : 4)), damage: bulletDmg, isCrit,
+                            vx: Math.cos(ang) * projSpeed, vy: Math.sin(ang) * projSpeed, radius: isLingxi ? (isLingxiOverdriveShot ? 10.5 : 9.5) : (isXinglan ? 6 : (isKuroha ? 4.2 : 4)), damage: bulletDmg, isCrit,
                             pierce: stats.bulletPierce, knockback: isLingxi ? 145 : 0, type: 'normal', gunIndex: 1,
-                            isXinglanSword: isXinglan, isLingxiSniper: isLingxi, isKurohaBullet: isKuroha,
+                            isXinglanSword: isXinglan, isLingxiSniper: isLingxi, isLingxiOverdrive: isLingxiOverdriveShot, isKurohaBullet: isKuroha,
                             isKurohaOnHitShot, kurohaVampGroup,
                             canPlantSword: isXinglan && (b === centerIdx),
                             canLifestealCenter: (b === centerIdx), centerLifestealUsed: false,
@@ -38409,9 +38433,17 @@
                     } else if (isLingxi) {
                         const ejectAng = aimAng + (player.facing > 0 ? -2.1 : 2.1) + (Math.random() - 0.5) * 0.25;
                         shellCasings.push({ x: player.x + Math.cos(aimAng) * 14, y: player.y - 6 + Math.sin(aimAng) * 14, vx: Math.cos(ejectAng) * (82 + Math.random() * 35), vy: Math.sin(ejectAng) * (82 + Math.random() * 35) - 38, life: 0.80, isSniperShell: true });
-                        screenShake = Math.max(screenShake, 3.4);
-                        sfx.sniperShot(player.calibrationStacks || 0);
-                        spawnPixelParticles(player.x + Math.cos(aimAng) * 42, player.y - 4 + Math.sin(aimAng) * 42, '#38bdf8', 11, 175, 3.6, 0.24);
+                        screenShake = Math.max(screenShake, isLingxiOverdriveShot ? 4.4 : 3.4);
+                        sfx.sniperShot(isLingxiOverdriveShot ? 5 : (player.calibrationStacks || 0));
+                        spawnPixelParticles(player.x + Math.cos(aimAng) * 42, player.y - 4 + Math.sin(aimAng) * 42, isLingxiOverdriveShot ? '#fde047' : '#38bdf8', isLingxiOverdriveShot ? 15 : 11, 185, 3.8, 0.26);
+                        if (isLingxiOverdriveShot) {
+                            player.calibrationStacks = Math.max(0, (player.calibrationStacks || 0) - 1);
+                            if (player.calibrationStacks <= 0) {
+                                player.calibrationStacks = 0;
+                                player.calibrationOverdrive = false;
+                                player.calibrationTimer = 0;
+                            }
+                        }
                     } else if (isKuroha) {
                         const ejectAng = aimAng + (player.facing > 0 ? -2.15 : 2.15) + (Math.random() - 0.5) * 0.35;
                         shellCasings.push({ x: player.x + Math.cos(aimAng) * 14, y: player.y - 6 + Math.sin(aimAng) * 14, vx: Math.cos(ejectAng) * (62 + Math.random() * 28), vy: Math.sin(ejectAng) * (62 + Math.random() * 28) - 28, life: 0.45 });
@@ -48962,17 +48994,19 @@
                     // 凌汐被动【屏息校准】头顶校准层数与大招剩余穿甲弹数指示器
                     if (player.heroId === 'lingxi') {
                         const calStk = Math.max(0, Math.min(5, player.calibrationStacks || 0));
+                        const isOver = Boolean(player.calibrationOverdrive && calStk > 0);
                         const isUltStance = (player.ultActiveTimer || 0) > 0;
                         if (calStk > 0 || isUltStance) {
                             ctx.save();
                             const barY = player.y - 36;
-                            // 绘制5格屏息校准菱形能量点
+                            // 绘制5格屏息校准菱形能量点（蓄能期天蓝，满5层进入超限锁定释放期耀金高亮闪烁）
+                            const overPulse = isOver && ((Math.floor(globalTime * 10) & 1) === 0);
                             for (let cIdx = 0; cIdx < 5; cIdx++) {
                                 const cx = player.x - 16 + cIdx * 8;
-                                ctx.fillStyle = '#090d16';
+                                ctx.fillStyle = isOver && cIdx < calStk ? '#713f12' : '#090d16';
                                 ctx.fillRect(cx - 3, barY - 3, 6, 6);
                                 if (cIdx < calStk) {
-                                    ctx.fillStyle = calStk === 5 ? '#facc15' : '#38bdf8';
+                                    ctx.fillStyle = isOver ? (overPulse ? '#fef08a' : '#facc15') : '#38bdf8';
                                     ctx.fillRect(cx - 2, barY - 2, 4, 4);
                                     ctx.fillStyle = '#ffffff';
                                     ctx.fillRect(cx - 1, barY - 1, 1.5, 1.5);
@@ -49386,175 +49420,225 @@
                 const wallAng = wall.angle || 0;
                 const nx = Math.cos(wallAng), ny = Math.sin(wallAng);
                 const tx = -ny, ty = nx;
-                const P = 4; // 纯像素 4px 块粒度（全由阶梯方块柱堆叠，无平滑斜线/渐变）
+                const P = 4; // 纯像素 4px 块粒度（中央实体盾牌向四周放射圣光，围合成等比例放大版巨型光晕盾）
                 const snapP = (v) => Math.round(v / P) * P;
-                const deployRise = clampVal((wall.elapsed || 0) / 0.12, 0.35, 1.0);
-                const shimmerTick = Math.floor(globalTime * 8);
-                // 俯视角 2.5D 像素柱坐标投影：沿切线 s ∈ [-68, 68]、前凸弧度 bow、法向偏移 nOff，全部对齐像素网格
+                const deployRise = clampVal((wall.elapsed || 0) / 0.14, 0.30, 1.0);
+                const shimmerTick = Math.floor(globalTime * 10);
                 const getPxPos = (s, nOff = 0) => {
                     const u = s / wallHalfLen;
-                    const bow = (1 - u * u) * 12;
+                    const bow = (1 - u * u) * 14;
                     return {
                         x: snapP(wall.x + tx * s + nx * (bow + nOff)),
                         y: snapP(wall.y + ty * s + ny * (bow + nOff))
                     };
                 };
-                const getWallH = (s) => {
-                    const u = Math.abs(s) / wallHalfLen;
-                    return Math.max(P * 3, snapP((24 + (1 - u * u) * 16) * deployRise));
+                // 巨型光晕盾外轮廓：顶部呈宽肩微拱盾冠，底部两侧收束成经典大鸢盾尖角轮廓
+                const getGiantTopH = (s) => {
+                    const u = Math.min(1, Math.abs(s) / wallHalfLen);
+                    const crown = u <= 0.72
+                        ? (54 - u * u * 10)
+                        : (48.8 - Math.pow((u - 0.72) / 0.28, 1.45) * 18);
+                    return Math.max(P * 5, snapP(crown * deployRise));
                 };
-                const getCoreH = (s) => {
-                    const u = Math.abs(s) / 24;
-                    return Math.max(P * 4, snapP((34 + (1 - u * u) * 14) * deployRise));
+                const getGiantBotLift = (s) => {
+                    const u = Math.min(1, Math.abs(s) / wallHalfLen);
+                    // 中央盾尖贴近地面 (lift=0)，向两侧翼缘抬升形成大盾牌尖底斜面
+                    const lift = u <= 0.22 ? 0 : Math.pow((u - 0.22) / 0.78, 1.35) * 20;
+                    return snapP(lift * deployRise);
+                };
+                // 中央实体骑士鸢盾轮廓（宽 ±20px，高 36px，居中悬立于巨盾光晕正中）
+                const coreHalfW = 20;
+                const getCoreTopH = (s) => {
+                    const u = Math.min(1, Math.abs(s) / coreHalfW);
+                    return Math.max(P * 6, snapP((42 - u * u * 5) * deployRise));
+                };
+                const getCoreBotLift = (s) => {
+                    const u = Math.min(1, Math.abs(s) / coreHalfW);
+                    return snapP((8 + Math.pow(u, 1.4) * 10) * deployRise);
                 };
 
-                // 1) 像素块地面阴影、圣金像素锚线与碎地像素裂纹
-                for (let s = -wallHalfLen; s <= wallHalfLen; s += P) {
-                    const shP = getPxPos(s, -8);
-                    ctx.fillStyle = 'rgba(4, 6, 16, 0.52)';
-                    ctx.fillRect(shP.x - P * 0.5, shP.y + P, P * 2, P * 2);
-                    const gP = getPxPos(s, 0);
-                    ctx.fillStyle = isFlash ? '#ffffff' : ((Math.abs(s) % 8 === 0) ? '#fde047' : '#d97706');
-                    ctx.fillRect(gP.x - P * 0.5, gP.y, P * 1.5, P);
-                }
+                // 1) 地面圣光投影与中央砸地裂纹
                 const centerBase = getPxPos(0, 2);
+                for (let s = -wallHalfLen; s <= wallHalfLen; s += P) {
+                    const u = Math.abs(s) / wallHalfLen;
+                    const shP = getPxPos(s, -6);
+                    ctx.fillStyle = u < 0.45 ? 'rgba(4, 6, 16, 0.50)' : 'rgba(4, 6, 16, 0.30)';
+                    ctx.fillRect(shP.x - P * 0.5, shP.y + P, P * 1.5, P * 1.5);
+                    if (u < 0.62) {
+                        const gP = getPxPos(s, 0);
+                        ctx.fillStyle = isFlash ? '#ffffff' : (u < 0.28 ? '#fde047' : 'rgba(96, 165, 250, 0.55)');
+                        ctx.fillRect(gP.x - P * 0.5, gP.y, P, P * 0.75);
+                    }
+                }
                 for (let ck = -2; ck <= 2; ck++) {
                     const ca = wallAng + ck * 0.58;
-                    for (let st = 1; st <= 4; st++) {
+                    for (let st = 1; st <= 3; st++) {
                         const cx = snapP(centerBase.x + Math.cos(ca) * st * 5);
                         const cy = snapP(centerBase.y + Math.sin(ca) * st * 4);
-                        ctx.fillStyle = 'rgba(9, 6, 18, 0.72)';
+                        ctx.fillStyle = 'rgba(9, 6, 18, 0.68)';
                         ctx.fillRect(cx, cy, P, P);
                     }
                 }
 
-                // 2) 俯视角 2.5D 像素柱弧形光晕壁垒（按 4px 像素柱逐列向上堆叠 + 像素格纹 + 立体顶棱块）
-                // 按像素柱地面 y 从小到大排序，确保东西向或斜向时远处像素柱严格在近处像素柱之后绘制
-                const wallCols = [];
+                // 2) 外层巨型半透明圣光盾牌主体（由中央实体盾四周发散光芒围合而成，无两侧立柱）
+                const giantCols = [];
                 for (let s = -wallHalfLen; s <= wallHalfLen; s += P) {
                     const gp = getPxPos(s, 0);
-                    wallCols.push({ s, gx: gp.x, gy: gp.y, h: getWallH(s), idx: Math.round((s + wallHalfLen) / P) });
+                    const topH = getGiantTopH(s);
+                    const botL = Math.min(topH - P * 2, getGiantBotLift(s));
+                    giantCols.push({
+                        s, gx: gp.x, gy: gp.y, topH, botL,
+                        isEdge: Math.abs(s) >= wallHalfLen - P * 0.5,
+                        idx: Math.round((s + wallHalfLen) / P)
+                    });
                 }
-                wallCols.sort((a, b) => a.gy - b.gy);
-                for (let ci = 0; ci < wallCols.length; ci++) {
-                    const col = wallCols[ci];
+                giantCols.sort((a, b) => a.gy - b.gy);
+                for (let ci = 0; ci < giantCols.length; ci++) {
+                    const col = giantCols[ci];
                     const x0 = col.gx - 2;
-                    const yBase = col.gy;
-                    const h = col.h;
-                    // 底部圣金嵌合光带（2 格高）
-                    ctx.fillStyle = isFlash ? 'rgba(255, 255, 255, 0.85)' : 'rgba(250, 204, 21, 0.45)';
-                    ctx.fillRect(x0, yBase - P * 2, P, P * 2);
-                    // 中段半透明圣蓝像素光墙主体
-                    ctx.fillStyle = isFlash ? 'rgba(254, 240, 138, 0.76)' : 'rgba(59, 130, 246, 0.34)';
-                    ctx.fillRect(x0, yBase - h, P, Math.max(P, h - P * 2));
-                    // 像素能量点阵格纹（交错高亮像素块，代替平滑斜线）
-                    const rows = Math.floor((h - P * 2) / P);
-                    for (let r = 1; r < rows; r++) {
-                        const isGridDot = ((col.idx + r) % 3 === 0) || ((col.idx + shimmerTick) % 7 === 0 && r === rows - 1);
-                        if (isGridDot) {
-                            ctx.fillStyle = isFlash ? '#ffffff' : 'rgba(186, 230, 253, 0.72)';
-                            ctx.fillRect(x0, yBase - P * 2 - r * P, P, P);
+                    const yTop = col.gy - col.topH;
+                    const yBot = col.gy - col.botL;
+                    const spanH = Math.max(P * 2, yBot - yTop);
+                    const u = Math.abs(col.s) / wallHalfLen;
+
+                    // 2a. 半透明圣蓝能量盾面（越靠近中央实体盾越亮）
+                    ctx.fillStyle = isFlash
+                        ? 'rgba(254, 249, 195, 0.72)'
+                        : (u < 0.45 ? 'rgba(96, 165, 250, 0.36)' : 'rgba(56, 189, 248, 0.26)');
+                    ctx.fillRect(x0, yTop + P, P, Math.max(P, spanH - P * 2));
+
+                    // 2b. 内部能量点阵 + 圣金内框线条
+                    const rows = Math.floor(spanH / P);
+                    for (let r = 1; r < rows - 1; r++) {
+                        const py = yTop + r * P;
+                        const isMidBand = Math.abs(r - Math.floor(rows * 0.48)) === 0;
+                        const isShimmer = ((Math.abs(col.s / P) + r - shimmerTick) & 7) === 0;
+                        if (isMidBand && u > 0.28) {
+                            ctx.fillStyle = isFlash ? '#ffffff' : 'rgba(253, 224, 71, 0.52)';
+                            ctx.fillRect(x0, py, P, P);
+                        } else if (isShimmer) {
+                            ctx.fillStyle = isFlash ? '#ffffff' : 'rgba(224, 242, 254, 0.72)';
+                            ctx.fillRect(x0, py, P, P);
                         }
                     }
-                    // 2.5D 立体厚顶棱像素块（后暗金 + 前亮金 + 顶白光）
-                    const topBack = getPxPos(col.s, -3);
-                    const topFront = getPxPos(col.s, 3);
-                    ctx.fillStyle = '#090612';
-                    ctx.fillRect(topBack.x - 2, topBack.y - h - P, P, P);
-                    ctx.fillStyle = isFlash ? '#ffffff' : '#facc15';
-                    ctx.fillRect(x0, yBase - h - P, P, P);
-                    ctx.fillStyle = isFlash ? '#ffffff' : '#fef9c3';
-                    ctx.fillRect(topFront.x - 2, topFront.y - h - P, P, Math.max(2, P * 0.5));
+
+                    // 2c. 大光盾外轮廓耀金+炽白像素边框（顶部盾冠 + 底部尖盾棱 + 左右翼缘）
+                    if (col.isEdge) {
+                        ctx.fillStyle = isFlash ? '#ffffff' : '#facc15';
+                        ctx.fillRect(x0, yTop, P, spanH);
+                        ctx.fillStyle = '#fef9c3';
+                        ctx.fillRect(x0 + 1, yTop + P, 2, Math.max(P, spanH - P * 2));
+                    } else {
+                        // 顶部亮金盾冠棱
+                        ctx.fillStyle = isFlash ? '#ffffff' : 'rgba(250, 204, 21, 0.92)';
+                        ctx.fillRect(x0, yTop, P, P);
+                        ctx.fillStyle = '#fef9c3';
+                        ctx.fillRect(x0, yTop, P, 2);
+                        // 底部收尖圣光盾缘
+                        ctx.fillStyle = isFlash ? '#ffffff' : 'rgba(250, 204, 21, 0.85)';
+                        ctx.fillRect(x0, yBot - P, P, P);
+                        ctx.fillStyle = '#bae6fd';
+                        ctx.fillRect(x0, yBot - P, P, 2);
+                    }
                 }
 
-                // 两端纯像素圣金锚定立柱（黑边像素框 + 阶梯金甲 + 顶置蓝晶像素块）
-                for (let endS = -1; endS <= 1; endS += 2) {
-                    const es = endS * wallHalfLen;
-                    const eb = getPxPos(es, 0);
-                    const eh = getWallH(es) + P;
-                    ctx.fillStyle = '#090612';
-                    ctx.fillRect(eb.x - 6, eb.y - eh - 4, 12, eh + 8);
-                    ctx.fillStyle = '#b45309';
-                    ctx.fillRect(eb.x - 4, eb.y - eh, 8, eh + 4);
-                    ctx.fillStyle = '#facc15';
-                    ctx.fillRect(eb.x - 4, eb.y - eh, 4, eh + 2);
-                    ctx.fillStyle = '#fef08a';
-                    ctx.fillRect(eb.x - 4, eb.y - eh, 2, eh);
-                    ctx.fillStyle = isFlash ? '#ffffff' : '#3b82f6';
-                    ctx.fillRect(eb.x - 4, eb.y - eh - 6, 8, 6);
-                    ctx.fillStyle = '#e0f2fe';
-                    ctx.fillRect(eb.x - 2, eb.y - eh - 4, 4, 2);
+                // 3) 四周放射圣光束：从中央实体盾四边向外投射像素光束撑开巨盾
+                const rayBase = getPxPos(0, 4);
+                const rayCenterY = rayBase.y - snapP(26 * deployRise);
+                const rayDirs = [
+                    { ds: -1, dh: 0 }, { ds: 1, dh: 0 },
+                    { ds: -0.92, dh: 0.42 }, { ds: 0.92, dh: 0.42 },
+                    { ds: -0.85, dh: -0.32 }, { ds: 0.85, dh: -0.32 },
+                    { ds: 0, dh: 0.75 }, { ds: 0, dh: -0.58 }
+                ];
+                for (let ri = 0; ri < rayDirs.length; ri++) {
+                    const rd = rayDirs[ri];
+                    const maxSteps = Math.abs(rd.ds) > 0.1 ? 10 : 5;
+                    for (let st = 3; st <= maxSteps; st++) {
+                        const frac = st / maxSteps;
+                        const sPos = rd.ds * (coreHalfW + (wallHalfLen - coreHalfW) * frac);
+                        const rp = getPxPos(sPos, 3);
+                        const py = snapP(rayCenterY - rd.dh * (10 + 26 * frac) * deployRise);
+                        const pulseOn = ((st - shimmerTick + ri) % 4 === 0);
+                        ctx.fillStyle = isFlash
+                            ? '#ffffff'
+                            : (pulseOn ? '#fef08a' : (st <= 6 ? 'rgba(250, 204, 21, 0.72)' : 'rgba(125, 211, 252, 0.56)'));
+                        ctx.fillRect(rp.x - 2, py - 2, P, P);
+                    }
                 }
 
-                // 3) 中央 2.5D 体素堆叠重型像素塔盾（前甲像素柱 + 后壁厚度像素柱 + 顶部斜切金棱像素块 + 像素日轮徽章）
+                // 4) 中央 2.5D 实体重型骑士鸢盾（厚重象牙钢框 + 皇家蓝盾面 + 圣金十字 + 日轮宝石）
                 const backSign = ny >= 0 ? -1 : 1;
                 const frontSign = -backSign;
-                const coreHalfW = 24;
                 const coreCols = [];
                 for (let s = -coreHalfW; s <= coreHalfW; s += P) {
                     const bf = getPxPos(s, backSign * 5);
                     const ff = getPxPos(s, frontSign * 5);
-                    coreCols.push({ s, bx: bf.x, by: bf.y, fx: ff.x, fy: ff.y, h: getCoreH(s) });
+                    coreCols.push({
+                        s, bx: bf.x, by: bf.y, fx: ff.x, fy: ff.y,
+                        topH: getCoreTopH(s),
+                        botL: getCoreBotLift(s)
+                    });
                 }
                 coreCols.sort((a, b) => a.fy - b.fy);
 
-                // 3a. 后侧/侧壁厚度暗钢像素柱（赋予俯视角实打实的重甲块体厚度）
+                // 4a. 后侧重甲厚壁
                 for (let ci = 0; ci < coreCols.length; ci++) {
                     const c = coreCols[ci];
+                    const spanH = Math.max(P * 3, c.topH - c.botL);
                     const isEdge = Math.abs(c.s) >= coreHalfW - 2;
                     ctx.fillStyle = '#090612';
-                    ctx.fillRect(c.bx - 3, c.by - c.h - P, P + 2, c.h + P + 2);
+                    ctx.fillRect(c.bx - 3, c.by - c.topH - 2, P + 2, spanH + 4);
                     ctx.fillStyle = isEdge ? '#92400e' : '#64748b';
-                    ctx.fillRect(c.bx - 2, c.by - c.h, P, c.h);
+                    ctx.fillRect(c.bx - 2, c.by - c.topH, P, spanH);
                 }
 
-                // 3b. 前立面重型骑士塔盾像素甲面（象牙白重钢外框 + 皇家蓝内盾面板 + 圣金像素十字加强筋）
+                // 4b. 前立面骑士实体鸢盾面板
                 for (let ci = 0; ci < coreCols.length; ci++) {
                     const c = coreCols[ci];
                     const absS = Math.abs(c.s);
                     const isOuterRim = absS >= coreHalfW - 2;
-                    const isGoldTrim = absS >= 16 && absS < coreHalfW - 2;
+                    const isGoldTrim = absS >= 12 && absS < coreHalfW - 2;
                     const isCenterCross = absS <= 2;
                     const x0 = c.fx - 2;
-                    const y0 = c.fy;
-                    // 像素黑描边底层
+                    const yTop = c.fy - c.topH;
+                    const spanH = Math.max(P * 3, c.topH - c.botL);
+
                     ctx.fillStyle = '#090612';
-                    ctx.fillRect(x0 - 2, y0 - c.h - 2, P + 4, c.h + 4);
+                    ctx.fillRect(x0 - 2, yTop - 2, P + 4, spanH + 4);
                     if (isOuterRim) {
-                        ctx.fillStyle = isFlash ? '#ffffff' : '#cbd5e1';
-                        ctx.fillRect(x0, y0 - c.h, P, c.h);
-                        ctx.fillStyle = '#f8fafc';
-                        ctx.fillRect(x0, y0 - c.h, P, P * 2);
+                        ctx.fillStyle = isFlash ? '#ffffff' : '#e2e8f0';
+                        ctx.fillRect(x0, yTop, P, spanH);
+                        ctx.fillStyle = '#facc15';
+                        ctx.fillRect(x0, yTop, P, P);
                     } else if (isGoldTrim) {
                         ctx.fillStyle = isFlash ? '#ffffff' : '#f1f5f9';
-                        ctx.fillRect(x0, y0 - c.h, P, c.h);
+                        ctx.fillRect(x0, yTop, P, spanH);
                         ctx.fillStyle = '#facc15';
-                        ctx.fillRect(x0, y0 - c.h + P, P, Math.max(P, c.h - P * 2));
+                        ctx.fillRect(x0, yTop + P, P, Math.max(P, spanH - P * 2));
                     } else {
-                        // 皇家蓝内嵌盾面 + 底部/顶部白色钢边
                         ctx.fillStyle = isFlash ? '#ffffff' : '#e2e8f0';
-                        ctx.fillRect(x0, y0 - c.h, P, c.h);
+                        ctx.fillRect(x0, yTop, P, spanH);
                         ctx.fillStyle = isFlash ? '#93c5fd' : '#1d4ed8';
-                        ctx.fillRect(x0, y0 - c.h + P * 2, P, Math.max(P, c.h - P * 3));
+                        ctx.fillRect(x0, yTop + P, P, Math.max(P, spanH - P * 2));
                         ctx.fillStyle = isFlash ? '#ffffff' : '#2563eb';
-                        ctx.fillRect(x0, y0 - c.h + P * 2, P, Math.max(P, Math.floor((c.h - P * 3) * 0.45)));
+                        ctx.fillRect(x0, yTop + P, P, Math.max(P, Math.floor((spanH - P * 2) * 0.45)));
                         // 圣金水平像素十字横梁
-                        const midY = y0 - snapP(c.h * 0.52);
+                        const midY = yTop + snapP(spanH * 0.46);
                         ctx.fillStyle = '#facc15';
                         ctx.fillRect(x0, midY, P, P);
                         ctx.fillStyle = '#fef08a';
                         ctx.fillRect(x0, midY, P, 2);
-                        // 中央圣金竖梁
                         if (isCenterCross) {
                             ctx.fillStyle = '#facc15';
-                            ctx.fillRect(x0, y0 - c.h + P, P, Math.max(P, c.h - P * 2));
+                            ctx.fillRect(x0, yTop + P, P, Math.max(P, spanH - P * 2));
                             ctx.fillStyle = '#fef08a';
-                            ctx.fillRect(x0, y0 - c.h + P, 2, Math.max(P, c.h - P * 2));
+                            ctx.fillRect(x0, yTop + P, 2, Math.max(P, spanH - P * 2));
                         }
                     }
-                    // 3c. 塔盾顶部 2.5D 立体厚棱像素块（连接前/后顶面的实心鎏金厚甲顶冠）
+                    // 顶部 2.5D 鎏金厚甲顶棱
                     const topMinX = Math.min(c.fx, c.bx) - 2;
-                    const topMinY = Math.min(c.fy, c.by) - c.h - P;
+                    const topMinY = Math.min(c.fy, c.by) - c.topH - P;
                     const topW = Math.abs(c.fx - c.bx) + P;
                     const topH = Math.abs(c.fy - c.by) + P;
                     ctx.fillStyle = '#090612';
@@ -49562,12 +49646,12 @@
                     ctx.fillStyle = isFlash ? '#ffffff' : '#facc15';
                     ctx.fillRect(topMinX, topMinY, topW, topH);
                     ctx.fillStyle = '#fef9c3';
-                    ctx.fillRect(x0, y0 - c.h - P, P, 2);
+                    ctx.fillRect(x0, yTop - P, P, 2);
                 }
 
-                // 3d. 中央像素浮雕日轮宝石（硬朗阶梯像素菱星）
+                // 4c. 中央实体盾牌发光日轮宝石核心
                 const crestP = getPxPos(0, frontSign * 6);
-                const crestY = crestP.y - snapP(getCoreH(0) * 0.52);
+                const crestY = crestP.y - snapP((getCoreTopH(0) + getCoreBotLift(0)) * 0.50);
                 ctx.fillStyle = '#090612';
                 ctx.fillRect(crestP.x - 8, crestY - 6, 16, 12);
                 ctx.fillRect(crestP.x - 6, crestY - 8, 12, 16);
@@ -49580,7 +49664,7 @@
                 // 格挡弹幕瞬间的纯像素方块星爆涟漪
                 if (isFlash) {
                     const fp = clampVal((wall.blockFlashTimer || 0) / 0.14, 0, 1);
-                    const spread = snapP(10 + (1 - fp) * 24);
+                    const spread = snapP(12 + (1 - fp) * 28);
                     ctx.fillStyle = '#ffffff';
                     ctx.fillRect(crestP.x - spread, crestY - 2, P, P);
                     ctx.fillRect(crestP.x + spread - P, crestY - 2, P, P);
@@ -50136,7 +50220,7 @@
         }
         if (!isSakuraVanished && (player.titanSerumTimer || 0) > 0 && (player.titanSerumCurBonus || 0) > 0) {
             ctx.save();
-            const tRatio = clampVal((player.titanSerumTimer || 0) / Math.max(0.1, player.titanSerumMaxTimer || 6.0), 0, 1);
+            const tRatio = clampVal((player.titanSerumTimer || 0) / Math.max(0.1, player.titanSerumMaxTimer || 3.0), 0, 1);
             const tR = 25 + Math.sin(globalTime * 11) * 2.2;
             ctx.strokeStyle = `rgba(239, 68, 68, ${(0.45 + tRatio * 0.45).toFixed(2)})`;
             ctx.lineWidth = 2.6;
@@ -50345,20 +50429,22 @@
                 ctx.closePath(); ctx.fill();
                 drawXinglanCrystalSword(ctx, isUltSw ? 1.08 : 1.16, b.isCrit ? 'crit' : (isUltSw ? 'ult' : 'normal'));
             } else if (b.isLingxiSniper) {
-                // 凌汐普攻：大尺寸重型尾翼稳定钨芯穿甲弹（含超音速马赫激波V形尾流 + 稳定尾翼 + 宝蓝/耀金次口径弹托 + 亮银炽白锥形钨芯穿甲弹头）
+                // 凌汐普攻：大尺寸重型尾翼稳定钨芯穿甲弹（超限锁定爆发期强化为耀金青芒尾迹与马赫激波）
+                const isHyper = Boolean(b.isLingxiOverdrive);
+                const useGoldFx = Boolean(b.isCrit || isHyper);
                 // 1) 超音速等离子长尾迹与两道马赫激波V字环
-                ctx.fillStyle = b.isCrit ? 'rgba(250, 204, 21, 0.34)' : 'rgba(34, 211, 238, 0.34)';
+                ctx.fillStyle = b.isCrit ? 'rgba(250, 204, 21, 0.40)' : (isHyper ? 'rgba(253, 224, 71, 0.34)' : 'rgba(34, 211, 238, 0.34)');
                 ctx.beginPath();
-                ctx.moveTo(-46, 0);
-                ctx.lineTo(-10, -6.5);
-                ctx.lineTo(-10, 6.5);
+                ctx.moveTo(isHyper ? -54 : -46, 0);
+                ctx.lineTo(-10, isHyper ? -7.5 : -6.5);
+                ctx.lineTo(-10, isHyper ? 7.5 : 6.5);
                 ctx.closePath();
                 ctx.fill();
-                ctx.fillStyle = b.isCrit ? 'rgba(254, 240, 138, 0.68)' : 'rgba(125, 211, 252, 0.68)';
-                ctx.fillRect(-34, -2.5, 24, 5);
+                ctx.fillStyle = useGoldFx ? 'rgba(254, 240, 138, 0.72)' : 'rgba(125, 211, 252, 0.68)';
+                ctx.fillRect(isHyper ? -40 : -34, -2.5, isHyper ? 30 : 24, 5);
                 // 马赫锥破空V字激波线
-                ctx.strokeStyle = b.isCrit ? 'rgba(254, 240, 138, 0.85)' : 'rgba(186, 230, 253, 0.85)';
-                ctx.lineWidth = 1.8;
+                ctx.strokeStyle = useGoldFx ? 'rgba(254, 240, 138, 0.90)' : 'rgba(186, 230, 253, 0.85)';
+                ctx.lineWidth = isHyper ? 2.1 : 1.8;
                 ctx.beginPath();
                 ctx.moveTo(-18, -8.5); ctx.lineTo(-8, 0); ctx.lineTo(-18, 8.5);
                 ctx.moveTo(-29, -6.5); ctx.lineTo(-20, 0); ctx.lineTo(-29, 6.5);
@@ -54050,6 +54136,7 @@
         diceFallbackGold: 0,
         diceRerollAvailable: false,
         diceRerollUsed: false,
+        diceSelectedIdx: 0,
         // 本次造访酒馆联动追踪（贵宾卡双项畅玩 / 烈酒随身壶离场成长）
         playedRevolverThisVisit: false,
         playedDiceThisVisit: false,
@@ -54871,12 +54958,91 @@
         launchTavernDiceTumble();
     };
 
+    function pickDefaultTavernRerollDieIdx(vals) {
+        if (!Array.isArray(vals) || vals.length < 3) return 0;
+        const [a, b, c] = vals;
+        if (a === b && b === c) return 0;
+        if (a === b) return 2;
+        if (a === c) return 1;
+        if (b === c) return 0;
+        // 三个互不相同：若其中两颗相邻则优先重投落单那颗（冲顺子），否则重投点数最小的那颗
+        const adjAB = Math.abs(a - b) === 1, adjAC = Math.abs(a - c) === 1, adjBC = Math.abs(b - c) === 1;
+        if (adjAB && !adjAC && !adjBC) return 2;
+        if (adjAC && !adjAB && !adjBC) return 1;
+        if (adjBC && !adjAB && !adjAC) return 0;
+        let minIdx = 0;
+        if (b < vals[minIdx]) minIdx = 1;
+        if (c < vals[minIdx]) minIdx = 2;
+        return minIdx;
+    }
+
+    function launchSingleTavernDieReroll(idx) {
+        const dieIdx = Math.max(0, Math.min(2, Number(idx) || 0));
+        const newVal = 1 + Math.floor(Math.random() * 6);
+        tavernState.diceTargetVals[dieIdx] = newVal;
+        const d = tavernState.diceObjects[dieIdx];
+        if (d) {
+            d.startX = d.targetX;
+            d.startY = d.targetY - 56;
+            d.x = d.targetX;
+            d.y = d.targetY - 56;
+            d.z = 68;
+            d.val = 1 + Math.floor(Math.random() * 6);
+            d.finalVal = newVal;
+            d.settled = false;
+            d.settleTime = 0.96;
+            d.rot = (Math.random() - 0.5) * 6;
+            d.finalRot = (Math.random() - 0.5) * 0.16;
+            d.lastFlipAt = 0;
+            d.bounceStage = 0;
+            d.suspense = true;
+        }
+        tavernState.diceRollElapsed = 0;
+        tavernState.dicePhase = 'rolling';
+        sfx.tavernDiceBounce(1.1);
+        renderDiceFooter();
+    }
+
+    window.selectTavernRerollDie = function (idx) {
+        if (tavernState.mode !== 'dice' || tavernState.dicePhase !== 'reroll_confirm') return;
+        const nextIdx = Math.max(0, Math.min(2, Number(idx) || 0));
+        if (tavernState.diceSelectedIdx !== nextIdx) {
+            tavernState.diceSelectedIdx = nextIdx;
+            if (sfx && sfx.pickupXp) sfx.pickupXp();
+            renderDiceFooter();
+        }
+    };
+
+    window.onClickTavernCanvas = function (ev) {
+        if (!ev || tavernState.mode !== 'dice' || tavernState.dicePhase !== 'reroll_confirm') return;
+        const cv = document.getElementById('tavernCanvas');
+        if (!cv || !Array.isArray(tavernState.diceObjects) || tavernState.diceObjects.length < 3) return;
+        const rect = cv.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = ((ev.clientX - rect.left) / rect.width) * cv.width;
+        const py = ((ev.clientY - rect.top) / rect.height) * cv.height;
+        let bestIdx = -1;
+        let bestDist = 34;
+        for (let i = 0; i < tavernState.diceObjects.length; i++) {
+            const d = tavernState.diceObjects[i];
+            const dx = px - (d.x * 0.5);
+            const dy = py - (d.y * 0.5);
+            const dist = Math.hypot(dx, dy);
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = i;
+            }
+        }
+        if (bestIdx >= 0) window.selectTavernRerollDie(bestIdx);
+    };
+
     window.rerollTavernDice = function () {
         if (tavernState.mode !== 'dice' || tavernState.dicePhase !== 'reroll_confirm' || !tavernState.diceRerollAvailable || tavernState.diceRerollUsed) return;
+        const idx = Math.max(0, Math.min(2, tavernState.diceSelectedIdx || 0));
         tavernState.diceRerollUsed = true;
         tavernState.diceOutcome = null;
-        refreshTavernStageHeader('「灌铅骰盅发动！不花分毫，三颗木骰重新入盘——」');
-        launchTavernDiceTumble();
+        refreshTavernStageHeader(`「灌铅骰盅发动！锁定其余两骰，仅重投第 ${idx + 1} 颗木骰——」`);
+        launchSingleTavernDieReroll(idx);
     };
 
     window.confirmTavernDiceResult = function () {
@@ -54992,7 +55158,7 @@
             const isGold = tavernState.diceStakeType === 'gold';
             const canRoll = isGold ? canGold : hpInfo.canPay;
             const chipTag = hpInfo.hasChip ? ' <span class="text-sky-300 text-[10px]">(-30%)</span>' : '';
-            const cupHint = tavernState.diceRerollAvailable ? ' · <b class="text-sky-300">灌铅骰盅(可免费重投1次)</b>' : '';
+            const cupHint = tavernState.diceRerollAvailable ? ' · <b class="text-sky-300">灌铅骰盅(可选1骰免费重投)</b>' : '';
             const leaveInfo = getTavernLeaveBtnInfo(Boolean(tavernState.playedAnyThisVisit));
             const leaveBtnCls = leaveInfo.isBoss
                 ? 'tavern-btn-slate px-3 py-1.5 text-xs font-bold text-rose-100 border-rose-500/75 bg-rose-950/60 shadow-[0_0_10px_rgba(244,63,94,0.22)] inline-flex items-center justify-center gap-1 cursor-pointer'
@@ -55031,20 +55197,32 @@
             `;
         } else if (tavernState.dicePhase === 'reroll_confirm') {
             const o = tavernState.diceOutcome || { label: '当前点数', type: 'bust' };
+            const selIdx = Math.max(0, Math.min(2, tavernState.diceSelectedIdx || 0));
+            const vals = tavernState.diceTargetVals || [1, 1, 1];
             const previewHint = o.type === 'grand_triple' ? '传说饰品 + 退本金'
                 : (o.type === 'triple' ? '史诗饰品 + 退本金'
                     : (o.type === 'straight' ? '稀有蓝卡三选一 + 退本金'
                         : (o.type === 'pair' ? '普通白卡三选一 + 退本金'
                             : (o.type === 'high_sum' ? '白色饰品 + 退本金' : '不退本金，仅+1幸运'))));
+            const diePickBtns = [0, 1, 2].map(i => {
+                const active = i === selIdx;
+                const cls = active
+                    ? 'border-yellow-300 bg-sky-700/80 text-yellow-200 ring-1 ring-yellow-300'
+                    : 'border-slate-600 bg-slate-900/80 text-slate-300 hover:border-sky-400/70';
+                return `<button onclick="window.selectTavernRerollDie(${i})" class="border-2 ${cls} px-2 py-1 text-[11px] sm:text-xs font-bold cursor-pointer touch-manipulation">骰子${i + 1} [${vals[i]}点]${active ? ' ★' : ''}</button>`;
+            }).join('');
             footer.innerHTML = `
-                <div class="bg-sky-950/75 border-2 border-sky-400/90 p-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex-1 min-w-[190px]">
-                        <div class="text-sky-300 font-bold text-sm sm:text-base">灌铅骰盅触发 · 当前【${o.label}】</div>
-                        <div class="text-xs text-amber-100/95 mt-0.5">当前预计奖励：<b class="text-yellow-300">${previewHint}</b> · 可选择保留结算或免费重投全部骰子。</div>
+                <div class="bg-sky-950/75 border-2 border-sky-400/90 p-2 sm:p-2.5 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <div class="min-w-0">
+                            <div class="text-sky-300 font-bold text-xs sm:text-sm">灌铅骰盅触发 · 当前【${o.label}】 <span class="text-yellow-300 font-normal">(${previewHint})</span></div>
+                            <div class="text-[11px] text-amber-100/90 mt-0.5">点击下方或直接点击盘中骰子，选定 <b class="text-yellow-300">1 颗</b> 单独重投：</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">${diePickBtns}</div>
                     </div>
-                    <div class="flex items-center gap-2 ml-auto flex-wrap">
-                        <button onclick="window.rerollTavernDice()" class="tavern-btn-crimson px-3.5 py-2 text-xs sm:text-sm font-bold text-white cursor-pointer">免费重投全部骰子 (1/1)</button>
-                        <button onclick="window.confirmTavernDiceResult()" class="tavern-btn-amber px-4 py-2 text-xs sm:text-sm font-bold text-amber-50 cursor-pointer">保留结果并结算 ▶</button>
+                    <div class="flex items-center justify-end gap-2 flex-wrap">
+                        <button onclick="window.rerollTavernDice()" class="tavern-btn-crimson px-3 py-1.5 text-xs sm:text-sm font-bold text-white cursor-pointer touch-manipulation">重投第 ${selIdx + 1} 颗骰子 (免费)</button>
+                        <button onclick="window.confirmTavernDiceResult()" class="tavern-btn-amber px-3.5 py-1.5 text-xs sm:text-sm font-bold text-amber-50 cursor-pointer touch-manipulation">保留结果并结算 ▶</button>
                     </div>
                 </div>
             `;
@@ -55324,9 +55502,10 @@
                     const [d1, d2, d3] = tavernState.diceTargetVals;
                     const previewOutcome = evaluateTavernDice(d1, d2, d3);
                     tavernState.diceOutcome = previewOutcome;
+                    tavernState.diceSelectedIdx = pickDefaultTavernRerollDieIdx(tavernState.diceTargetVals);
                     tavernState.dicePhase = 'reroll_confirm';
                     sfx.pickupXp();
-                    refreshTavernStageHeader(`「灌铅骰盅隐隐作响！当前【${previewOutcome.label}】，直接结算还是免费重投一次？」`);
+                    refreshTavernStageHeader(`「灌铅骰盅隐隐作响！当前【${previewOutcome.label}】，选一颗骰子单独重投，还是直接结算？」`);
                     renderDiceFooter();
                 } else {
                     settleTavernDiceResult();
@@ -55897,9 +56076,30 @@
             tpx(ctx, sx - 2, sy, 5, 1, c);
         });
 
-        // 2. 绘制三颗 3D 纯像素象牙骰子
+        // 2. 绘制三颗 3D 纯像素象牙骰子（灌铅骰盅确认阶段对选中骰子高亮闪烁选框与指示箭头）
+        const isPickingDie = tavernState.dicePhase === 'reroll_confirm';
+        const selDieIdx = Math.max(0, Math.min(2, tavernState.diceSelectedIdx || 0));
         for (let i = 0; i < tavernState.diceObjects.length; i++) {
-            drawSinglePixelDie(ctx, tavernState.diceObjects[i]);
+            const d = tavernState.diceObjects[i];
+            drawSinglePixelDie(ctx, d);
+            if (isPickingDie) {
+                const bx = Math.round(d.x * 0.5);
+                const by = Math.round(d.y * 0.5);
+                if (i === selDieIdx) {
+                    const bob = Math.round(Math.sin(tavernState.stageTime * 8) * 1.6);
+                    const pulseCol = (Math.floor(tavernState.stageTime * 8) & 1) === 0 ? '#fde047' : '#38bdf8';
+                    tpxChamferOutline(ctx, bx - 18, by - 18, 36, 40, 3, pulseCol, false);
+                    // 上方像素跳动向下箭头
+                    const ay = by - 25 + bob;
+                    tpx(ctx, bx - 4, ay, 9, 2, '#090612');
+                    tpx(ctx, bx - 3, ay, 7, 1, '#fde047');
+                    tpx(ctx, bx - 2, ay + 1, 5, 2, '#fde047');
+                    tpx(ctx, bx - 1, ay + 3, 3, 1, '#ffffff');
+                    tpx(ctx, bx, ay + 4, 1, 1, '#fde047');
+                } else {
+                    tpxChamferOutline(ctx, bx - 16, by - 16, 32, 36, 3, 'rgba(148, 163, 184, 0.35)', true);
+                }
+            }
         }
     }
 
